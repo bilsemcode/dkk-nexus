@@ -6,8 +6,8 @@ import { createLayout } from './layout.js';
 const C = { silentFill: '#0f2b2b', silentStroke: '#79a8a4', edge: 'rgba(130,190,184,0.20)', edgeLit: 'rgba(245,166,35,0.60)', glow: '#f5a623', glowCore: '#ffd27a', seedRing: '#ffffff', hub: '#5eead4', text: '#e8f1f0' };
 
 export class NetView {
-  constructor(canvas, { onHover = null } = {}) {
-    this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.onHover = onHover; this.sim = null; this.t = 0; this.pos = null; this.layout = null;
+  constructor(canvas, { onHover = null, margins = null } = {}) {
+    this.margins = { top: 48, bottom: 22, side: 34, ...(margins || {}) }; this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.onHover = onHover; this.sim = null; this.t = 0; this.pos = null; this.layout = null;
     this.opts = { sizeByDegree: false, highlight: false }; this.pulseAt = 0; this.hover = -1; this.raf = 0; this.dpr = 1; this.w = 0; this.h = 0; this.dirty = true;
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas.parentElement || canvas);
     canvas.addEventListener('pointermove', e => this.pointer(e)); canvas.addEventListener('pointerleave', () => { this.hover = -1; this.onHover?.(null); this.dirty = true; });
@@ -29,7 +29,7 @@ export class NetView {
   setStep(t) { if (!this.sim) return; const nt = Math.max(0, Math.min(this.sim.states.length - 1, t)); if (nt !== this.t) { this.t = nt; this.pulseAt = performance.now(); this.dirty = true; } }
   setOptions(o) { Object.assign(this.opts, o); this.dirty = true; }
   getPositions() { return this.pos; }
-  px(i) { const top = 48, bottom = 22, side = 34, sx = (this.w - 2 * side) / 2, sy = (this.h - top - bottom) / 2; return [this.w / 2 + this.pos[2 * i] * sx, top + sy + this.pos[2 * i + 1] * sy]; }
+  px(i) { const { top, bottom, side } = this.margins, sx = (this.w - 2 * side) / 2, sy = (this.h - top - bottom) / 2; return [this.w / 2 + this.pos[2 * i] * sx, top + sy + this.pos[2 * i + 1] * sy]; }
   radius(i) {
     const n = this.sim.net.n, spacing = Math.sqrt((this.w * this.h) / n), r0 = Math.max(2.6, Math.min(10, spacing * 0.17));
     return this.opts.sizeByDegree ? r0 * (0.65 + 0.75 * (this.deg[i] / this.maxDeg)) : r0;

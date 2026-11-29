@@ -1,6 +1,5 @@
 import { addStrings } from '../../app/i18n.js';
 const TR = {
-  'chart.tableView': 'Tablo görünümü', 'chart.chartView': 'Grafik görünümü', 'chart.keys': 'Sol ve sağ ok tuşlarıyla adımlar arasında gezinin',
   'dyn.title': 'NEXUS Dinamikler', 'dyn.lead': 'Bir topluluk sessizlikten kolektif harekete nasıl geçer? Ağ yapısını, başlangıç savunucularını ve norm duyarlılığını değiştirip yayılımı izleyin.',
   'dyn.banner': 'Açık varsayımlara dayalı ajan tabanlı simülasyon. Ampirik araştırma bulgusu ya da nedensellik kanıtı değildir; gerçek öğrencilerin veya gelecekteki davranışın tahmini değildir.',
   'dyn.src.assumed': 'Parametreler: varsayımsal', 'dyn.src.calibrated': 'Parametreler: yüklenen veriden kalibre', 'dyn.src.calibratedTest': 'Parametreler: test verisinden kalibre (bulgu değil)',
@@ -35,7 +34,6 @@ const TR = {
   'dyn.err': 'Simülasyon çalıştırılamadı: {msg}',
 };
 const EN = {
-  'chart.tableView': 'Table view', 'chart.chartView': 'Chart view', 'chart.keys': 'Use the left and right arrow keys to move between steps',
   'dyn.title': 'NEXUS Dynamics', 'dyn.lead': 'How does a community move from silence to collective action? Change the network, the initial defenders and norm sensitivity, then watch the spread.',
   'dyn.banner': 'An agent-based simulation built on explicit assumptions. It is not an empirical finding or evidence of causation, and it does not predict real students or future behavior.',
   'dyn.src.assumed': 'Parameters: assumed', 'dyn.src.calibrated': 'Parameters: calibrated from the loaded dataset', 'dyn.src.calibratedTest': 'Parameters: calibrated from test data (not a finding)',

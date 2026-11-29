@@ -4,6 +4,7 @@
 import { h, s, clear } from './dom.js';
 import { icon } from './icons.js';
 import { t } from '../app/i18n.js';
+import './chart-strings.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export function niceStep(range, target = 6) {
@@ -48,10 +49,10 @@ export function lineChart(host, initial) {
     toggle.replaceChildren(icon(table ? 'chart' : 'table', 15), table ? t('chart.chartView') : t('chart.tableView')); toggle.setAttribute('aria-pressed', String(table));
     const n = Math.max(0, ...(spec.series || []).map(x => x.values.length), ...(spec.bands || []).map(b => b.lo.length));
     if (!n) return;
-    const xs = spec.x || {}, xmin = xs.min ?? 0, xmax = xs.max ?? n - 1, ymin = spec.y?.min ?? 0, ymax = spec.y?.max ?? 1, fmtY = spec.y?.format || (v => String(v));
+    const xs = spec.x || {}, xmin = xs.min ?? 0, xmax = xs.max ?? n - 1, ymin = spec.y?.min ?? 0, ymax = spec.y?.max ?? 1, fmtY = spec.y?.format || (v => String(v)), fmtD = spec.y?.detailFormat || fmtY; // eksen: kısa; tablo ve ipucu: ayrıntılı
     if (table) {
       const cols = [xs.title || 'x', ...(spec.series || []).map(x => x.name), ...(spec.bands || []).flatMap(b => [b.name + ' (alt)', b.name + ' (üst)'])];
-      const rows = Array.from({ length: n }, (_, i) => [xs.format ? xs.format(i) : i, ...(spec.series || []).map(x => (x.values[i] === undefined ? '—' : fmtY(x.values[i]))), ...(spec.bands || []).flatMap(b => [fmtY(b.lo[i]), fmtY(b.hi[i])])]);
+      const rows = Array.from({ length: n }, (_, i) => [xs.format ? xs.format(i) : i, ...(spec.series || []).map(x => (x.values[i] === undefined ? '—' : fmtD(x.values[i]))), ...(spec.bands || []).flatMap(b => [fmtD(b.lo[i]), fmtD(b.hi[i])])]);
       stage.append(tableEl(spec, cols, rows)); return;
     }
     const W = Math.max(240, stage.clientWidth || 600), H = spec.height || 260, m = { l: 46, r: spec.endLabels === false ? 16 : 52, t: 12, b: spec.x?.title ? 44 : 30 };
@@ -82,8 +83,8 @@ export function lineChart(host, initial) {
     const show = i => {
       i = clamp(i, 0, n - 1); guide.setAttribute('x1', X(i)); guide.setAttribute('x2', X(i)); guide.setAttribute('opacity', 1); clear(hoverDots);
       const rows = [h('div', { class: 'tip-h' }, spec.tooltipX ? spec.tooltipX(i) : (xs.title ? xs.title + ' ' : '') + i)];
-      (spec.series || []).forEach(sr => { if (sr.values[i] === undefined) return; hoverDots.append(s('circle', { cx: X(i), cy: Y(sr.values[i]), r: 4, fill: sr.color, stroke: 'var(--chalk)', 'stroke-width': 2 })); rows.push(h('div', { class: 'tip-r' }, h('i', { style: { borderColor: sr.color } }), h('span', null, sr.name), h('b', null, fmtY(sr.values[i])))); });
-      (spec.bands || []).forEach(b => rows.push(h('div', { class: 'tip-r' }, h('i', { style: { borderColor: b.color, opacity: .5 } }), h('span', null, b.name), h('b', null, fmtY(b.lo[i]) + '–' + fmtY(b.hi[i])))));
+      (spec.series || []).forEach(sr => { if (sr.values[i] === undefined) return; hoverDots.append(s('circle', { cx: X(i), cy: Y(sr.values[i]), r: 4, fill: sr.color, stroke: 'var(--chalk)', 'stroke-width': 2 })); rows.push(h('div', { class: 'tip-r' }, h('i', { style: { borderColor: sr.color } }), h('span', null, sr.name), h('b', null, fmtD(sr.values[i])))); });
+      (spec.bands || []).forEach(b => rows.push(h('div', { class: 'tip-r' }, h('i', { style: { borderColor: b.color, opacity: .5 } }), h('span', null, b.name), h('b', null, fmtD(b.lo[i]) + '–' + fmtD(b.hi[i])))));
       clear(tip).append(...rows); tip.classList.add('on'); placeTip(tip, stage, X(i), m.t + 4);
     };
     const hide = () => { guide.setAttribute('opacity', 0); clear(hoverDots); tip.classList.remove('on'); };
@@ -111,8 +112,8 @@ export function barChart(host, initial) {
     if (groups.length >= 2) legendSlot.append(legendEl(groups.map(g => ({ name: g.name, color: g.color }))));
     toggle.replaceChildren(icon(table ? 'chart' : 'table', 15), table ? t('chart.chartView') : t('chart.tableView'));
     if (!cats.length) return;
-    const fmtY = spec.y?.format || (v => String(v)), ymax = spec.y?.max ?? Math.max(...groups.flatMap(g => g.values), 1e-9) * 1.1;
-    if (table) { stage.append(tableEl(spec, [spec.x?.title || '', ...groups.map(g => g.name)], cats.map((c, i) => [c, ...groups.map(g => fmtY(g.values[i]))]))); return; }
+    const fmtY = spec.y?.format || (v => String(v)), fmtD = spec.y?.detailFormat || fmtY, ymax = spec.y?.max ?? Math.max(...groups.flatMap(g => g.values), 1e-9) * 1.1;
+    if (table) { stage.append(tableEl(spec, [spec.x?.title || '', ...groups.map(g => g.name)], cats.map((c, i) => [c, ...groups.map(g => fmtD(g.values[i]))]))); return; }
     const W = Math.max(240, stage.clientWidth || 500), H = spec.height || 200, m = { l: 46, r: 12, t: 10, b: spec.x?.title ? 44 : 30 }, pw = W - m.l - m.r, ph = H - m.t - m.b, Y = v => m.t + (1 - v / ymax) * ph;
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': spec.ariaLabel || '' });
     ticksFor(0, ymax, 4).forEach(v => svg.append(s('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v === 0 ? 'var(--axis)' : 'var(--grid)' }), s('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, fmtY(v))));
@@ -124,7 +125,7 @@ export function barChart(host, initial) {
         const v = g.values[i] ?? 0, x = cx - total / 2 + gi * (bw + gap), y = Y(v), hh = Math.max(0, m.t + ph - y), r = Math.min(4, bw / 2, hh);
         const bar = hh > 0 ? s('path', { d: `M${x} ${m.t + ph} V${y + r} Q${x} ${y} ${x + r} ${y} H${x + bw - r} Q${x + bw} ${y} ${x + bw} ${y + r} V${m.t + ph} Z`, fill: g.color }) : s('g');
         const hit = s('rect', { x: cx - slot / 2, y: m.t, width: slot, height: ph, fill: 'transparent' });
-        const on = () => { clear(tip).append(h('div', { class: 'tip-h' }, (spec.x?.title ? spec.x.title + ': ' : '') + c), ...groups.map(g2 => h('div', { class: 'tip-r' }, h('i', { style: { borderColor: g2.color } }), h('span', null, g2.name), h('b', null, fmtY(g2.values[i] ?? 0))))); tip.classList.add('on'); placeTip(tip, stage, cx, y); bar.setAttribute('opacity', .8); };
+        const on = () => { clear(tip).append(h('div', { class: 'tip-h' }, (spec.x?.title ? spec.x.title + ': ' : '') + c), ...groups.map(g2 => h('div', { class: 'tip-r' }, h('i', { style: { borderColor: g2.color } }), h('span', null, g2.name), h('b', null, fmtD(g2.values[i] ?? 0))))); tip.classList.add('on'); placeTip(tip, stage, cx, y); bar.setAttribute('opacity', .8); };
         hit.addEventListener('pointermove', on); hit.addEventListener('pointerleave', () => { tip.classList.remove('on'); bar.removeAttribute('opacity'); });
         if (gi === 0) svg.append(hit); svg.append(bar);
       });

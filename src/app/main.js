@@ -10,6 +10,7 @@ import { mountPlaceholder } from '../modules/placeholder.js';
 export const VERSION = '0.1.0-dev';
 const loaders = {
   home: () => import('../modules/home/view.js'),
+  research: () => import('../modules/research/view.js'),
   dynamics: () => import('../modules/dynamics/view.js'),
 };
 const root = document.getElementById('root');

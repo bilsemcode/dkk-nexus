@@ -1,7 +1,10 @@
-# TEST_STATUS (2026-11-30, ikinci bölüm)
-Çalıştırma: `node --test tests/*.test.js` → **66 test, 66 geçti, 0 başarısız** (35 özgün + 17 Dynamics çekirdeği + 9 IO + 5 Dynamics arayüz mantığı).
-Tarayıcı uçtan uca: `node tools/serve.js 8080` + `python3 -I tools/e2e/dynamics.e2e.py` (gerçek Chrome) → **21 denetim, 21 geçti**.
+# TEST_STATUS (2026-11-30, üçüncü bölüm)
+Çalıştırma: `node --test tests/*.test.js` → **76 test, 76 geçti, 0 başarısız** (35 özgün + 17 Dynamics çekirdeği + 19 IO/özet/hat + 5 Dynamics arayüz mantığı; ayrıca Araştırma Merkezi ve Ana sayfa dizge pariteleri + animasyon senaryosu testi).
+Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): `python3 -I tools/e2e/dynamics.e2e.py` → 20 denetim geçti; `python3 -I tools/e2e/research.e2e.py` → **56 denetim geçti**; `python3 -I tools/e2e/home.e2e.py` → **21 denetim geçti**.
 ## Kapsam
+- Özet/filtre/hat (yeni): katılımcı/karar/tamamlanan oturum yüklenen satırlardan (test verisinde 240/7.200/240; boş durumda 0/0/0), koşul tablosu `Test_Ozet` ile aynı hücre sayıları, filtre toplamları korunur, aynı tohum → aynı bootstrap, yapılandırılmış sonuç Worker'a klonlanabilir, `real_field` yalnızca provenans + etiketle, dışa aktarım yalnızca hesaplanan değerler + SHA-256.
+- Araştırma Merkezi e2e (yeni): bağımsız beklenen değerler openpyxl ile test dosyasından okunur (sonuçlardan değil): sayaçlar, doz–yanıt oranları (tablo görünümü), filtre karar sayıları (sınıf 9 = 1.800, sınıf 9 + ilk yarı), JSON/CSV dışa aktarım, Dynamics kalibrasyon yolu, kaldırınca sıfırlanma, elle eşleme + geçersiz/yinelenen kayıtların silinmeden ayrı tutulması, beyan ≠ saha verisi, ayar→künye, TR/EN, sürükle-bırak, klavye odağı sürekliliği, mobil taşma yok, dış ağ yok, konsol temiz.
+- Ana sayfa e2e (yeni): slogan, tuval çizimi/animasyon, duraklat/sürdür, iki senaryo ve dağılmış başlangıcın ≥40/50'ye ulaşması (motor çıktısı), modül durum etiketleri (3 etkin/6 geliştirmede), azaltılmış hareket, EN, mobil.
 - Özgün 35 test (lojistik/küme-sağlam/bootstrap/model karşılaştırma/izolasyon/mock): değişmedi, regresyon yok.
 - Dynamics çekirdeği: ağ geçerliliği (5×5), Watts–Strogatz β=0, BA kenar/derece, ER ortalama derece, kümelenmiş oranlar, determinizm, tohum stratejileri ve iç içe sıralama, olasılık sınırları, YAYILMAYAN/GERİLEYEN senaryolar, eşzamanlı yol-zinciri, animasyon=motor durumu, MC bant sıralaması/iptal/ilerleme, 1.000 tekrar süresi (≈0,4 sn, n=100), ortak rastgele sayılar, geçersiz yapılandırma, kalibrasyon (izotonik, CDF), dışa aktarma.
 - IO: kullanıcının xlsx test dosyası (7.200 satır, 3 sayfa) bağımsız okunur; otomatik eşleştirme 15/15; Test_Ozet ile birebir hücre sayıları; kanal `prepared_demo`; CSV/JSON; hatalı/yinelenen kayıt tespiti (silinmez); eksik sütun uyarısı; şablonlar.
@@ -11,5 +14,6 @@ Tarayıcı uçtan uca: `node tools/serve.js 8080` + `python3 -I tools/e2e/dynami
 - xlsx okuyucu ilk sürümde `x:` ad alanı önekli dosyada sıfır sayfa buldu → önek-bağımsız yeniden yazıldı (test dosyasıyla doğrulandı).
 - `addStrings` imza hatası (TR anahtarları İngilizceyle eziliyordu) → düzeltildi; TR/EN anahtar eşitliği denetlendi (144/144).
 - Arayüz hataları e2e ile bulundu/düzeltildi: "null" metni, `.chart svg` kuralının ikonu 113 px yapması (mobil 9 px taşma), panel başlığı taşması.
+- Araştırma Merkezi: tablo/ipucu için ayrıntılı biçim (eksen kısa, tablo %37,4) e2e ile bulundu/düzeltildi; grafik dizgeleri yalnızca Dynamics yüklenince geliyordu → `src/ui/chart-strings.js`; sihirbazda eksik zorunlu sütunken tüm satırları “geçersiz” göstermek yanıltıcıydı → yalnızca eşleme hatası gösterilir.
 ### ÇalıştırılMAMIŞ / eksik
-Çevrimdışı/PWA, erişilebilirlik denetimi (axe benzeri), n=200 performans ölçümü (tarayıcı), Research/Threshold/Integrity/Behavior/ReproLab/SchoolLab/Showcase arayüzleri, kalibrasyon yolunun arayüzde uçtan uca testi (veri yükleme görevi #5 ile), R/lme4 referansı, GLMM, CI.
+Çevrimdışı/PWA, erişilebilirlik denetimi (axe benzeri), n=200 performans ölçümü (tarayıcı), Threshold/Integrity/Behavior/ReproLab/SchoolLab/Showcase ayrıntılı arayüzleri, R/lme4 referansı, GLMM, CI.

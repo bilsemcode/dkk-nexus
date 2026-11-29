@@ -47,3 +47,25 @@ test('varsayılan senaryo ve ön ayar çiftleri: motorla çalışır; sonuçlar 
 });
 
 test('clone bağımsız kopya üretir', () => { const c = clone(BASE_CONFIG); c.seeds.count = 99; assert.equal(BASE_CONFIG.seeds.count, 3); });
+
+import { TR as RTR, EN as REN } from '../src/modules/research/strings.js';
+test('Araştırma Merkezi dizgeleri: TR ve EN anahtarları birebir aynı, hiçbir değer boş değil, yer tutucular eşleşir', () => {
+  assert.deepEqual(Object.keys(RTR).sort(), Object.keys(REN).sort());
+  for (const [k, v] of Object.entries({ ...RTR, ...REN })) assert.ok(String(v).trim().length > 0, k);
+  const ph = s => (s.match(/\{[a-zA-Z]+\}/g) || []).sort().join(',');
+  for (const k of Object.keys(RTR)) assert.equal(ph(RTR[k]), ph(REN[k]), 'yer tutucular uyuşmuyor: ' + k);
+});
+
+import { TR as HTR, EN as HEN } from '../src/modules/home/strings.js';
+test('Ana sayfa dizgeleri: TR/EN birebir aynı anahtar ve yer tutucu', () => {
+  assert.deepEqual(Object.keys(HTR).sort(), Object.keys(HEN).sort());
+  const ph = s => (s.match(/\{[a-zA-Z]+\}/g) || []).sort().join(',');
+  for (const k of Object.keys(HTR)) { assert.ok(HTR[k].trim() && HEN[k].trim(), k); assert.equal(ph(HTR[k]), ph(HEN[k]), k); }
+});
+test('Ana sayfa animasyon senaryosu: aynı ağ, aynı tohum; kümeye yığılmış başlangıç kümede kalır, dağılmış başlangıç hedefe ulaşır (motor çıktısı)', async () => {
+  const { buildScenario, createSimulation, summarize } = await import('../src/core/dynamics/model.js');
+  const { BASE_CONFIG, presetById, sameEdges } = await import('../src/modules/dynamics/presets.js');
+  const [A, B] = presetById('cluster_seeding').make(BASE_CONFIG), run = c => { const s = createSimulation(buildScenario(c, 3)); s.run(); return s; };
+  const a = run(A), b = run(B); assert.ok(sameEdges(a.net, b.net));
+  assert.equal(summarize(a).outcome, 'spread'); assert.notEqual(summarize(b).outcome, 'spread'); assert.ok(summarize(a).final > summarize(b).final + 0.3);
+});

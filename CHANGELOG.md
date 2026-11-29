@@ -1,4 +1,9 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-11-30 (üçüncü bölüm)
+- Eklendi: **Araştırma Merkezi** (sıfırdan): boş başlangıç, sürükle-bırak/seçici yükleme, otomatik+elle sütun eşleme, karar değeri eşleme, doğrulama, silinmeyen ayrı kayıtlar, şablonlar, değiştir/kaldır/yeni analiz, kaynak beyanı, ayarlar; yüklemede otomatik bütünlük + kritik geçiş analizi (Worker), filtreler, grafikler, künye, JSON/CSV dışa aktarma; Test modu.
+- Eklendi: **marka ana sayfası** (motorun gerçek çıktısını oynatan canlı ağ kahramanı, nasıl çalışır, modül durumları, ilkeler; azaltılmış hareket ve duraklatma desteği).
+- Eklendi: `src/core/io/summary.js` (özet/filtre/koşul tablosu) ve `pipeline.js` (analiz hattı, dışa aktarım), 13 yeni birim testi, `research.e2e.py`, `home.e2e.py`.
+- Değişti: grafik kütüphanesi eksen için kısa, tablo/ipucu için ayrıntılı biçim; grafik dizgeleri kütüphaneye taşındı; NetView `margins` seçeneği.
 ## [0.1.0-dev] — 2026-11-30 (ikinci bölüm)
 - Eklendi: NEXUS Dynamics çekirdeği (5 ağ türü × 5 boyut, tohum stratejileri, ortak rastgele sayılar, Monte Carlo + bantlar, eşleştirilmiş karşılaştırma, kalibrasyon mimarisi).
 - Eklendi: bağımsız veri yükleme katmanı (xlsx/CSV/JSON okuyucu, otomatik/elle sütun eşleştirme, hatalı/yinelenen kayıt tespiti, şablonlar).

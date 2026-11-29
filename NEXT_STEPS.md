@@ -1,6 +1,6 @@
 # NEXT_STEPS
-1. Marka ana sayfası (canlı ağ kahramanı, 4 ilke, modül listesi) — `src/modules/home/view.js` yeniden.
-2. Araştırma merkezi (`src/modules/research/`): boş durum + yükleme alanı (sürükle-bırak, önizleme, otomatik/elle eşleştirme, doğrulama özeti, hatalı/yinelenen kayıtlar, değiştir/kaldır, yeni analiz, boş şablon, sonuç dışa aktarma). IO katmanı `src/core/io/*` hazır ve testli.
-3. Yüklemede otomatik: Integrity (kanal/kalite) + Threshold (`analyzeThreshold`); sonuçlar `store.setAnalysis`.
-4. Threshold arayüzü → Integrity arayüzü → ReproLab → Behavior → SchoolLab → Showcase → PWA.
-5. Dynamics kalibrasyon yolunu yükleme sonrası e2e ile doğrula (store.cellProportions).
+1. **Threshold arayüzü** (`src/modules/threshold/`): `store.analysis.scoped.threshold` zaten hazır; model karşılaştırma tablosu (ΔAIC/BIC betimsel), küme-sağlam Wald/Holm geçişleri, bootstrap kararlılığı, hücre tablosu, duyarlılık (B/tohum), yöntem açıklaması, sınırlılıklar. Yüklemede otomatik çalışır; veri yoksa boş durum.
+2. **Integrity arayüzü**: kaynak/şema/bütünlük/kalite paneli (`store.analysis.integrity`), katılımcı bayrakları listesi (silme yok), kanal ayrımı, SHA-256 doğrulama (yüklenen künyeyle karşılaştırma).
+3. **ReproLab**: tekrarlanabilir analiz, duyarlılık analizleri, R/Python doğrulama altyapısı (R çalıştırılamıyorsa "doğrulanmadı" olarak işaretle).
+4. **Behavior** → **SchoolLab** → **Showcase** → PWA/çevrimdışı → algoritma doğrulamaları → erişilebilirlik + n=200 performans testleri → son belgeler → GitHub sürüm hazırlığı.
+5. GitHub `bilsemcode/dkk-nexus` erişimi verilince yalnızca yeni depoya push.

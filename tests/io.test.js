@@ -76,3 +76,63 @@ test('bozuk/yanlış dosyalar anlaşılır hata verir', async () => {
   await assert.rejects(() => readTabularFile(memFile('x.xls', '')), /xls/);
   await assert.rejects(() => readTabularFile(memFile('x.pdf', '')), /Desteklenmeyen/);
 });
+
+import { applyFilters, filterOptions, datasetSummary, completedParticipants, conditionTable, activeFilterCount } from '../src/core/io/summary.js';
+async function loadFixture() { const k = (await readTabularFile(fileLike(XLSX))).sheets[0]; return applyMapping(k, autoMap(k.headers).mapping).valid; }
+
+test('özet: katılımcı/karar/tamamlanan oturum yüklenen satırlardan; test verisinde 240/7200/240', async () => {
+  const rows = await loadFixture(), comp = completedParticipants(rows), s = datasetSummary(rows, comp);
+  assert.equal(s.participants, 240); assert.equal(s.decisions, 7200); assert.equal(s.completedSessions, 240); assert.equal(s.sessions, 240);
+  assert.equal(s.byGrade.reduce((a, g) => a + g.participants, 0), 240); assert.deepEqual(s.byGrade.map(g => g.value), [9, 10, 11, 12]);
+  const e = datasetSummary([], new Set()); assert.deepEqual([e.participants, e.decisions, e.completedSessions], [0, 0, 0], 'boş durum: hepsi 0');
+});
+
+test('koşul tablosu bağımsız olarak Test_Ozet (openpyxl okuması) ile uyuşur; karar payları toplamı 1', async () => {
+  const rows = await loadFixture(), tab = conditionTable(rows); const exp = [[1440, 538], [1440, 571], [1440, 613], [1440, 643], [1440, 673]];
+  tab.forEach((c, i) => { assert.equal(c.n, exp[i][0]); assert.equal(c.k, exp[i][1]); assert.ok(Math.abs(Object.values(c.shares).reduce((a, v) => a + v, 0) - 1) < 1e-12); assert.ok(c.rt.q1 <= c.rt.median && c.rt.median <= c.rt.q3); });
+  assert.ok(tab.every(c => Math.abs(c.shares.public_defend - c.p) < 1e-12), 'public_defend payı = kamusal karşı çıkma oranı (kodlama tutarlı)');
+});
+
+test('filtreler: tek ve çoklu alan, ilk/ikinci yarı, boş filtre = hepsi; sayılar toplamı korunur', async () => {
+  const rows = await loadFixture(), o = filterOptions(rows); assert.deepEqual(o.grade, [9, 10, 11, 12]); assert.deepEqual(o.device, ['desktop']); assert.equal(o.optionGroup.length, 5);
+  assert.equal(applyFilters(rows, {}).length, 7200); assert.equal(applyFilters(rows, { grade: [] }).length, 7200);
+  const parts = o.grade.map(g => applyFilters(rows, { grade: [g] }).length); assert.equal(parts.reduce((a, v) => a + v, 0), 7200);
+  assert.equal(applyFilters(rows, { half: 'first' }).length + applyFilters(rows, { half: 'second' }).length, 7200);
+  const f = { grade: [9, 10], optionGroup: ['G1'] }; const r = applyFilters(rows, f); assert.ok(r.every(x => [9, 10].includes(x.grade) && x.option_order_group === 'G1')); assert.equal(activeFilterCount(f), 2);
+  const empty = applyFilters(rows, { grade: [99] }); assert.equal(empty.length, 0); assert.doesNotThrow(() => conditionTable(empty));
+});
+
+import { runAll, runIntegrity, runScoped, buildResultsExport, conditionTableCsv, ANALYSIS_VERSION } from '../src/core/io/pipeline.js';
+import { buildManifest } from '../src/core/integrity/manifest.js';
+
+test('hat: test verisi → kanal prepared_demo, 240/7200/240, kritik geçiş analizi yalnızca bu veriden; filtre kapsamı daraltır', async () => {
+  const rows = await loadFixture(), r = runAll(rows, {}, {}, {});
+  assert.equal(r.integrity.origin.channel, 'prepared_demo'); assert.equal(r.integrity.summary.participants, 240); assert.equal(r.integrity.summary.completedSessions, 240); assert.equal(r.integrity.quality.deleted, 0);
+  assert.equal(r.scoped.decisions, 7200); assert.equal(r.scoped.threshold.cells.reduce((a, c) => a + c.n, 0), 7200);
+  assert.ok(r.scoped.threshold.bootstrap && r.scoped.threshold.bootstrap.cellProbability.length === 5);
+  const f = runScoped(rows, { grade: [9] }); assert.ok(f.decisions < 7200 && f.decisions > 0); assert.equal(f.activeFilters, 1);
+  const none = runScoped(rows, { grade: [99] }); assert.equal(none.decisions, 0); assert.equal(none.threshold.kind, 'insufficient_data'); assert.equal(none.threshold.bootstrap, null);
+  const empty = runScoped([], {}); assert.equal(empty.threshold.kind, 'insufficient_data');
+});
+
+test('hat: yapılandırılmış yapı Worker/postMessage için klonlanabilir; analiz tekrarlanabilir (aynı tohum → aynı çıktı)', async () => {
+  const rows = await loadFixture(), a = runScoped(rows, {}, { B: 200, seed: 5 }), b = runScoped(rows, {}, { B: 200, seed: 5 });
+  assert.deepEqual(structuredClone(a), a); assert.deepEqual(a.threshold.bootstrap, b.threshold.bootstrap);
+  const c = runScoped(rows, {}, { B: 200, seed: 6 }); assert.notDeepEqual(a.threshold.bootstrap.cellProbability, c.threshold.bootstrap.cellProbability);
+});
+
+test('hat: gerçek_saha doğrulaması yalnızca provenans + etiketle; etiketsiz yüklemede unverified kalır ve uyarı verilir', async () => {
+  const rows = (await loadFixture()).map(r => ({ ...r, site_code: 'X1', data_origin: undefined, study_phase: undefined }));
+  const unv = runIntegrity(rows, {}); assert.equal(unv.origin.channel, 'unverified');
+  const stillUnv = runIntegrity(rows, { provenance: { verified: true } }); assert.equal(stillUnv.origin.channel, 'unverified', 'etiket yok → provenans tek başına saha verisi yapmaz');
+  const tagged = rows.map(r => ({ ...r, data_origin: 'real_field' })); assert.equal(runIntegrity(tagged, { provenance: { verified: true } }).origin.channel, 'real_field'); assert.equal(runIntegrity(tagged, {}).origin.channel, 'unverified');
+});
+
+test('dışa aktarım: yalnızca hesaplanan değerler; uyarı/yasal metin; CSV 5 satır + başlık; manifest SHA-256 sabit', async () => {
+  const rows = await loadFixture(), r = runAll(rows, {}, { B: 100 }), m = await buildManifest(rows, { dataOrigin: 'prepared_demo', analysisCodeVersion: ANALYSIS_VERSION, seed: 12345 });
+  const ex = buildResultsExport({ dataset: { name: 't.xlsx', testMode: true, rows, stats: { invalid: 0 } }, integrity: r.integrity, scoped: r.scoped, manifest: m, settings: { B: 100, seed: 12345, permitSiteCodes: [] }, filters: {} });
+  assert.equal(ex.dataset.rows_analyzed, 7200); assert.equal(ex.dataset.test_mode, true); assert.ok(ex.field_data_warning); assert.equal(ex.integrity.records_deleted, 0); assert.match(ex.manifest.sha256, /^[0-9a-f]{64}$/); assert.ok(ex.hash_disclaimer);
+  assert.doesNotThrow(() => JSON.stringify(ex));
+  const csv = conditionTableCsv(r.scoped.table).trim().split('\n'); assert.equal(csv.length, 6); assert.equal(csv[1].split(',')[1], '1440');
+  const m2 = await buildManifest(rows, { dataOrigin: 'prepared_demo', analysisCodeVersion: ANALYSIS_VERSION, seed: 12345, now: new Date(0) }); assert.equal(m2.sha256, m.sha256, 'aynı veri → aynı özet');
+});
