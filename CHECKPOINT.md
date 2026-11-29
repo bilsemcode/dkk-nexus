@@ -1,4 +1,9 @@
-# CHECKPOINT (2026-11-30)
+# CHECKPOINT (2026-11-30 — kapsam revizyonu sonrası)
+
+> **Önceliğin değişimi:** Kullanıcı, mevcut araştırma verilerinin doğrulanmasını/kullanımını çalışma kapsamı dışına aldı (bkz. CLAUDE.md "KAPSAM REVİZYONU"). Aşağıdaki "veri kaynağı doğrulanamıyor" maddesi proje ekibine devredilmiştir; geliştirmeyi engellemez.
+> Sıradaki iş: Dynamics → marka/ana sayfa → araştırma merkezi + veri yükleme → Threshold/Integrity UI → ReproLab → Behavior → SchoolLab → Showcase → PWA.
+
+# (önceki durum — 2026-11-30 ilk oturum)
 
 ## Tamamlanan
 - Eski repo (HEAD 1acf87d) salt-okunur incelendi; 140 commitlik geçmiş sır/veri açısından tarandı (gizli anahtar yok; Supabase proje adresi + publishable key geçmişte var; SQL dosyaları yalnızca şema).
