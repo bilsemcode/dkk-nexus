@@ -112,7 +112,7 @@ test('ÜRETİM İZOLASYONU: depoda üretim Apps Script / Supabase uç noktası v
 });
 
 test('ÜRETİM İZOLASYONU: katılımcı/panel sayfaları yalnızca yerel mock uç noktasına işaret eder', () => {
-  for (const f of ['index.html', 'arastirmaci/index.html', 'arastirmaci-hazirlik/index.html', 'sergi/index.html']) {
+  for (const f of ['deney/index.html', 'arastirmaci/index.html', 'arastirmaci-hazirlik/index.html', 'sergi/index.html']) {
     const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
     const urls = [...t.matchAll(/https?:\/\/[a-z0-9.-]+/gi)].map(m => m[0]).filter(u => /supabase|script\.google/.test(u));
     assert.deepEqual(urls, [], f);

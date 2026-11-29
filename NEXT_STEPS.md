@@ -1,11 +1,6 @@
 # NEXT_STEPS
-## Kullanıcıdan gerekenler
-1. **Veri kaynağı belgesi**: "DKK Nihai Veri Aktarımı" 240 katılımcı/7.200 karar nasıl üretildi? (ham oturum günlüğü, tahsis kayıtları, kurum/tarih/öğrenci sayısı, MEB izni ile kurum eşlemesi: `BILSEM`, `FATMA-ZEHRA`, `TED-KOLEJI` hangi izinli kuruma karşılık geliyor?)
-2. GitHub'da **boş PRIVATE repo `bilsemcode/dkk-nexus`** açın; sonra yerel depo push edilecek (bu oturumda gh belirteci geçersiz).
-3. Yapay zekâ kullanım beyanının güncellenmesi kararı (Claude/Gemini katkısı).
-## Geliştirme
-1. Eski `buildOrder`'ın Node eşdeğeri + regresyon testi (deney korunumu).
-2. Integrity arayüzü (rozetler, kalite raporu, manifest dışa aktarma).
-3. Threshold arayüzü (grafikler, Web Worker, 1.000/5.000/10.000 tekrar).
-4. R ortamında lme4 GLMM referansı; JS/Python ile karşılaştırma.
-5. Dynamics (ABM) çekirdeği + testler.
+1. Marka ana sayfası (canlı ağ kahramanı, 4 ilke, modül listesi) — `src/modules/home/view.js` yeniden.
+2. Araştırma merkezi (`src/modules/research/`): boş durum + yükleme alanı (sürükle-bırak, önizleme, otomatik/elle eşleştirme, doğrulama özeti, hatalı/yinelenen kayıtlar, değiştir/kaldır, yeni analiz, boş şablon, sonuç dışa aktarma). IO katmanı `src/core/io/*` hazır ve testli.
+3. Yüklemede otomatik: Integrity (kanal/kalite) + Threshold (`analyzeThreshold`); sonuçlar `store.setAnalysis`.
+4. Threshold arayüzü → Integrity arayüzü → ReproLab → Behavior → SchoolLab → Showcase → PWA.
+5. Dynamics kalibrasyon yolunu yükleme sonrası e2e ile doğrula (store.cellProportions).

@@ -1,0 +1,68 @@
+import './strings.js';
+import { h, clear } from '../ui/dom.js';
+import { icon } from '../ui/icons.js';
+import { logoMark, wordmark } from '../ui/logo.js';
+import { t, getLang, setLang, onLang } from './i18n.js';
+import { store } from './store.js';
+import { MODULES } from './modules.js';
+import { mountPlaceholder } from '../modules/placeholder.js';
+
+export const VERSION = '0.1.0-dev';
+const loaders = {
+  home: () => import('../modules/home/view.js'),
+  dynamics: () => import('../modules/dynamics/view.js'),
+};
+const root = document.getElementById('root');
+let current = null, navEl, viewHost, titleEl, chipSlot, token = 0;
+
+const routeId = () => { const r = location.hash.replace(/^#\/?/, '').split(/[?/]/)[0]; return MODULES.find(m => m.route === r && !m.href) || MODULES[0]; };
+
+function datasetChip() {
+  const ds = store.get().dataset;
+  if (!ds) return h('a', { class: 'chip dataset', href: '#/research', title: t('ds.label') }, h('span', { class: 'dot' }), h('span', null, h('span', { class: 'lbl-long' }, t('ds.label') + ': '), h('b', null, t('ds.none'))));
+  return h('a', { class: ['chip dataset', 'loaded', ds.testMode && 'test'], href: '#/research', title: ds.name },
+    h('span', { class: 'dot' }), h('span', null, h('span', { class: 'lbl-long' }, t('ds.label') + ': '), h('b', null, ds.testMode ? t('ds.test') : ds.name), ' — ' + t('ds.records', { n: ds.rows.length.toLocaleString(getLang() === 'tr' ? 'tr-TR' : 'en-US') })));
+}
+
+function buildShell() {
+  clear(root);
+  const groups = { main: 'nav.main', lab: 'nav.lab', edu: 'nav.edu' };
+  const items = g => MODULES.filter(m => m.group === g).map(m => {
+    const href = m.href ? m.href : '#/' + m.route, active = !m.href && routeId().id === m.id;
+    return h('a', { class: 'nav-item', href, 'aria-current': active ? 'page' : null, onClick: () => navEl.classList.remove('open') },
+      icon(m.icon, 19), h('span', { class: 'lbl' }, t('mod.' + m.id)), m.status === 'planned' ? h('span', { class: 'tag', title: t('status.planned'), role: 'img', 'aria-label': t('status.planned') }) : null);
+  });
+  navEl = h('nav', { class: 'nav', 'aria-label': t('app.name') },
+    h('button', { class: 'btn icon ghost nav-close', 'aria-label': t('nav.close'), onClick: () => navEl.classList.remove('open') }, icon('close', 18)),
+    h('a', { class: 'brand', href: '#/' }, logoMark({ size: 38 }), h('span', null, wordmark(), h('span', { class: 'brand-sub' }, t('app.subtitle')))),
+    ...Object.entries(groups).map(([g, k]) => h('div', { class: 'nav-group' }, h('div', { class: 'nav-group-label' }, t(k)), ...items(g))),
+    h('div', { class: 'nav-foot' }, h('span', { class: 'nav-ver' }, 'v' + VERSION)));
+  titleEl = h('div', { class: 'top-title' });
+  chipSlot = h('span');
+  const langSeg = h('div', { class: 'seg', role: 'group', 'aria-label': t('lang.label') },
+    ...['tr', 'en'].map(l => h('button', { 'aria-pressed': String(getLang() === l), lang: l, onClick: () => setLang(l) }, l.toUpperCase())));
+  const top = h('header', { class: ['top', routeId().dark && 'stage'] },
+    h('button', { class: 'btn icon ghost menu-btn', 'aria-label': t('nav.open'), onClick: () => navEl.classList.add('open') }, icon('menu', 20)),
+    titleEl, h('div', { class: 'top-spacer' }), chipSlot, langSeg);
+  viewHost = h('main', { id: 'main' });
+  root.append(h('a', { class: 'skip', href: '#main' }, t('nav.skip')), h('div', { class: 'app' }, navEl, h('div', { class: 'main' }, top, viewHost)));
+  chipSlot.replaceWith(chipSlot = h('span', null, datasetChip()));
+}
+
+async function render() {
+  const my = ++token, mod = routeId();
+  if (current?.destroy) { try { current.destroy(); } catch (e) { console.error(e); } }
+  current = null; buildShell();
+  titleEl.textContent = t('mod.' + mod.id); document.title = `${t('mod.' + mod.id)} — DKK NEXUS`;
+  clear(viewHost);
+  try {
+    if (loaders[mod.id]) { const m = await loaders[mod.id](); if (my !== token) return; current = await m.mount(viewHost, { t, store, module: mod }) || null; }
+    else mountPlaceholder(viewHost, mod);
+  } catch (e) {
+    console.error(e); clear(viewHost).append(h('div', { class: 'view' }, h('div', { class: 'banner' }, icon('info', 18), h('div', null, h('b', null, 'Hata / Error: '), String(e.message || e)))));
+  }
+}
+store.subscribe(() => { if (chipSlot) chipSlot.replaceChildren(datasetChip()); });
+window.addEventListener('hashchange', render);
+onLang(render);
+render();

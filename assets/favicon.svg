@@ -1,0 +1,8 @@
+<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DKK NEXUS">
+  <rect width="48" height="48" rx="11" fill="#0B1F20"/>
+  <path d="M12 36V12l24 24V12" fill="none" stroke="#14B8A6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+  <circle cx="12" cy="36" r="4.2" fill="#F5A623"/>
+  <circle cx="12" cy="12" r="4.2" fill="#F5A623"/>
+  <circle cx="36" cy="36" r="4.2" fill="#0B1F20" stroke="#F5A623" stroke-width="2"/>
+  <circle cx="36" cy="12" r="4.2" fill="#0B1F20" stroke="#5F8F8F" stroke-width="1.8"/>
+</svg>
