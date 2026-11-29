@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DKK v1.0 — Yöntem ve Sürüm Protokolü</title>
+<style>
+:root{--bg:#F4F6F9;--card:#fff;--ink:#14243B;--muted:#64748B;--line:#dce3ee;--brand:#23469A;--brand2:#23469A;--soft:#eef3fd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}.wrap{max-width:900px;margin:auto;padding:28px 16px 50px}.hero{padding:28px;background:#fff;border:1px solid var(--line);border-radius:16px}.badge{display:inline-block;padding:6px 9px;border-radius:999px;background:var(--soft);color:var(--brand2);font-size:8px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}.hero h1{font-size:36px;letter-spacing:-.045em;margin:14px 0 8px}.hero p{color:var(--muted);font-size:11px;line-height:1.6;margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}.card{padding:17px;background:#fff;border:1px solid var(--line);border-radius:13px}.card h2{font-size:12px;margin:0 0 7px}.card p,.card li{font-size:9.5px;line-height:1.55;color:#53605b}.card ul{margin:0;padding-left:18px}.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.links a{text-decoration:none;padding:9px 11px;border-radius:9px;background:var(--brand);color:#fff;font-size:9px;font-weight:800}.links a.secondary{background:#fff;color:var(--brand2);border:1px solid var(--line)}.warn{margin-top:12px;padding:12px;border:1px solid #ead8b7;background:#fff9ef;border-radius:10px;font-size:9px;line-height:1.55;color:#725328}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hero h1{font-size:29px}}
+
+/* Typography enlargement — readability pass */
+body{font-size:16px}
+.badge{font-size:9.5px}.hero p{font-size:13px}
+.card h2{font-size:14px}.card p,.card li{font-size:11.5px}
+.links a{font-size:10.5px}.warn{font-size:10.5px}
+
+
+/* DKK Executive visual system — presentation only */
+:root{--bg:#F4F6F9;--card:#fff;--ink:#14243B;--muted:#64748B;--line:#dce3ee;--brand:#23469A;--brand2:#23469A;--soft:#eef3fd;--blue:#23469A;--amber:#D97706;--amberbg:#fff7ed;--warn:#9a4d04;--warnbg:#fff7ed;--shadow:0 4px 16px rgba(20,36,59,.055)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.card,.gate{border-radius:14px;box-shadow:var(--shadow)}
+button,a,input,select,textarea{outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #23469A}
+button:disabled{cursor:not-allowed}
+.btn,.links a,button.primary{border-radius:8px}
+.btn.primary,button.primary,.links a:not(.secondary){background:#23469A;color:#fff}
+
+.wrap{max-width:1050px;padding:32px 18px 48px}.hero{border-radius:14px;box-shadow:var(--shadow)}.hero h1{color:#14243B}.hero p{font-size:15px}.card h2{font-size:16px;color:#14243B}.card p,.card li{font-size:14px;line-height:1.65;color:#475569}.grid{gap:14px}.card{padding:22px}.links a{font-size:13px}.warn{font-size:13px;background:#fff7ed;border-color:#fed7aa;color:#92400e}
+</style></head><body><div class="wrap">
+<section class="hero"><span class="badge">DKK v1.0 Ana Çalışma</span><h1>Yöntem ve sürüm protokolü</h1><p>Bu sayfa, Dijital Kritik Kütle ana çalışma sürümünde uygulanan yöntemsel kontrolleri şeffaf biçimde göstermek için hazırlanmıştır. Gerçek ana veri toplama başlamadan önce pilot ve uzman değerlendirmesi tamamlanmalıdır.</p><div class="links"><a href="../">Katılımcı uygulaması</a><a class="secondary" href="../uzman-degerlendirme/">Uzman değerlendirme formu</a><a class="secondary" href="../arastirmaci/">Araştırmacı paneli</a></div></section>
+<div class="grid">
+ <section class="card"><h2>1. Sabit sosyal ortam</h2><p>Her koşulda hedefleyici mesajdan sonra tam olarak dört akran tepkisi görünür. Değişen tek temel unsur, bu dört tepkinin kaçının açıkça karşı çıkma içermesidir: 0/4, 1/4, 2/4, 3/4 ve 4/4.</p></section>
+ <section class="card"><h2>2. Bağlama uygun akran tepkileri</h2><p>Her senaryo için konuya uygun dört nötr ve dört karşı çıkan akran tepki seti tanımlıdır. Mesajlar aynı balon biçiminde sunulur; deney koşulu renk, ikon veya vurgu ile işaretlenmez. Hedef alınan kişi görünür akran isimleri arasından çıkarılır.</p></section>
+ <section class="card"><h2>3. Karşı-dengeleme</h2><p>Her katılımcı her koşulda altı senaryo görür. Katılımcı ofseti beşli döngüyle ilerlediği için art arda gelen her beş katılımcıda her senaryo beş koşulun tamamında bir kez görünür.</p></section>
+ <section class="card"><h2>4. Sıra kontrolü</h2><p>30 senaryo altı blok halinde düzenlenir. Her beşli blokta her koşul bir kez bulunur ve blok sınırında aynı koşulun art arda gelmesi engellenir.</p></section>
+ <section class="card"><h2>5. Nötr davranış dili</h2><p>Katılımcıya “saldırganı destekleme” veya “savunma” gibi değer yüklü etiketler gösterilmez. Seçenekler doğrudan yapılabilecek davranışlar şeklinde ifade edilir.</p></section>
+ <section class="card"><h2>6. Pilot ve uzman doğrulaması</h2><p>Gerçek ana veri toplamadan önce 30–40 kişilik pilot ve 3–5 uzmanla senaryo değerlendirmesi yapılmalıdır. Pilot verisi ana araştırma verisine dahil edilmez.</p></section>
+ <section class="card"><h2>7. Veri kalitesi</h2><ul><li>Eksik oturumlar işaretlenir.</li><li>Aşırı hızlı yanıtlar yalnız inceleme bayrağı alır.</li><li>Koşul başına 6 gösterim dengesi kontrol edilir.</li><li>Ana çalışma sırasında hiçbir kayıt otomatik silinmez.</li></ul></section>
+ <section class="card"><h2>8. Ana analiz</h2><p>Ana çalışma için birincil sonuç kamusal karşı çıkmadır. Katılımcı ve senaryo farklılıkları karma etkili lojistik regresyonda ayrı rassal etkiler olarak ele alınacaktır.</p></section>
+</div>
+<div class="warn"><b>Nihai dosya denetimi:</b> Bu sayfa planlanan yöntemi açıklar. Aktarılan AnalizVerileri dosyasında 30 karar kaydı bulunan 240 katılımcının tamamında koşul başına 6 senaryo kuralından sapma vardır. Özgün tahsis ve oturum metadata alanları kaynakta bulunmadığı için planın saha uygulaması doğrulanamamıştır.</div><div class="warn"><b>Sürüm ilkesi:</b> Ana çalışma v1.0 teknik olarak hazırdır. Gerçek veri toplama başlamadan önce pilot/uzman doğrulaması tamamlanmalı; veri toplama başladıktan sonra senaryo, seçenek, koşul ve analiz planı değiştirilmemelidir.</div>
+</div></body></html>

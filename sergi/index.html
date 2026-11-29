@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DKK v1.0 — Sergi Modu</title>
+<style>
+:root{--bg:#F4F6F9;--card:#fff;--ink:#14243B;--muted:#64748B;--line:#dce3ee;--brand:#23469A;--brand2:#23469A;--soft:#eef3fd;--blue:#5778bf;--shadow:0 16px 42px rgba(25,57,47,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}.hidden{display:none!important}.gate{max-width:420px;margin:12vh auto;padding:28px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.gate h1{font-size:27px;margin:8px 0}.gate p{font-size:10px;color:var(--muted);line-height:1.55}input{width:100%;border:1px solid #d2ddd9;border-radius:9px;padding:10px;margin-top:8px}.btn{border:1px solid transparent;border-radius:9px;padding:10px 12px;font-weight:750;cursor:pointer}.primary{background:var(--brand);color:#fff;width:100%;margin-top:12px}.wrap{max-width:1280px;margin:auto;padding:26px 24px 40px}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:18px}.kicker{display:inline-flex;padding:7px 10px;border-radius:999px;background:var(--soft);color:var(--brand2);font-size:9px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}.top h1{font-size:44px;letter-spacing:-.05em;margin:15px 0 7px}.top p{margin:0;color:var(--muted);font-size:13px;line-height:1.55;max-width:780px}.back{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}.heroStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow)}.stat span{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.stat b{display:block;font-size:36px;letter-spacing:-.05em;margin:6px 0}.stat small{font-size:9px;color:#89938f}.mainGrid{display:grid;grid-template-columns:1.45fr .55fr;gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 5px}.sub{font-size:10px;color:var(--muted);line-height:1.5}.chart{min-height:360px}.svg{width:100%;height:360px;display:block}.grid{stroke:#e5eaf2;stroke-width:1}.line{fill:none;stroke:var(--brand);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.dot{fill:#fff;stroke:var(--brand);stroke-width:4}.txt{font-size:10px;fill:#66736e}.val{font-size:13px;font-weight:800;fill:#293b35}.story{display:flex;flex-direction:column;gap:10px;margin-top:14px}.storyitem{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fafcfb}.storyitem b{display:block;font-size:13px}.storyitem span{display:block;margin-top:4px;font-size:9px;color:var(--muted);line-height:1.45}.footer{margin-top:12px;padding:11px 14px;border:1px solid #d8e9e3;background:#f4f6f9;border-radius:11px;color:#4c625a;font-size:9.5px;line-height:1.55}
+@media(max-width:850px){.heroStats{grid-template-columns:1fr 1fr}.mainGrid{grid-template-columns:1fr}.top{flex-direction:column}.top h1{font-size:34px}.wrap{padding:16px 10px 28px}}
+
+/* Typography enlargement — readability pass */
+body{font-size:16px}
+.gate h1{font-size:30px}.gate p{font-size:12px}.kicker{font-size:10px}
+.top p{font-size:14px}.stat span{font-size:10.5px}.stat small{font-size:10px}
+.card h2{font-size:18px}.sub{font-size:11.5px}
+.txt{font-size:11px}.val{font-size:13px}
+.storyitem b{font-size:14px}.storyitem span{font-size:11px}
+.footer{font-size:10.5px}.back{font-size:11.5px}
+
+
+/* DKK Executive visual system — presentation only */
+:root{--bg:#F4F6F9;--card:#fff;--ink:#14243B;--muted:#64748B;--line:#dce3ee;--brand:#23469A;--brand2:#23469A;--soft:#eef3fd;--blue:#23469A;--amber:#D97706;--amberbg:#fff7ed;--warn:#9a4d04;--warnbg:#fff7ed;--shadow:0 4px 16px rgba(20,36,59,.055)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.card,.gate{border-radius:14px;box-shadow:var(--shadow)}
+button,a,input,select,textarea{outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #23469A}
+button:disabled{cursor:not-allowed}
+.btn,.links a,button.primary{border-radius:8px}
+.btn.primary,button.primary,.links a:not(.secondary){background:#23469A;color:#fff}
+
+.wrap{max-width:1380px;padding:32px 26px 48px}.top{padding-bottom:18px;border-bottom:1px solid var(--line)}.top h1{font-size:clamp(29px,4vw,46px);color:#14243B}.heroStats{gap:16px;margin-bottom:20px}.stat{border-left:4px solid #23469A;border-radius:12px}.stat b{color:#23469A;font-size:clamp(28px,3.2vw,42px);font-variant-numeric:tabular-nums}.stat:has(#rt){border-left-color:#D97706}.stat #rt{color:#b45309}.stat span{font-size:12px;font-weight:750}.stat small,.sub{font-size:13px}.card h2{font-size:19px}.mainGrid{gap:16px}.storyitem{background:#f4f6f9}.storyitem span{font-size:13px}.footer{background:#f0f4fc;border-color:#dce3ee;color:#334155;font-size:12px}.line,.dot{stroke:#23469A}.grid{stroke:#e0e6ef}.txt{fill:#64748B}.val{fill:#14243B}.gate p{font-size:14px}
+@media(max-width:850px){.wrap{padding:18px 12px}.heroStats{gap:10px}.stat{padding:13px}.chart,.svg{min-height:240px;height:260px}}
+</style>
+</head>
+<body>
+<section id="gate" class="gate"><span class="kicker">Sergi Modu</span><h1>DKK v1.0 Ana Çalışma</h1><p>Jüri ve sunum için toplulaştırılmış ana çalışma verilerini gösterir; bireysel katılımcı kayıtlarını göstermez.</p><input id="password" type="password" placeholder="Araştırmacı erişim anahtarı" autocomplete="off"><button id="login" class="btn primary">Aç</button><div id="err" style="font-size:9px;color:#a35d69;margin-top:7px"></div></section>
+<main id="main" class="hidden"><div class="wrap">
+<div class="top"><div><span class="kicker">Dijital Kritik Kütle · Ana Çalışma</span><h1>Bir grupta sessizlik ne zaman kırılır?</h1><p>Görünür biçimde karşı çıkan akranların oranı değiştirilirken toplam akran tepkisi her koşulda dörtte sabit tutulur.</p></div><button class="back" onclick="location.href='../arastirmaci/'">Araştırmacı paneline dön</button></div>
+<div class="heroStats"><div class="stat"><span>30 karar kaydı olan katılımcı</span><b id="n">0</b><small>katılımcı</small></div><div class="stat"><span>Karar kaydı</span><b id="dec">0</b><small>tam oturumlarda</small></div><div class="stat"><span>Kamusal karşı çıkma</span><b id="pub">0%</b><small>genel oran</small></div><div class="stat"><span>Ort. karar süresi</span><b id="rt">0</b><small>saniye</small></div></div>
+<div class="mainGrid"><div class="card"><h2>Görünür karşı çıkma oranı → kamusal müdahale</h2><div class="sub">Katılımcı kümelenmesini hesaba katan yaklaşık %95 güven aralıkları</div><div id="chart" class="chart"></div></div><div class="card"><h2>Yöntem ve veri durumu</h2><div class="sub">Planlanan deney ile nihai kayıtlar ayrı değerlendirilir.</div><div class="story"><div class="storyitem"><b>Planlanan sabit 4 akran</b><span>Toplam akran sayısı Excel dosyasında bulunmadığı için kayıt üzerinden doğrulanamaz.</span></div><div class="storyitem"><b>Koşul dengesi kontrolü</b><span id="balanceNote">Hesaplanıyor…</span></div><div class="storyitem"><b>Bilimsel yorum</b><span>Bu ekran betimsel oranları gösterir. Kritik kütle eşiği veya nedensellik için model analizi ve yöntem doğrulaması gerekir.</span></div></div></div></div>
+<div class="footer"><b>Kaynak:</b> Nihai AnalizVerileri sekmesi. Bu ekran 30 benzersiz kararı bulunan katılımcıların toplulaştırılmış sonuçlarını gösterir; özgün oturum onayı kaynakta yoktur. Bireysel yanıtlar araştırmacı panelinde yetkili erişimle incelenir.</div>
+</div></main>
+<script>
+const U="http://127.0.0.1:8787/mock";const $=id=>document.getElementById(id);
+async function fetchPaged(table,key){
+ let offset=0,all=[];
+ for(let page=0;page<100;page++){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
+  try{
+   const r=await fetch(U,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({action:"admin_read",table,offset,key}),signal:ctl.signal,credentials:"omit",redirect:"follow"});
+   if(!r.ok)throw Error("Google Sheets bağlantısı başarısız.");
+   const d=await r.json();if(!d.ok||!Array.isArray(d.rows))throw Error(d.error==="unauthorized"?"Erişim anahtarı geçersiz.":"Apps Script güncel dağıtımı gerekli.");
+   all.push(...d.rows);if(d.next===null)return all;if(!Number.isInteger(d.next)||d.next<=offset)throw Error("Geçersiz sayfalama.");offset=d.next;
+  }finally{clearTimeout(timer)}
+ }throw Error("Veri sınırı aşıldı.");
+}
+async function fetchAll(key){
+ const r=await fetchPaged("decisions",key);
+ const finalRows=r.filter(x=>x.study_phase==="imported_final"&&x.session_id==="IMP:"+x.participant_code&&x.site_code!=="DKK-TEST");if(!finalRows.length)throw Error("Nihai veri kaydı bulunamadı.");return finalRows;
+}
+function pct(n,d){return d?100*n/d:0}function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,den=1+z*z/n,c=(p+z*z/(2*n))/den,h=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/den;return[Math.max(0,100*(c-h)),Math.min(100,100*(c+h))]}
+function clusterCI(g){if(!g.length)return[0,0];const p=g.filter(r=>r.decision==="public_defend").length/g.length,m=new Map();for(const r of g)m.set(r.participant_code,(m.get(r.participant_code)||0)+(Number(r.decision==="public_defend")-p));const k=m.size;if(k<2)return[100*p,100*p];const se=Math.sqrt(k/(k-1)*[...m.values()].reduce((a,v)=>a+v*v,0))/g.length;return[100*Math.max(0,p-1.96*se),100*Math.min(1,p+1.96*se)]}
+function render(rows){const m=new Map();rows.forEach(r=>{if(!m.has(r.session_id))m.set(r.session_id,[]);m.get(r.session_id).push(r)});const ids=new Set([...m.entries()].filter(([id,rs])=>rs.length===30&&new Set(rs.map(r=>r.scenario_id)).size===30&&new Set(rs.map(r=>r.order_no)).size===30).map(x=>x[0])),cr=rows.filter(r=>ids.has(r.session_id));$("balanceNote").textContent=[...m.entries()].filter(([id,rs])=>ids.has(id)&&[0,1,2,3,4].some(n=>rs.filter(r=>+r.defender_count===n).length!==6)).length+" / "+ids.size+" katılımcıda planlanan 6 × 5 koşul dengesi sağlanmıyor.";$("n").textContent=ids.size;$("dec").textContent=cr.length;$("pub").textContent=pct(cr.filter(r=>r.decision==="public_defend").length,cr.length).toFixed(1)+"%";$("rt").textContent=(cr.length?cr.reduce((a,r)=>a+(+r.rt_ms||0),0)/cr.length/1000:0).toFixed(1);
+ const W=760,H=360,p={l:48,r:20,t:35,b:42},iw=W-p.l-p.r,ih=H-p.t-p.b,x=i=>p.l+i/4*iw,y=v=>p.t+ih-v/100*ih,vals=[0,1,2,3,4].map(n=>{const g=cr.filter(r=>+r.defender_count===n),k=g.filter(r=>r.decision==="public_defend").length,ci=clusterCI(g);return{v:pct(k,g.length),lo:ci[0],hi:ci[1]}});const grids=[0,25,50,75,100].map(v=>'<line class="grid" x1="'+p.l+'" x2="'+(W-p.r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="txt" x="'+(p.l-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'%</text>').join(""),line=vals.map((o,i)=>x(i)+','+y(o.v)).join(" "),els=vals.map((o,i)=>'<line x1="'+x(i)+'" x2="'+x(i)+'" y1="'+y(o.lo)+'" y2="'+y(o.hi)+'" stroke="#7f978f" stroke-width="2"/><circle class="dot" cx="'+x(i)+'" cy="'+y(o.v)+'" r="5"/><text class="val" x="'+x(i)+'" y="'+(y(o.hi)-10)+'" text-anchor="middle">'+o.v.toFixed(1).replace('.',',')+'%</text><text class="txt" x="'+x(i)+'" y="'+(H-13)+'" text-anchor="middle">'+i+'/4</text>').join("");$("chart").innerHTML='<svg class="svg" viewBox="0 0 '+W+' '+H+'">'+grids+'<polyline class="line" points="'+line+'"/>'+els+'</svg>'}
+$("login").onclick=async()=>{const btn=$("login"),key=$("password").value.trim();if(!key){$("err").textContent="Erişim anahtarı gerekli.";return}btn.disabled=true;try{$("err").textContent="Veri alınıyor…";const rows=await fetchAll(key);$("password").value="";render(rows);$("gate").classList.add("hidden");$("main").classList.remove("hidden");$("err").textContent=""}catch(e){$("err").textContent=e.message}finally{btn.disabled=false}};
+</script>
+</body></html>

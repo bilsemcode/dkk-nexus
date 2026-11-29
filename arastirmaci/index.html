@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DKK v1.0 — Araştırmacı Paneli</title>
+<style>
+:root{--bg:#F4F6F9;--card:#fff;--ink:#14243B;--muted:#64748B;--line:#dce3ee;--brand:#23469A;--brand2:#23469A;--soft:#eef3fd;--blue:#5778bf;--amber:#D97706;--amberbg:#fff8ed;--rose:#a35d69;--rosebg:#fff5f7;--shadow:0 10px 28px rgba(28,60,50,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}.hidden{display:none!important}
+.gate{max-width:420px;margin:9vh auto;padding:30px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.gate h1{font-size:27px;letter-spacing:-.04em;margin:9px 0}.gate p{font-size:10.5px;line-height:1.6;color:var(--muted)}
+label{display:block;margin:12px 0 5px;font-size:8.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:#5d6965}input,select{width:100%;border:1px solid #d1ddd8;border-radius:9px;padding:10px 11px;background:#fff;outline:none}input:focus,select:focus{border-color:#23469A;box-shadow:0 0 0 4px rgba(11,143,118,.08)}
+.btn{border:1px solid transparent;border-radius:9px;padding:9px 12px;font-weight:760;cursor:pointer;background:#fff}.btn.primary{background:var(--brand);color:#fff}.btn.ghost{border-color:var(--line)}.btn.danger{background:var(--rose);color:#fff}
+.app{display:grid;grid-template-columns:225px 1fr;min-height:100vh}.side{position:sticky;top:0;height:100vh;background:#14243B;color:#fff;padding:18px 13px;display:flex;flex-direction:column}.sidebrand{display:flex;gap:9px;align-items:center;padding:0 5px 16px;border-bottom:1px solid rgba(255,255,255,.08)}.sidebrand .logo{width:36px;height:36px;border-radius:11px;background:var(--brand);display:grid;place-items:center;font-size:9px;font-weight:900}.sidebrand b{font-size:12px}.sidebrand span{display:block;margin-top:2px;color:#8aa59c;font-size:8.5px}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:18px}.nav button{border:0;background:transparent;color:#c7d5d0;text-align:left;padding:9px 10px;border-radius:8px;font-size:10px;font-weight:680;cursor:pointer}.nav button.active,.nav button:hover{background:rgba(255,255,255,.08);color:#fff}.sidefoot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding:12px 8px 0;color:#7e9a91;font-size:8.5px;line-height:1.5}
+.work{min-width:0;padding:0 24px 36px}.top{position:sticky;top:0;z-index:20;margin:0 -24px 18px;padding:12px 24px;background:rgba(246,248,247,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.top h1{margin:0;font-size:12px}.top p{margin:2px 0 0;color:var(--muted);font-size:8.5px}.toolbar{display:flex;gap:7px;flex-wrap:wrap}
+.view{display:none}.view.active{display:block}.hero{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:4px 0 14px}.hero h2{margin:0 0 5px;font-size:29px;letter-spacing:-.04em}.hero p{margin:0;color:var(--muted);font-size:10.5px;line-height:1.55;max-width:760px}.badge{padding:6px 9px;border-radius:999px;background:var(--soft);border:1px solid #dce3ee;color:var(--brand2);font-size:8px;font-weight:800;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:13px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.stat{padding:14px}.stat span{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;letter-spacing:.05em}.stat b{display:block;font-size:25px;letter-spacing:-.04em;margin:5px 0 2px}.stat small{font-size:8px;color:#87918d}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-bottom:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}.panel{padding:16px}.panel h3{margin:0 0 4px;font-size:11.5px}.sub{color:var(--muted);font-size:8.8px;line-height:1.5}
+.progress{height:8px;border-radius:999px;background:#edf2f0;overflow:hidden;margin-top:10px}.progress i{display:block;height:100%;background:var(--brand);width:0}.gradegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.grade{padding:10px;border:1px solid var(--line);border-radius:9px}.grade b{display:block;font-size:18px}.grade span{font-size:8px;color:var(--muted)}
+.checklist{display:flex;flex-direction:column;gap:7px;margin-top:11px}.checkitem{display:grid;grid-template-columns:12px 1fr;gap:8px;align-items:start;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fafcfb;font-size:9px;line-height:1.45}.checkitem.ok{background:#f4f6f9;border-color:#dce3ee}.checkitem.warn{background:var(--amberbg);border-color:#eddab9}.checkitem.bad{background:var(--rosebg);border-color:#ead2d8}.dot{width:8px;height:8px;border-radius:50%;margin-top:2px;background:#a7b0ad}.ok .dot{background:var(--brand)}.warn .dot{background:var(--amber)}.bad .dot{background:var(--rose)}
+.chartbox{min-height:245px}.svgchart{width:100%;height:245px;display:block;overflow:visible}.gridline{stroke:#e5eaf2;stroke-width:1}.axis{stroke:#cbd7d2;stroke-width:1}.line{fill:none;stroke:var(--brand);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.dotc{fill:#fff;stroke:var(--brand);stroke-width:3}.ci{stroke:#78968d;stroke-width:1.5}.txt{font-size:8px;fill:#74807b}.valtxt{font-size:8.5px;font-weight:800;fill:#45534e}
+.barrows{display:flex;flex-direction:column;gap:10px;margin-top:14px}.barrow{display:grid;grid-template-columns:86px 1fr 42px;gap:8px;align-items:center;font-size:9px}.track{height:7px;border-radius:999px;background:#e5eaf2;overflow:hidden}.fill{height:100%;background:var(--brand);border-radius:999px}
+.donuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.miniCard{border:1px solid var(--line);border-radius:10px;padding:10px}.miniCard b{display:block;font-size:18px}.miniCard span{font-size:8px;color:var(--muted)}
+.quality{display:flex;flex-direction:column;gap:7px;margin-top:12px}.qualityrow{display:grid;grid-template-columns:85px 1fr auto;gap:9px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font-size:8.8px}.qualityrow.warn{background:var(--amberbg);border-color:#ead7b6}.qualityrow.bad{background:var(--rosebg);border-color:#ead2d8}.tag{padding:4px 6px;border-radius:999px;background:#f0f3f2;color:#63706b;font-size:7.5px;font-weight:800}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:520px;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:8.5px}th,td{padding:8px 9px;border-bottom:1px solid #e5eaf2;text-align:left;white-space:nowrap}th{position:sticky;top:0;background:#f7faf8;color:#67736e;font-size:7.5px;text-transform:uppercase;letter-spacing:.04em}
+.filters{display:grid;grid-template-columns:1fr repeat(4,150px);gap:8px;margin-top:11px}.note{padding:10px;border-radius:9px;background:#f6f9f8;border:1px solid var(--line);font-size:8.8px;line-height:1.5;color:#61706a}
+.modal{position:fixed;inset:0;z-index:99;background:rgba(15,32,27,.4);display:grid;place-items:center;padding:16px}.dialog{max-width:430px;width:100%;background:#fff;border-radius:15px;padding:22px;border:1px solid var(--line)}.dialog h3{margin:0 0 7px}.dialog p{font-size:9.5px;color:var(--muted);line-height:1.55}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}.grid2,.grid3{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.app{grid-template-columns:72px 1fr}.sidebrand>div:last-child,.nav button span,.sidefoot{display:none}.nav button{text-align:center}.sidebrand{justify-content:center}}
+@media(max-width:700px){.app{display:block}.side{display:none}.work{padding:0 10px 28px}.top{margin:0 -10px 14px;padding:10px}.stats{grid-template-columns:1fr 1fr}.gradegrid{grid-template-columns:1fr 1fr}.filters{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}}
+
+/* Typography enlargement — readability pass */
+body{font-size:15px}
+.gate h1{font-size:31px}.gate p{font-size:12.5px}.gate label{font-size:10px}
+.sidebrand b{font-size:14px}.sidebrand span{font-size:10px}.nav button{font-size:11.5px}.sidefoot{font-size:9.5px}
+.top h1{font-size:14px}.top p{font-size:10.5px}.btn{font-size:11.5px}
+.hero h2{font-size:33px}.hero p{font-size:12.5px}.badge{font-size:9.5px}
+.stat span{font-size:9.5px}.stat small{font-size:9.5px}
+.panel h3{font-size:13.5px}.sub{font-size:10.5px}
+.checkitem{font-size:10.5px}.barrow{font-size:10.5px}
+.miniCard span{font-size:9.5px}.qualityrow{font-size:10px}.tag{font-size:8.5px}
+table{font-size:10.5px}th{font-size:9px}.note{font-size:10px}
+.txt{font-size:9.5px}.valtxt{font-size:10.5px}
+
+
+/* DKK Executive visual system — presentation only */
+:root{--bg:#F4F6F9;--card:#fff;--ink:#14243B;--muted:#64748B;--line:#dce3ee;--brand:#23469A;--brand2:#23469A;--soft:#eef3fd;--blue:#23469A;--amber:#D97706;--amberbg:#fff7ed;--warn:#9a4d04;--warnbg:#fff7ed;--shadow:0 4px 16px rgba(20,36,59,.055)}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.card,.gate{border-radius:14px;box-shadow:var(--shadow)}
+button,a,input,select,textarea{outline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #23469A}
+button:disabled{cursor:not-allowed}
+.btn,.links a,button.primary{border-radius:8px}
+.btn.primary,button.primary,.links a:not(.secondary){background:#23469A;color:#fff}
+
+.app{grid-template-columns:240px minmax(0,1fr)}
+.side{background:#14243B;padding:24px 16px}.sidebrand .logo{background:#23469A;width:42px;height:42px}.sidebrand b{font-size:15px}.sidebrand span,.sidefoot{color:#aab9d0;font-size:12px}.nav button{font-size:14px;padding:13px 12px;color:#d5dfef}.nav button.active{background:#23469A}.nav button:hover{background:#284368}
+.work{padding:0 32px 40px;max-width:1800px;width:100%;margin:auto}.top{margin:0 -32px 26px;padding:18px 32px;flex-wrap:wrap;background:rgba(244,246,249,.96)}.top h1{font-size:17px}.top p{font-size:12px}.toolbar{gap:8px}.btn{font-size:12px;min-height:36px}.hero{margin:10px 0 22px}.hero h2{font-size:34px;letter-spacing:-.035em}.hero p{font-size:14px;line-height:1.65}.badge{font-size:11px;border-color:#dbe5f9}
+.stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat{padding:19px 16px;border-left:4px solid #23469A;min-width:0}.stat span{font-size:11px;font-weight:750;letter-spacing:.045em}.stat b{color:#23469A;font-size:clamp(25px,2.8vw,39px);font-variant-numeric:tabular-nums;line-height:1.15;margin:10px 0 6px;overflow-wrap:anywhere}.stat small{font-size:11px;color:#64748B}.stat:has(#sRt){border-left-color:#D97706}.stat #sRt{color:#b45309}.stat:has(#qBalance){border-left-color:#D97706}.stat #qBalance{color:#b45309}
+.grid2,.grid3{gap:16px;margin-bottom:16px}.panel{padding:22px}.panel h3{font-size:17px;margin-bottom:7px}.sub{font-size:13px;line-height:1.55}.barrow{grid-template-columns:minmax(95px,145px) minmax(0,1fr) 62px;font-size:12px}.track{height:9px;background:#e0e6ef}.fill{background:#23469A}.overview-bars{display:grid;gap:15px;margin-top:18px}.overview-bars .barrow{display:grid;grid-template-columns:1fr auto;gap:8px}.overview-bars .barrow .track{grid-column:1/-1;grid-row:2}.overview-bars .barrow b{grid-column:2;grid-row:1;font-variant-numeric:tabular-nums}.progress{background:#e0e6ef}.checkitem,.qualityrow{font-size:12px}.grade span,.miniCard span,.tag{font-size:11px}.grade b,.miniCard b{color:#23469A}.txt{font-size:10px;fill:#64748B}.valtxt{font-size:11px;fill:#14243B}.ci{stroke:#8193b5}.line,.dotc{stroke:#23469A}.gridline{stroke:#e5eaf2}.axis{stroke:#c8d2e2}table{font-size:12px}th{font-size:11px;background:#f4f6f9}th,td{padding:10px 12px}.note{font-size:12px}.gate p{font-size:14px}.gate label{font-size:12px}
+@media(max-width:1250px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.app{grid-template-columns:205px minmax(0,1fr)}.sidebrand>div:last-child,.nav button span,.sidefoot{display:block}.nav button{text-align:left}.sidebrand{justify-content:flex-start}}
+@media(max-width:900px){.app{display:block}.side{position:relative;display:flex;height:auto;padding:14px 16px;gap:10px}.sidebrand{padding:0 0 10px}.sidefoot{display:none}.nav{margin:0;flex-direction:row;overflow:auto}.nav button{white-space:nowrap;flex-shrink:0;font-size:12px}.work{padding:0 14px 24px}.top{position:static;margin:0 -14px 18px;padding:14px}.hero h2{font-size:27px}.grid2,.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:13px}.stat b{font-size:28px}.panel{padding:16px}.panel>div[style*="grid-template-columns:180px"]{grid-template-columns:1fr!important}}
+@media(max-width:420px){.hero h2{font-size:24px}.stat span{font-size:10px}.stat small{font-size:10px}.gradegrid{grid-template-columns:repeat(2,1fr)}}
+
+/* Preparation-panel visual language, real data only */
+:root{--bg:#f6f8f7;--card:#fff;--ink:#17211e;--muted:#6d7874;--line:#dce5e1;--brand:#0b8f76;--brand2:#0a6f5d;--soft:#eaf6f2;--blue:#4d73b9;--amber:#b27a30;--amberbg:#fff8ed;--rose:#a35d69;--rosebg:#fff5f7;--shadow:0 10px 28px rgba(28,60,50,.06)}
+.side{background:#112d27}.sidebrand .logo,.btn.primary,button.primary{background:var(--brand)}.sidebrand span,.sidefoot{color:#a8c1b7}.nav button{color:#d3e2dc}.nav button.active,.nav button:hover{background:#265248;color:#fff}.top{background:rgba(246,248,247,.96)}.badge{background:var(--soft);border-color:#cfe6df;color:var(--brand2)}.btn.ghost{color:#41564e}.stat{border-left:4px solid var(--brand)}.stat b,.grade b,.miniCard b{color:var(--brand2)}#view-overview .stat:nth-child(3){border-left-color:var(--blue)}#sRows{color:var(--blue)}#view-overview .stat:nth-child(4){border-left-color:var(--blue)}#sPublic{color:var(--blue)}.stat:has(#sRt){border-left-color:#d79b45}.stat #sRt{color:#94631e}.stat:has(#qBalance){border-left-color:#d79b45}.stat #qBalance{color:#94631e}.track,.progress{background:#edf1ef}.fill{background:var(--brand)}.checkitem.ok{background:#f5fbf8;border-color:#d6e9e2}.gridline{stroke:#edf1ef}.axis{stroke:#cbd7d2}.line,.dotc{stroke:var(--blue)}.lineActive{fill:none;stroke:var(--brand);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.dotActive{fill:white;stroke:var(--brand);stroke-width:3}.ci{stroke:#879fb9}.txt{fill:#687971}.valtxt{fill:#344b41}.chartbox{min-height:275px}.svgchart{height:275px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0}.legend i,.drow i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.donutrow{display:grid;grid-template-columns:155px minmax(0,1fr);gap:20px;align-items:center;margin-top:20px}.donut{width:155px;height:155px;border-radius:50%;position:relative;background:#edf1ef}.donut:after{content:"";position:absolute;inset:25px;background:#fff;border-radius:50%}.donutcenter{position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:2}.donutcenter b{display:block;font-size:23px;color:var(--ink)}.donutcenter span{font-size:11px;color:var(--muted)}.donutlegend{display:grid;gap:13px}.drow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:12px}.drow b{font-variant-numeric:tabular-nums}.drow i{margin:0}.completion{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px 18px;margin-bottom:16px;background:#f2faf7;border:1px solid #d4e8e0;border-radius:12px}.completion strong{font-size:15px}.completion p{margin:5px 0 0;font-size:12px;color:var(--muted)}.completion b{font-size:21px;color:var(--brand2)}.sectionhead{margin:22px 0 12px}.sectionhead h3{margin:0;font-size:21px;letter-spacing:-.025em}.sectionhead p{margin:5px 0 0;color:var(--muted);font-size:12px}.barrow{grid-template-columns:minmax(115px,1fr) minmax(60px,1.4fr) 65px}.note{background:#f6f9f8}.btn:focus-visible,button:focus-visible,a:focus-visible{outline-color:var(--brand)}th{background:#f7faf8}th,td{border-color:#edf1ef}
+@media(max-width:1150px){.donutrow{grid-template-columns:1fr}.donut{margin:auto}}@media(max-width:900px){.donutrow{grid-template-columns:155px 1fr}}@media(max-width:480px){.donutrow{grid-template-columns:1fr}.completion{grid-template-columns:1fr}.barrow{grid-template-columns:minmax(95px,1fr) minmax(50px,1fr) 60px}}
+
+</style>
+</head>
+<body>
+<section id="gate" class="gate">
+ <span class="badge">DKK v1.0 Ana Çalışma</span><h1>Araştırma Kontrol Merkezi</h1><p>Ana çalışmanın veri kalitesini, koşul dengesini, senaryo performansını ve yöntem bütünlüğünü izlemek için kullanılır.</p>
+ <label>Araştırmacı erişim anahtarı</label><input id="password" type="password" autocomplete="off" spellcheck="false"><p>Google Apps Script üzerinden oluşturulan özel erişim anahtarınızı girin. Anahtarınızı paylaşmayın.</p>
+ <button id="login" class="btn primary" style="width:100%;margin-top:14px">Giriş Yap</button><div id="loginError" style="min-height:18px;margin-top:7px;color:#a35d69;font-size:9px"></div>
+</section>
+
+<main id="dashboard" class="hidden">
+<div class="app">
+<aside class="side">
+ <div class="sidebrand"><div class="logo">DK</div><div><b>DKK v1.0</b><span>Ana çalışma paneli</span></div></div>
+ <nav class="nav">
+  <button class="active" data-view="overview"><span>Genel Görünüm</span></button>
+  <button data-view="diagnostics"><span>Yöntem Kontrolleri</span></button>
+  <button data-view="scenarios"><span>Senaryo Analizi</span></button>
+  <button data-view="quality"><span>Veri Kalitesi</span></button>
+  <button data-view="records"><span>Karar Kayıtları</span></button>
+ </nav>
+ <div class="sidefoot">Ana çalışma veri görünümü.<br>Hedef: 240 tamamlanmış katılımcı.</div>
+</aside>
+<section class="work">
+ <div class="top"><div><h1>Dijital Kritik Kütle · Ana Çalışma v1.0</h1><p>Nihai veri dosyası · Google Sheets · 11 analiz alanı</p></div><div class="toolbar"><button id="openPrep" class="btn ghost">Hazırlık paneli</button><button id="openPilot" class="btn ghost">Katılımcı Uygulaması</button><button id="openExpert" class="btn ghost">Uzman Formu</button><button id="openProtocol" class="btn ghost">Protokol</button><button id="openExhibit" class="btn ghost">Sergi Modu</button><button id="refresh" class="btn ghost">Yenile</button><button id="download" class="btn primary">CSV</button><button id="openSheet" class="btn ghost">Google E-Tablosu</button><button id="openTest" class="btn ghost">Test Oturumu</button><button id="logout" class="btn ghost">Çıkış</button></div></div>
+
+ <section id="view-overview" class="view active">
+  <div class="hero"><div><h2>Araştırma Kontrol Merkezi</h2><p>Yüklenen nihai veri dosyasının karar kayıtları. Bulgular betimseldir; protokol uyumsuzlukları ayrıca işaretlenir.</p></div><span class="badge">Hedef 240 · Her sınıftan 60</span></div>
+  <div class="note" style="margin-bottom:16px;border-left:4px solid #D97706;background:#fff7ed">Kaynak: AnalizVerileri (data_son.xlsx). Yeni uygulama/test kayıtları bu nihai veri görünümüne dahil edilmez. Kaynakta özgün oturum onayı, farkındalık cevabı, zaman damgası ve uygulama sürümü bulunmaz.</div>
+  <div class="stats">
+   <div class="card stat"><span>Katılımcı</span><b id="sStarted">0</b><small>benzersiz katılımcı kodu</small></div>
+   <div class="card stat"><span>30 karar kaydı olan</span><b id="sComplete">0</b><small>30/30 yanıt</small></div>
+   <div class="card stat"><span>Toplam karar</span><b id="sRows">0</b><small>ana çalışma kaydı</small></div>
+   <div class="card stat"><span>Kamusal savunma</span><b id="sPublic">0%</b><small>tam oturumlarda</small></div>
+   <div class="card stat"><span>Ort. karar süresi</span><b id="sRt">0</b><small>saniye</small></div>
+  </div>
+  <div class="completion"><div><strong>Örneklem durumu</strong><p>30 benzersiz karar kaydı bulunan katılımcılar; özgün oturum onayı kaynakta yoktur.</p></div><b id="completionCount">—</b></div>
+<div class="sectionhead"><h3>Analizler</h3><p>Nihai veri dosyasından hesaplanan betimsel göstergeler.</p></div>
+<div class="grid2"><div class="card panel"><h3>Kritik kütle eğrisi</h3><div class="sub">Görünür karşı çıkan akran sayısına göre kamusal karşı çıkma ve aktif müdahale. Mavi hata çubukları yaklaşık %95 katılımcı-kümeli güven aralığıdır.</div><div id="criticalChart" class="chartbox"></div><div class="legend"><span><i style="background:#4d73b9"></i>Kamusal karşı çıkma</span><span><i style="background:#0b8f76"></i>Aktif müdahale</span></div></div><div class="card panel"><h3>Davranış dağılımı</h3><div class="sub">30 benzersiz senaryo ve sıra kaydı bulunan katılımcıların karar dağılımı</div><div class="donutrow"><div id="decisionDonut" class="donut"><div class="donutcenter"><div><b id="donutCount">—</b><span>karar</span></div></div></div><div id="overviewChoiceBars" class="donutlegend"></div></div></div></div>
+<div class="grid2"><div class="card panel"><h3>Sınıf düzeyleri</h3><div class="sub">Sınıf düzeyine göre kamusal karşı çıkma oranı</div><div id="gradeRates" class="barrows"></div></div><div class="card panel"><h3>Koşul dengesi</h3><div class="sub">Gözlenen karar sayısı ve protokol hedefi (kişi başına 6).</div><div id="conditionBars" class="barrows"></div></div></div>
+  <div class="grid2">
+   <div class="card panel"><h3>Örneklem ilerlemesi</h3><div class="sub">Ana çalışma hedefi 240 tamamlanmış katılımcıdır; 9, 10, 11 ve 12. sınıfların her birinden 60 katılımcı hedeflenir.</div><div class="progress"><i id="pilotProgress"></i></div><div id="gradeGrid" class="gradegrid"></div></div>
+   <div class="card panel"><h3>Çalışma durumu</h3><div class="sub">Otomatik kontroller veri toplama sırasında materyali değiştirmez; yalnız kalite ve yöntem bütünlüğü için uyarı üretir.</div><div id="pilotChecklist" class="checklist"></div></div>
+  </div>
+  <div class="card panel" style="margin-bottom:12px"><h3>Okul / uygulama grubu bağlantısı</h3><div class="sub">Aynı ana çalışma uygulamasını farklı okullarda kullanırsanız yalnız anonim site kodunu değiştirin. Katılımcı okul adını yazmaz.</div><div style="display:grid;grid-template-columns:180px 1fr auto;gap:8px;margin-top:10px"><input id="linkSite" value="BATMAN-BILSEM"><input id="pilotLink" readonly><button id="copyPilotLink" class="btn primary">Kopyala</button></div></div>
+
+ </section>
+
+ <section id="view-diagnostics" class="view">
+  <div class="hero"><div><h2>Yöntem kontrolleri</h2><p>Tavan etkisi, seçenek kullanım dengesi, araştırma amacının fark edilmesi ve cihaz/site dağılımı.</p></div><span class="badge">Kalite izleme</span></div>
+  <div class="grid3">
+   <div class="card panel"><h3>Tavan / taban kontrolü</h3><div class="sub">0 savunucu koşulu çok yüksekse sosyal beğenirlik/tavan riski; 4 savunucu çok düşükse manipülasyon duyarlılığı zayıf olabilir.</div><div id="ceilingBox" class="checklist"></div></div>
+   <div class="card panel"><h3>Seçenek kullanımı</h3><div class="sub">Hiç kullanılmayan veya çok seyrek kullanılan seçenekler kalite açısından izlenir.</div><div id="choiceBars" class="barrows"></div></div>
+   <div class="card panel"><h3>Amaç farkındalığı</h3><div class="sub">Nihai Excel dosyasında farkındalık sorusu verisi bulunmadığından hesaplanamaz.</div><div id="awarenessBars" class="barrows"></div></div>
+  </div>
+  <div class="grid2">
+   <div class="card panel"><h3>Cihaz sınıfı</h3><div id="deviceCards" class="donuts"></div></div>
+   <div class="card panel"><h3>Uygulama grubu / okul kodu</h3><div id="siteCards" class="donuts"></div></div>
+  </div>
+ </section>
+
+ <section id="view-scenarios" class="view">
+  <div class="hero"><div><h2>Senaryo tanılaması</h2><p>Senaryoların genel kamusal savunma oranı ve ortalama karar süresi. Aşırı kolay/zor görünen senaryolar raporlamada yöntemsel sınırlılık olarak ayrıca değerlendirilir.</p></div><span class="badge">30 senaryo</span></div>
+  <div class="card panel"><div class="tablewrap"><table><thead><tr><th>Senaryo</th><th>n</th><th>Kamusal savunma</th><th>0 sav.</th><th>4 sav.</th><th>Ort. süre</th><th>Uyarı</th></tr></thead><tbody id="scenarioBody"></tbody></table></div></div>
+ </section>
+
+ <section id="view-quality" class="view">
+  <div class="hero"><div><h2>Veri kalitesi</h2><p>Ana çalışmada hiçbir kayıt otomatik silinmez. Aşağıdaki eşikler yalnız “inceleme” uyarısı üretir.</p></div><span class="badge">Ön tanımlı tanısal eşikler</span></div>
+  <div class="stats">
+   <div class="card stat"><span>Eksik oturum</span><b id="qIncomplete">0</b><small>&lt;30 yanıt</small></div>
+   <div class="card stat"><span>Çok hızlı</span><b id="qFast">0</b><small>toplam RT &lt;150 sn veya medyan &lt;3,5 sn</small></div>
+   <div class="card stat"><span>Dengesi bozuk</span><b id="qBalance">0</b><small>koşul başına ≠6</small></div>
+   <div class="card stat"><span>Tanısal uyarısız</span><b id="qClean">0</b><small>tanısal uyarı yok</small></div>
+   <div class="card stat"><span>Amaç farkındalığı</span><b id="qAware">—</b><small>kaynakta bulunmuyor</small></div>
+  </div>
+  <div class="card panel"><h3>İncelenecek oturumlar</h3><div id="qualityList" class="quality"></div></div>
+ </section>
+
+ <section id="view-records" class="view">
+  <div class="hero"><div><h2>Karar kayıtları</h2><p>Nihai Excel dosyasının 11 analiz sütunu. CSV dışa aktarma bütün kayıtları içerir.</p></div></div>
+  <div class="card panel">
+   <div class="filters"><input id="search" placeholder="Kodu veya senaryoyu ara"><select id="gradeFilter"><option value="">Tüm sınıflar</option><option>9</option><option>10</option><option>11</option><option>12</option></select><select id="conditionFilter"><option value="">Tüm koşullar</option><option value="0">0/4 savunucu</option><option value="1">1/4 savunucu</option><option value="2">2/4 savunucu</option><option value="3">3/4 savunucu</option><option value="4">4/4 savunucu</option></select><select id="deviceFilter"><option value="">Tüm cihazlar</option><option>mobile</option><option>tablet</option><option>desktop</option></select><select id="siteFilter"><option value="">Tüm okul kodları</option></select></div>
+   <div class="tablewrap"><table><thead><tr><th>Katılımcı</th><th>Sınıf</th><th>Site</th><th>Cihaz</th><th>Senaryo</th><th>Sıra</th><th>Savunucu</th><th>Seçenek grubu</th><th>Karar</th><th>Kamusal karşı çıkma</th><th>Süre (ms)</th></tr></thead><tbody id="recordsBody"></tbody></table></div><div class="toolbar" style="margin-top:12px;align-items:center"><button id="recordsPrev" class="btn ghost">Önceki</button><span id="recordsPage" class="sub"></span><button id="recordsNext" class="btn ghost">Sonraki</button></div>
+   <div class="note" style="margin-top:10px">Ana çalışma verileri Google Sheets <code>Kararlar</code> ve <code>Oturumlar</code> sekmelerinden okunur. Test ve eski Supabase kayıtları bu ekrana dahil edilmez.</div>
+  </div>
+ </section>
+</section>
+</div>
+
+</main>
+<script>
+const SHEETS_ENDPOINT="http://127.0.0.1:8787/mock";
+const $=id=>document.getElementById(id);let accessToken="",rows=[],metas=[];
+function pct(n,d){return d?100*n/d:0}
+function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,den=1+z*z/n,c=(p+z*z/(2*n))/den,h=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/den;return[Math.max(0,100*(c-h)),Math.min(100,100*(c+h))]}
+function median(a){if(!a.length)return 0;a=a.slice().sort((x,y)=>x-y);const m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function labelDecision(d){return({support_aggressor:"Yoruma katılma",silent:"Bir şey yazmama",private_support:"Özelden yazma",public_defend:"Kamusal karşı çıkma",report:"Yönetici/yetişkine iletme"}[d]||d)}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll(".nav button[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===v));window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nav button[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+async function readPage(table,offset,key){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ try{
+  const r=await fetch(SHEETS_ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({action:"admin_read",table,offset,key}),signal:controller.signal,redirect:"follow",credentials:"omit"});
+  if(!r.ok)throw Error("Google Sheets bağlantısı başarısız.");
+  const result=await r.json();
+  if(!result.ok)throw Error(result.error==="unauthorized"?"Erişim anahtarı geçersiz.":"Veri servisi hazır değil. Apps Script güncel dağıtımını kontrol edin.");
+  if(!Array.isArray(result.rows))throw Error("Geçersiz veri yanıtı.");
+  return result;
+ }finally{clearTimeout(timer)}
+}
+async function fetchPaged(table,key){
+ const out=[];let offset=0;
+ for(let page=0;page<100;page++){
+  const r=await readPage(table,offset,key);out.push(...r.rows);
+  if(r.next===null)return out;
+  if(!Number.isInteger(r.next)||r.next<=offset)throw Error("Geçersiz sayfalama.");
+  offset=r.next;
+ }
+ throw Error("Veri sınırı aşıldı.");
+}
+async function loadData(key){
+ const decisions=await fetchPaged("decisions",key);
+ const allowed=new Set(["support_aggressor","silent","private_support","public_defend","report"]);
+ rows=decisions.filter(r=>r.study_phase==="imported_final"&&r.session_id==="IMP:"+r.participant_code&&/^K\d+$/.test(r.participant_code)&&/^S(0[1-9]|[12][0-9]|30)$/.test(r.scenario_id)&&/^[A-Z0-9_-]{1,24}$/.test(r.site_code)&&r.site_code!=="DKK-TEST"&&["desktop","mobile","tablet"].includes(r.device_class)&&allowed.has(r.decision)).map(r=>({...r,grade:Number(r.grade),order_no:Number(r.order_no),defender_count:Number(r.defender_count),rt_ms:Number(r.rt_ms),created_at:r.server_timestamp}));
+ metas=[]; if(!rows.length)throw Error("Nihai veri kaydı bulunamadı. AnalizVerileri ve Kararlar bağlantısını kontrol edin.");
+ renderAll();
+}
+async function fetchAll(){if(!accessToken)throw Error("Önce giriş yapın.");await loadData(accessToken)}
+function logout(){accessToken="";rows=[];metas=[];$("password").value="";$("dashboard").classList.add("hidden");$("gate").classList.remove("hidden")}
+function sessions(){
+ const m=new Map();rows.forEach(r=>{if(!m.has(r.session_id))m.set(r.session_id,[]);m.get(r.session_id).push(r)});return [...m.entries()].map(([id,rs])=>({id,rows:rs,code:rs[0]?.participant_code||"—",grade:+rs[0]?.grade||0,site:rs[0]?.site_code||"—",device:rs[0]?.device_class||"—"}))
+}
+function has30(s){return s.rows.length===30&&new Set(s.rows.map(r=>r.scenario_id)).size===30&&new Set(s.rows.map(r=>r.order_no)).size===30}
+function completeSessions(){return sessions().filter(has30)}
+function completeRows(){const ids=new Set(completeSessions().map(s=>s.id));return rows.filter(r=>ids.has(r.session_id))}
+function renderOverview(){
+ const ss=sessions(),cs=completeSessions(),cr=completeRows();$("sStarted").textContent=ss.length;$("sComplete").textContent=cs.length;$("sRows").textContent=rows.length;$("sPublic").textContent=pct(cr.filter(r=>r.decision==="public_defend").length,cr.length).toFixed(1)+"%";$("sRt").textContent=(cr.length?cr.reduce((a,r)=>a+(+r.rt_ms||0),0)/cr.length/1000:0).toFixed(2).replace(".",",")+" sn";
+ $("pilotProgress").style.width=Math.min(100,cs.length/240*100)+"%";$("gradeGrid").innerHTML=[9,10,11,12].map(g=>{const n=cs.filter(s=>s.grade===g).length;return'<div class="grade"><b>'+n+' / 60</b><span>'+g+'. sınıf</span></div>'}).join("");
+ const behaviorOrder=["support_aggressor","silent","private_support","public_defend","report"],colors=["#be7485","#aeb8b4","#e2ad58","#0b8f76","#4d73b9"],dist=behaviorOrder.map(d=>pct(cr.filter(r=>r.decision===d).length,cr.length));
+ let cumulative=0;$("decisionDonut").style.background=cr.length?"conic-gradient("+dist.map((n,i)=>{const a=cumulative;cumulative+=n;return colors[i]+" "+a+"% "+cumulative+"%"}).join(",")+")":"#edf1ef";
+ $("donutCount").textContent=cr.length.toLocaleString("tr-TR");$("completionCount").textContent=cs.length+" / 240";
+ $("overviewChoiceBars").innerHTML=behaviorOrder.map((d,i)=>'<div class="drow"><i style="background:'+colors[i]+'"></i><span>'+labelDecision(d)+'</span><b>'+dist[i].toFixed(2).replace(".",",")+'%</b></div>').join("");
+ $("gradeRates").innerHTML=[9,10,11,12].map(g=>{const rr=cr.filter(r=>r.grade===g),v=pct(rr.filter(r=>r.decision==="public_defend").length,rr.length);return '<div class="barrow"><span>'+g+'. sınıf</span><div class="track"><div class="fill" style="width:'+v+'%;background:#4d73b9"></div></div><b>'+(rr.length?v.toFixed(1).replace(".",",")+'%':"—")+'</b></div>'}).join("");
+ renderCritical(cr);renderConditionBars(cr);renderChecklist(cs,cr);
+}
+function clusterCI(g){if(!g.length)return[0,0];const p=g.filter(r=>r.decision==="public_defend").length/g.length,m=new Map();for(const r of g)m.set(r.participant_code,(m.get(r.participant_code)||0)+(Number(r.decision==="public_defend")-p));const k=m.size;if(k<2)return[100*p,100*p];const se=Math.sqrt(k/(k-1)*[...m.values()].reduce((a,v)=>a+v*v,0))/g.length;return[100*Math.max(0,p-1.96*se),100*Math.min(1,p+1.96*se)]}
+function renderCritical(cr){
+ const W=620,H=275,p={l:42,r:18,t:30,b:34},iw=W-p.l-p.r,ih=H-p.t-p.b,x=i=>p.l+i/4*iw,y=v=>p.t+ih-v/100*ih;
+ const vals=[0,1,2,3,4].map(n=>{const g=cr.filter(r=>+r.defender_count===n),k=g.filter(r=>r.decision==="public_defend").length,ci=clusterCI(g);return{n:g.length,v:pct(k,g.length),active:pct(g.filter(r=>["private_support","public_defend","report"].includes(r.decision)).length,g.length),lo:ci[0],hi:ci[1]}});
+ const grids=[0,25,50,75,100].map(v=>'<line class="gridline" x1="'+p.l+'" x2="'+(W-p.r)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text class="txt" x="'+(p.l-7)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v+'%</text>').join("");
+ const line=vals.map((o,i)=>x(i)+','+y(o.v)).join(" "),activeLine=vals.map((o,i)=>x(i)+','+y(o.active)).join(" "),activeDots=vals.map((o,i)=>'<circle class="dotActive" cx="'+x(i)+'" cy="'+y(o.active)+'" r="4"/><text class="valtxt" x="'+x(i)+'" y="'+(y(o.active)-10)+'" text-anchor="middle">'+o.active.toFixed(1).replace(".",",")+'%</text>').join("");
+ const cis=vals.map((o,i)=>'<line class="ci" x1="'+x(i)+'" x2="'+x(i)+'" y1="'+y(o.lo)+'" y2="'+y(o.hi)+'"/><line class="ci" x1="'+(x(i)-4)+'" x2="'+(x(i)+4)+'" y1="'+y(o.lo)+'" y2="'+y(o.lo)+'"/><line class="ci" x1="'+(x(i)-4)+'" x2="'+(x(i)+4)+'" y1="'+y(o.hi)+'" y2="'+y(o.hi)+'"/>').join("");
+ const dots=vals.map((o,i)=>'<circle class="dotc" cx="'+x(i)+'" cy="'+y(o.v)+'" r="4"/><text class="valtxt" x="'+x(i)+'" y="'+(y(o.hi)-8)+'" text-anchor="middle">'+o.v.toFixed(1).replace('.',',')+'%</text><text class="txt" x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle">'+i+'/4</text>').join("");
+ $("criticalChart").innerHTML='<svg class="svgchart" viewBox="0 0 '+W+' '+H+'">'+grids+'<line class="axis" x1="'+p.l+'" x2="'+(W-p.r)+'" y1="'+y(0)+'" y2="'+y(0)+'"/><polyline class="line" points="'+line+'"/>'+cis+dots+'<polyline class="lineActive" points="'+activeLine+'"/>'+activeDots+'</svg>';
+}
+function renderConditionBars(cr){const expected=completeSessions().length*6,counts=[0,1,2,3,4].map(n=>cr.filter(r=>+r.defender_count===n).length),max=Math.max(1,expected,...counts);$("conditionBars").innerHTML=counts.map((c,n)=>'<div class="barrow"><span>'+n+'/4 savunucu</span><div class="track" style="position:relative"><div class="fill" style="width:'+(100*c/max)+'%;background:'+(c===expected?'#0b8f76':'#d79b45')+'"></div><i title="Hedef" style="position:absolute;top:0;bottom:0;left:'+Math.min(99.5,100*expected/max)+'%;width:2px;background:#53635b"></i></div><b>'+c.toLocaleString("tr-TR")+'</b></div>').join("")+'<div class="sub">Hedef: '+expected.toLocaleString("tr-TR")+' karar/koşul. Turuncu: hedeften sapma.</div>'}
+function classItem(type,text){return'<div class="checkitem '+type+'"><i class="dot"></i><span>'+text+'</span></div>'}
+function renderChecklist(cs,cr){
+ const items=[],bad=cs.filter(s=>[0,1,2,3,4].some(n=>s.rows.filter(r=>+r.defender_count===n).length!==6)).length;
+ items.push(classItem(cs.length===240?"ok":"warn",cs.length+" katılımcıda 30 benzersiz karar ve sıra kaydı var."));
+ items.push(classItem(bad?"warn":"ok",bad+" katılımcıda koşul başına 6 senaryo kuralından sapma var."));
+ items.push(classItem("warn","Kaynakta özgün oturum onayı, farkındalık cevabı, koşul tahsis grubu ve toplam akran mesajı sayısı yok; doğrulanamaz."));
+ const p0=pct(cr.filter(r=>+r.defender_count===0&&r.decision==="public_defend").length,cr.filter(r=>+r.defender_count===0).length),p4=pct(cr.filter(r=>+r.defender_count===4&&r.decision==="public_defend").length,cr.filter(r=>+r.defender_count===4).length);
+ items.push(classItem("ok","0/4: %"+p0.toFixed(2).replace(".",",")+" · 4/4: %"+p4.toFixed(2).replace(".",",")+"; betimsel oranlar."));
+ $("pilotChecklist").innerHTML=items.join("");
+}
+function renderDiagnostics(){
+ const cr=completeRows(),cs=completeSessions(),c0=cr.filter(r=>+r.defender_count===0),c4=cr.filter(r=>+r.defender_count===4),p0=pct(c0.filter(r=>r.decision==="public_defend").length,c0.length),p4=pct(c4.filter(r=>r.decision==="public_defend").length,c4.length);
+ $("ceilingBox").innerHTML=classItem(p0<=70?"ok":"bad","0/4 kamusal savunma: "+p0.toFixed(1)+"%. Ön tanımlı tavan uyarısı >%70.")+classItem(p4>=30?"ok":"warn","4/4 kamusal savunma: "+p4.toFixed(1)+"%. Duyarlılık uyarısı <%30.");
+ const ds=["support_aggressor","silent","private_support","public_defend","report"];$("choiceBars").innerHTML=ds.map(d=>{const v=pct(cr.filter(r=>r.decision===d).length,cr.length);return'<div class="barrow"><span>'+labelDecision(d)+'</span><div class="track"><div class="fill" style="width:'+v+'%"></div></div><b>'+v.toFixed(1)+'%</b></div>'}).join("");
+ $("awarenessBars").innerHTML='<div class="note">Veri yok — kaynak dosyada bu alan bulunmuyor.</div>';
+ const dev=["mobile","tablet","desktop"];$("deviceCards").innerHTML=dev.map(d=>'<div class="miniCard"><b>'+cs.filter(s=>s.device===d).length+'</b><span>'+d+'</span></div>').join("");
+ const sites={};cs.forEach(s=>sites[s.site]=(sites[s.site]||0)+1);$("siteCards").innerHTML=Object.entries(sites).map(([s,n])=>'<div class="miniCard"><b>'+n+'</b><span>'+s+'</span></div>').join("")||'<div class="note">Henüz tamamlanmış oturum yok.</div>';
+}
+function renderScenarios(){
+ const cr=completeRows();$("scenarioBody").innerHTML=[...Array(30)].map((_,i)=>{const id="S"+String(i+1).padStart(2,"0"),g=cr.filter(r=>r.scenario_id===id),g0=g.filter(r=>+r.defender_count===0),g4=g.filter(r=>+r.defender_count===4),all=pct(g.filter(r=>r.decision==="public_defend").length,g.length),p0=pct(g0.filter(r=>r.decision==="public_defend").length,g0.length),p4=pct(g4.filter(r=>r.decision==="public_defend").length,g4.length),rt=g.length?g.reduce((a,r)=>a+(+r.rt_ms||0),0)/g.length/1000:0;let warn="—";if(g.length&&all>80)warn="Çok yüksek";else if(g.length&&all<10)warn="Çok düşük";return'<tr><td>'+id+'</td><td>'+g.length+'</td><td>'+all.toFixed(1)+'%</td><td>'+p0.toFixed(1)+'%</td><td>'+p4.toFixed(1)+'%</td><td>'+rt.toFixed(1)+' sn</td><td>'+warn+'</td></tr>'}).join("");
+}
+function renderQuality(){
+ const ss=sessions();let inc=0,fast=0,bal=0,clean=0,items=[];
+ ss.forEach(s=>{const uniq=new Set(s.rows.map(r=>r.scenario_id)).size,complete=has30(s),rts=s.rows.map(r=>+r.rt_ms||0),sum=rts.reduce((a,b)=>a+b,0),med=median(rts),counts=[0,1,2,3,4].map(n=>s.rows.filter(r=>+r.defender_count===n).length),badBalance=complete&&counts.some(n=>n!==6),tooFast=complete&&(sum<150000||med<3500);if(!complete)inc++;if(tooFast)fast++;if(badBalance)bal++;if(complete&&!tooFast&&!badBalance)clean++;if(!complete||tooFast||badBalance){let notes=[];if(!complete)notes.push(uniq+"/30 yanıt"+(uniq===30?" · sıra veya kayıt sayısı uyumsuz":""));if(tooFast)notes.push("hızlı: toplam "+(sum/1000).toFixed(0)+" sn, medyan "+(med/1000).toFixed(1)+" sn");if(badBalance)notes.push("koşul dağılımı "+counts.join("/"));items.push('<div class="qualityrow '+(!complete?"bad":"warn")+'"><b>'+s.code+'</b><span>'+notes.join(" · ")+'</span><span class="tag">İncele</span></div>')}})
+ $("qIncomplete").textContent=inc;$("qFast").textContent=fast;$("qBalance").textContent=bal;$("qClean").textContent=clean;$("qAware").textContent="—";$("qualityList").innerHTML=items.join("")||'<div class="note">Şu anda tanısal uyarı alan oturum yok.</div>';
+}
+function filteredRows(){const q=$("search").value.trim().toLowerCase(),g=$("gradeFilter").value,c=$("conditionFilter").value,d=$("deviceFilter").value,s=$("siteFilter").value;return rows.filter(r=>(!q||String(r.participant_code).toLowerCase().includes(q)||String(r.scenario_id).toLowerCase().includes(q))&&(!g||String(r.grade)===g)&&(!c||String(r.defender_count)===c)&&(!d||r.device_class===d)&&(!s||r.site_code===s))}
+let recordPage=0;
+function renderRecords(){
+ const sites=[...new Set(rows.map(r=>r.site_code).filter(Boolean))].sort(),cur=$("siteFilter").value;$("siteFilter").innerHTML='<option value="">Tüm okul kodları</option>'+sites.map(s=>'<option '+(s===cur?'selected':'')+'>'+s+'</option>').join("");
+ const filtered=filteredRows(),size=200,max=Math.max(0,Math.ceil(filtered.length/size)-1);recordPage=Math.max(0,Math.min(max,recordPage));
+ $("recordsBody").innerHTML=filtered.slice(recordPage*size,(recordPage+1)*size).map(r=>'<tr><td>'+r.participant_code+'</td><td>'+r.grade+'</td><td>'+r.site_code+'</td><td>'+r.device_class+'</td><td>'+r.scenario_id+'</td><td>'+r.order_no+'</td><td>'+r.defender_count+'/4</td><td>'+r.option_order_group+'</td><td>'+labelDecision(r.decision)+'</td><td>'+Number(r.decision==="public_defend")+'</td><td>'+r.rt_ms+'</td></tr>').join("");
+ $("recordsPage").textContent=(filtered.length?recordPage*size+1:0)+"–"+Math.min((recordPage+1)*size,filtered.length)+" / "+filtered.length+" kayıt";
+ $("recordsPrev").disabled=recordPage===0;$("recordsNext").disabled=recordPage===max;
+}
+function renderAll(){renderOverview();renderDiagnostics();renderScenarios();renderQuality();recordPage=0;renderRecords()}
+$("recordsPrev").onclick=()=>{recordPage--;renderRecords()};$("recordsNext").onclick=()=>{recordPage++;renderRecords()};
+function csvEscape(v){const s=String(v??"");return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function downloadCSV(){if(!rows.length){alert("İndirilecek nihai veri yok.");return}const cols=["participant_code","grade","site_code","device_class","scenario_id","order_no","defender_count","option_order_group","decision","public_defend","rt_ms"],txt=[cols.join(","),...rows.map(r=>cols.map(k=>csvEscape(k==="public_defend"?Number(r.decision==="public_defend"):r[k])).join(","))].join("\n"),blob=new Blob(["\ufeff"+txt],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="DKK_Nihai_AnalizVerileri.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500)}
+function updatePilotLink(){const s=($("linkSite").value||"BATMAN-BILSEM").toUpperCase().replace(/[^A-Z0-9_-]/g,"").slice(0,24)||"BATMAN-BILSEM";$("linkSite").value=s;const base=location.origin+location.pathname.replace(/arastirmaci\/?$/,"");$("pilotLink").value=base+"?site="+encodeURIComponent(s)}
+$("openPrep").onclick=()=>window.open("../arastirmaci-hazirlik/","_blank");$("openPilot").onclick=()=>window.open("../","_blank");$("openExpert").onclick=()=>window.open("../uzman-degerlendirme/","_blank");$("openProtocol").onclick=()=>window.open("../protokol/","_blank");$("openExhibit").onclick=()=>window.open("../sergi/","_blank");
+$("linkSite").addEventListener("input",updatePilotLink);$("copyPilotLink").onclick=async()=>{updatePilotLink();try{await navigator.clipboard.writeText($("pilotLink").value);$("copyPilotLink").textContent="Kopyalandı";setTimeout(()=>$("copyPilotLink").textContent="Kopyala",1200)}catch(e){$("pilotLink").select();document.execCommand("copy")}};updatePilotLink();
+$("login").onclick=async()=>{const btn=$("login"),key=$("password").value.trim();if(!key){$("loginError").textContent="Erişim anahtarını girin.";return}btn.disabled=true;try{$("loginError").textContent="Google Sheets verileri alınıyor…";await loadData(key);accessToken=key;$("password").value="";$("gate").classList.add("hidden");$("dashboard").classList.remove("hidden");$("loginError").textContent=""}catch(e){$("loginError").textContent=e.message}finally{btn.disabled=false}};
+$("refresh").onclick=()=>fetchAll().catch(e=>alert(e.message));$("download").onclick=downloadCSV;$("logout").onclick=logout;
+$("openSheet").onclick=()=>window.open("https://docs.google.com/spreadsheets/d/1fB0EtrWBxY2PCDiuXEufX7v5Bysl8vfsj1zOCgqRJCg/edit#gid=1005","_blank","noopener");
+$("openTest").onclick=()=>window.open("../?test=1","_blank","noopener");
+["search","gradeFilter","conditionFilter","deviceFilter","siteFilter"].forEach(id=>$(id).addEventListener("input",renderRecords));
+
+</script>
+</body>
+</html>
