@@ -8,7 +8,7 @@ import { MODULES } from './modules.js';
 import { mountPlaceholder } from '../modules/placeholder.js';
 import { initPwa, pwaWidget, offlineChip } from './pwa.js';
 
-export const VERSION = '0.1.0-dev';
+export const VERSION = '1.0.0-rc.1';
 const loaders = {
   home: () => import('../modules/home/view.js'),
   research: () => import('../modules/research/view.js'),

@@ -1,4 +1,8 @@
 # CHANGELOG
+## [1.0.0-rc.1] — 2026-12-01 (aday sürüm; kararlı v1.0.0 DEĞİL)
+- Eklendi (Adım 14, belgeler): `docs/KULLANIM_KILAVUZU.md`, `docs/ALGORITMALAR.md` (koddan çıkarıldı), güncel `docs/SISTEM_MIMARISI.md`, `docs/GELISTIRME_YOL_HARITASI.md`, yeniden yazılan `README.md`.
+- Eklendi (Adım 15): `docs/SURUM_KONTROL_LISTESI.md` (v1.0.0 kapısı; açık maddeler: R doğrulaması/GLMM, proje ekibi işleri, uzman incelemesi, lisans, çok-tarayıcı/ekran okuyucu/gerçek cihaz).
+- Değişti: sürüm `0.1.0-dev` → `1.0.0-rc.1` (`package.json`, `src/app/main.js`).
 ## [0.1.0-dev] — 2026-12-01 (on ikinci bölüm)
 - Eklendi: **erişilebilirlik denetimi** `tools/e2e/a11y_audit.js` + `a11y.e2e.py` (135), `docs/ERISILEBILIRLIK.md`; **n=200 performans** `tools/e2e/perf.e2e.py` (54), `verify/perf-results.json`, `docs/PERFORMANS.md`; `npm run e2e:a11y`, `npm run e2e:perf`.
 - Düzeltildi (erişilebilirlik): "İçeriğe geç" bağlantısı sayfayı siliyordu (`#main` ↔ hash yönlendirici) → odak `main`'e taşınır, rota korunur; grafik klavye alanlarına odak halkası; kontrast belirteçleri (`--text-3`, `--crit`, rozet/şerit metinleri); 24 px hedef boyutu; Dinamikler'e h1; Okul rehberi başlık sırası; ReproLab dosya girdisi `aria-hidden`.

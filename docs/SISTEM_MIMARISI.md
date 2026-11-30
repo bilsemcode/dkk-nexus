@@ -1,29 +1,35 @@
-# Sistem Mimarisi (hedef + mevcut durum)
+# Sistem mimarisi (güncel durum — v1.0.0 adayı)
+
+DKK NEXUS, **bağımsız ve yerel çalışan** bir bilimsel yazılım platformudur: belirli bir veri setine bağlı değildir, araştırmacının yüklediği veriyi tarayıcıda analiz eder. Çalışma zamanı bağımlılığı yoktur (framework ve harici kütüphane yok; grafikler yerel SVG/canvas, yazı tipleri yerel).
 
 ```
- Katılımcı deneyi (/ — KORUNAN, değiştirilmez)      NEXUS laboratuvarları (salt-okunur)
- ───────────────────────────────┐                   ┌──────────────────────────────────────┐
-  yalnızca üretimde yazar        │                   │ lab/integrity  lab/threshold  lab/…  │
-  (BU DEPODA mock'a bağlı)       │                   │ Web Worker (istatistik/ABM)          │
-                                 ▼                   └──────────▲───────────────────────────┘
-                      Google Sheets (üretim, depo dışı)         │ yalnızca anlık görüntü
-                                 │  manuel/yetkili dışa aktarım  │ (manifest + SHA-256, kanal etiketi)
-                                 └──────────► data/snapshots/*.json  ◄─ real_field | prepared_demo | sandbox_sim
+ index.html ─► src/app/main.js (hash yönlendirmeli ES-modül SPA, modüller tembel yüklenir)
+                 ├─ src/app/{i18n,store,pwa,modules,styles}  → TR/EN, bellek içi veri deposu, PWA kaydı, kabuk
+                 ├─ src/modules/<modül>/ view · controller · strings · css · (worker)
+                 │     home · research · dynamics · threshold · behavior · integrity · repro · school · showcase
+                 ├─ src/ui/   dom (h()), charts (SVG), icons, format
+                 └─ src/core/ SAF hesap modülleri (ağ yok; Node'da test, tarayıcıda Worker'da çalışır)
+                       stats · io · integrity · threshold · behavior · dynamics · repro · school · showcase
+ Web Worker'lar: research (bütünlük + kapsamlı analiz) · dynamics (Monte Carlo) · behavior (bootstrap) · repro
+ sw.js + sw-precache.js: çevrimdışı önbellek (yalnızca uygulama dosyaları; veri seti ASLA önbelleğe girmez)
 ```
 
-## Katmanlar
-1. **Toplama (dokunulmaz):** eski deney sayfası + Apps Script. Bu depoda uç noktalar `127.0.0.1:8787` mock'a çevrildi (DECISIONS D-03). Üretime bağlantı ayrı onay ister.
-2. **Anlık görüntü:** analiz girdisi yalnızca manifestli dosya. `real_field` kanalı ancak provenans doğrulaması (`provenance.verified`) ile atanır.
-3. **Hesaplama:** saf ES modülleri (`src/core`), bağımlılıksız; tarayıcıda Web Worker, Node'da test. Bu modüller `fetch`/ağ API'si kullanmaz (test edilecek).
+## Veri akışı ve gizlilik
+Dosya → tarayıcı belleği (`src/app/store.js`) → Worker'larda hesap → ekran/dışa aktarım. Veri hiçbir servise gönderilmez; e2e testleri (Dinamikler, Davranış, Bütünlük, PWA) sayfanın kaynak sunucusu dışına istek yapılmadığını doğrular. Veri sayfa yenilenince silinir; depoya, önbelleğe ya da `localStorage`'a yazılmaz (yalnızca dil tercihi `dkk-lang` saklanır). Test verisi yalnızca `tests/fixtures.js` ve isteğe bağlı sentetik `test-data/` dosyasıdır ve her zaman "test modu" etiketlidir.
 
-## Uygulanan modüller (`src/core`)
-- `stats/linalg.js, logistic.js` — IRLS lojistik, CR1 küme-sağlam kovaryans, Wald, Holm, χ² / normal dağılım.
-- `threshold/analyze.js` — modeller (doğrusal, ikinci derece, hinge 1/2/3, kategorik), doğrusal olmama Wald testi, ardışık geçişler, küme-bootstrap, karar kuralı, sınırlılık metinleri.
-- `integrity/origin.js, quality.js, manifest.js` — kanal eşleme + saha kapısı, kalite bayrakları (silme yok), SHA-256 manifest.
-- `tools/mock-server.js` — yalnızca-bellek mock.
+## Katmanlar ve kurallar
+1. **`src/core`** — saf işlevler, `fetch`/DOM yok. Rastgelelik tohumlu (Mulberry32). Algoritmalar: `docs/ALGORITMALAR.md`.
+2. **`src/modules`** — arayüz + denetleyici. Ağır işler Worker'a gönderilir; Worker kurulamazsa ana iş parçacığında yedek yol vardır (eski tarayıcı, Node testleri).
+3. **Kabuk** — kenar çubuğu/üst çubuk her yönlendirmede yeniden kurulur; bileşenler `isConnected` ile kendini abonelikten çıkarır.
+4. **PWA** — `sw.js` yalnızca `sw-precache.js` listesindeki aynı-kaynak GET isteklerine karışır; sürüm = dosya içeriklerinin SHA-256 özeti; güncelleme kullanıcı onaylıdır (`docs/CEVRIMDISI.md`).
+
+## Depo düzeni
+- `src/`, `assets/`, `index.html`, `manifest.webmanifest`, `sw.js`, `sw-precache.js` — uygulama.
+- `tests/` (birim, `node --test`), `tools/e2e/` (gerçek Chrome, Playwright), `verify/` (kalibrasyon, Python referansı, performans sonuçları), `tools/` (sunucu, mock, önbellek üretici).
+- `docs/` — belgeler. Kökte korunan eski sayfalar (`deney/`, `arastirmaci/`, `mobil.html`, `protokol/`, `sergi/`, `analiz/`, `uzman-degerlendirme/`, `legacy-reference/`, `arastirmaci-hazirlik/`) **yeni uygulamadan bağımsızdır**; yalnızca görsel/tarihsel referanstır. Bu depoda tüm uç noktalar `127.0.0.1:8787` mock'a bağlıdır (DECISIONS D-03); üretime bağlantı ayrı onay ister.
 
 ## Kararlar
-- **Çerçeve yok:** mevcut sistem framework'süz; yeniden yazılmadı. Arayüz için gerektiğinde D3/ECharts yerel (vendored) kopya ile.
-- **GLMM:** tarayıcıda güvenilir sağlanamıyor → yerel R `lme4` hattı (referans + önbellek), arayüzde "önceden hesaplanmış / canlı / önbellek" ayrımı (Aşama 2 devam).
-- **Route'lar:** mevcut route'lar korunur; `/deney/` ve `/lab/*` eklenirken `/` geriye uyumlu kalır; GitHub Pages `base path` (`/dkk-nexus/`) için göreli yollar kullanılacak (henüz uygulanmadı).
-- **Private repo + Pages:** private repo'daki Pages sitesinin gizli olduğu varsayılmaz; hassas veri hiç yayımlanmaz, yalnızca toplulaştırılmış anlık görüntü.
+- **Çerçeve yok:** bağımlılık yüzeyi küçük, çevrimdışı ve denetlenebilir kalsın diye.
+- **GLMM:** tarayıcıda güvenilir sağlanamadığından yerel R/lme4 hattı gerekir; R bu ortamda yok → uygulanmadı, "doğrulanmadı" etiketli (DECISIONS).
+- **Göreli yollar:** tüm adresler göreli; GitHub Pages benzeri alt dizinlerde çalışır (birim testle sınanır). Private depoda yayın gizli varsayılmaz; hassas veri hiç yayımlanmaz.
+- **Dağıtım:** yayın (Pages/canlı) ayrı onay gerektirir; bu belge bir yayın iddiası taşımaz.

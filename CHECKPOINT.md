@@ -1,8 +1,13 @@
-# CHECKPOINT (2026-12-01 — Adım 13 erişilebilirlik + n=200 performans)
+# CHECKPOINT (2026-12-01 — Adım 14–15: son belgeler + 1.0.0-rc.1 aday sürümü)
 
 ## Durum
-1–12 tamam ve push'landı (son push'lanan: c30e52e algoritma doğrulamaları). **Adım 13 (erişilebilirlik + n=200 performans) yerelde tamam, commit/push bekliyor** (bu bölümün sonunda commit yapılır). Sırada 14 (son belgeler), 15 (v1.0.0 hazırlığı). GitHub: `bilsemcode/dkk-nexus` (private), force yok, eski depoya dokunulmaz.
-Birim **183/183**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 83 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58 · **Erişilebilirlik 135 (yeni)**; performans harnesi **54 ölçüm** (yeni, `npm run e2e:perf`).
+1–13 tamam ve push'landı (13: 792b402). **Adım 14 (son belgeler) ve 15 (v1.0.0 hazırlığı) yerelde tamam → `1.0.0-rc.1` aday sürümü** (commit + etiket `v1.0.0-rc.1` bu bölümün sonunda). **Kararlı `v1.0.0` OLUŞTURULMADI:** `docs/SURUM_KONTROL_LISTESI.md`'deki zorunlu maddeler açık (R ile bağımsız doğrulama/GLMM yok; proje ekibi işleri; okul rehberlik uzmanı incelemesi; lisans kararı). GitHub: `bilsemcode/dkk-nexus` (private), force yok, eski depoya dokunulmaz.
+Birim **183/183**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 83 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58 · Erişilebilirlik 135; performans 54 ölçüm.
+
+## Adım 14–15 (özet)
+- Belgeler: KULLANIM_KILAVUZU, ALGORITMALAR (kod açıklamalarından), SISTEM_MIMARISI (güncel), GELISTIRME_YOL_HARITASI/ROADMAP (güncel), README (yeniden), SURUM_KONTROL_LISTESI (v1.0.0 kapısı).
+- Sürüm `1.0.0-rc.1`; v1.0.0 etiketi yalnızca zorunlu maddeler kapanınca.
+- **Kullanıcıya bırakılanlar:** R ortamında `verify_threshold.R` ve GLMM; rapor/yapay zekâ beyanı ve veri kaynağı doğrulaması (proje ekibi); uzman incelemesi; lisans; public yapma/canlı yayın (ayrı onay).
 
 ## Adım 13 (özet) — ayrıntı: docs/ERISILEBILIRLIK.md, docs/PERFORMANS.md
 - **Erişilebilirlik:** axe yok (çevrimdışı) → `tools/e2e/a11y_audit.js` (WCAG 2.2 AA'nın otomatikleştirilebilir kısmı: dil, başlık sırası, landmark, ad, kontrast 1.4.3, hedef boyutu 2.5.8, id/aria, tablo adı) + `tools/e2e/a11y.e2e.py`: 9 rota × boş/veri yüklü × 1440/390, 6 Vitrin sahnesi, EN, gerçek Tab ile odak göstergesi/örtülme/tuzak, azaltılmış hareket, 320/640 px taşma.

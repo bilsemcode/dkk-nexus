@@ -1,6 +1,6 @@
 {
   "name": "dkk-nexus",
-  "version": "0.1.0-dev",
+  "version": "1.0.0-rc.1",
   "private": true,
   "type": "module",
   "description": "Computational Sociology Research Laboratory for Digital Critical Mass, Social Norm Dynamics and Agent-Based Modeling.",

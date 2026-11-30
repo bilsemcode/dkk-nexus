@@ -1,23 +1,20 @@
 # Geliştirme Yol Haritası
 
 Durum: ✅ bitti · 🟡 kısmen · ⬜ başlamadı · ⛔ dış engel/onay bekliyor
+(Güncel ayrıntı: `CHECKPOINT.md`, `TEST_STATUS.md`, `NEXT_STEPS.md`.)
 
-## Aşama 0 — Denetim, yeni depo, izolasyon
-- ✅ Eski repo salt-okunur incelendi; sır/geçmiş taraması; yeni yerel depo, referans commit, üretim uç noktalarının mock'a çevrilmesi.
-- ✅ İzolasyon testleri (üretim URL/anahtar taraması, mock servis).
-- ⛔ GitHub'da `dkk-nexus` (private) oluşturma: bu oturumun GitHub belirteci (`gh`) geçersiz; `add_repo` yeni depo oluşturamaz ve boş repo için izin reddedildi → **kullanıcı boş private repo açmalı** (NEXT_STEPS).
-- ⬜ Eski özelliklerin regresyon testleri (tarayıcı: Playwright; `buildOrder` Node eşdeğeri).
-## Aşama 1 — NEXUS Integrity
-- 🟡 Kanal eşleme, kalite denetimi, SHA-256 manifest (çekirdek + test ✅). Arayüz, şema doğrulama, ön-kayıt/sürüm geçmişi ayrımı ⬜.
-## Aşama 2 — NEXUS Threshold
-- 🟡 Lojistik motor, küme-sağlam Wald, küme-bootstrap, model karşılaştırma, karar kuralı (çekirdek + 35 test ✅; Python bağımsız doğrulama ✅ lojistik/dağılım için).
-- ⛔ GLMM (lme4) ve GLMM'ye karşı doğrulama: R bu ortamda yok.
-- ⬜ Parçalı model değerlendirmesi arayüzü, OR forest, marjinal etki, ECharts/SVG görselleri, Web Worker.
-## Aşama 3 — NEXUS Dynamics (ABM) ⬜
-## Aşama 4 — ReproLab, Behavior, Research paneli ⬜
-## Aşama 5 — SchoolLab ⬜
-## Aşama 6 — Marka, Showcase, PWA/çevrimdışı, i18n ⬜
-## Aşama 7 — Nihai denetim, jüri paketi, v1.0.0 ⬜
+## Aşama 0 — Denetim, yeni depo, izolasyon ✅
+- Eski repo salt-okunur incelendi; yeni depo `bilsemcode/dkk-nexus` (private) bağlandı, yerel geçmiş force olmadan push'landı; üretim uç noktaları mock'a çevrildi; izolasyon testleri var.
+## Aşama 1–2 — Bütünlük ve Eşik çekirdeği + arayüz ✅ (GLMM ⛔)
+- Kanal ayrımı, kalite bayrakları, SHA-256 künye; lojistik/küme-sağlam Wald/bootstrap/model karşılaştırma/karar kuralı; arayüzler.
+- ⛔ GLMM (lme4) ve R ile bağımsız doğrulama: R bu ortamda yok → uygulanmadı, "doğrulanmadı".
+## Aşama 3 — Dinamikler (ABM) ✅
+## Aşama 4 — Araştırma Merkezi, veri yükleme, ReproLab, Davranış ✅
+## Aşama 5 — SchoolLab ✅ (içerik, okul rehberlik uzmanı incelemesini bekler)
+## Aşama 6 — Marka, ana sayfa, Vitrin, PWA/çevrimdışı, TR/EN ✅
+## Aşama 7 — Doğrulama, erişilebilirlik, performans, belgeler 🟡
+- ✅ Algoritma doğrulamaları (K1–K3; `docs/DOGRULAMA.md`), erişilebilirlik (`docs/ERISILEBILIRLIK.md`), n=200 performans (`docs/PERFORMANS.md`), son belgeler.
+- ⛔/🟡 Sürüm kapısı (`docs/SURUM_KONTROL_LISTESI.md`): R ile bağımsız doğrulama, ekran okuyucu denemesi, Safari/Firefox/iOS elle deneme, gerçek cihaz ölçümü, SchoolLab/Vitrin uzman incelemesi, lisans kararı, proje ekibinin rapor/yapay zekâ beyanı işleri.
 
 ## Sıra kararı
-Bilimsel çekirdek (Integrity → Threshold) arayüzden önce yapıldı: arayüz, test edilmiş ve veri kaynağını doğru etiketleyen bir motor olmadan jüriye yanlış izlenim verebilir. **v1.0.0 etiketi** yalnızca görev §19.4'teki tüm izolasyon testleri, bağımsız R doğrulaması ve çevrimdışı testi geçince oluşturulur (şu an oluşturulmadı).
+Bilimsel çekirdek arayüzden önce yapıldı: test edilmiş ve veri kaynağını doğru etiketleyen bir motor olmadan arayüz yanlış izlenim verebilir. **`v1.0.0` etiketi** sürüm kapısındaki "zorunlu" maddeler kapanmadan oluşturulmaz; hazırlık aşamasında yalnızca `v1.0.0-rc.1` aday etiketi kullanılır.
