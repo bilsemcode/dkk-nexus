@@ -11,6 +11,7 @@ export const VERSION = '0.1.0-dev';
 const loaders = {
   home: () => import('../modules/home/view.js'),
   research: () => import('../modules/research/view.js'),
+  threshold: () => import('../modules/threshold/view.js'),
   dynamics: () => import('../modules/dynamics/view.js'),
 };
 const root = document.getElementById('root');

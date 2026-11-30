@@ -15,7 +15,7 @@ export const LIMITATIONS = [
   'Bootstrap frekansı gerçek eşik olasılığı ya da posterior olasılık değildir.',
 ];
 
-const designs = {
+export const designs = {
   linear: k => [1, k],
   quadratic: k => [1, k, k * k],
   hinge1: k => [1, k, Math.max(0, k - 1)],

@@ -18,7 +18,7 @@ with sync_playwright() as p:
     s0 = pg.evaluate(SNAP); pg.wait_for_timeout(4200); s1 = pg.evaluate(SNAP); check('animasyon ilerliyor (tuval değişti)', s0 != s1)
     rd = pg.inner_text('.cap-l .rd'); check('okuma satırı motor sayısı biçiminde', re.search(r'Adım \d+ · \d+ / 50 savunucu', rd) is not None, rd)
     # duraklat
-    pg.click('.cap-r .btn'); a = pg.evaluate(SNAP); pg.wait_for_timeout(1500); check('duraklat durdurur', a == pg.evaluate(SNAP)); check('düğme etiketi oynat', pg.get_attribute('.cap-r .btn', 'aria-label') == 'Animasyonu oynat')
+    pg.click('.cap-r .btn'); pg.wait_for_timeout(1100); a = pg.evaluate(SNAP); pg.wait_for_timeout(1500); check('duraklat durdurur', a == pg.evaluate(SNAP)); check('düğme etiketi oynat', pg.get_attribute('.cap-r .btn', 'aria-label') == 'Animasyonu oynat')
     pg.click('.cap-r .btn'); pg.wait_for_timeout(2600); check('sürdür devam ettirir', pg.get_attribute('.cap-r .btn', 'aria-label') == 'Animasyonu duraklat')
     # her iki senaryo da sırayla görülür ve hedefe ulaşan senaryo gerçekten 50/50'ye varır
     seen = set(); full = False
@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
     check('iki senaryo da oynadı', len(seen) == 2, seen); check('dağılmış başlangıç ≥40/50 savunucuya ulaştı', bool(full))
     # modüller ve durum etiketleri
-    check('3 etkin modül etiketi', pg.locator('.mtag.active').count() == 3, pg.locator('.mtag.active').count()); check('6 geliştirmede etiketi', pg.locator('.mtag.planned').count() == 6, pg.locator('.mtag.planned').count())
+    check('4 etkin modül etiketi (Araştırma, Dinamikler, Eşik analizi, Deney)', pg.locator('.mtag.active').count() == 4, pg.locator('.mtag.active').count()); check('5 geliştirmede etiketi', pg.locator('.mtag.planned').count() == 5, pg.locator('.mtag.planned').count())
     check('Deney bağlantısı /deney/', pg.get_attribute('.mlist a >> nth=0', 'href') == 'deney/')
     # CTA → araştırma merkezi boş durum
     pg.click('.hero .cta a:has-text("Verinizi yükleyin")'); pg.wait_for_selector('.status'); pg.wait_for_timeout(500); check('CTA araştırma merkezine götürür, sayaçlar 0', [x.strip() for x in pg.locator('.stat-v').all_inner_texts()] == ['0', '0', '0'])

@@ -69,3 +69,10 @@ test('Ana sayfa animasyon senaryosu: aynı ağ, aynı tohum; kümeye yığılmı
   const a = run(A), b = run(B); assert.ok(sameEdges(a.net, b.net));
   assert.equal(summarize(a).outcome, 'spread'); assert.notEqual(summarize(b).outcome, 'spread'); assert.ok(summarize(a).final > summarize(b).final + 0.3);
 });
+
+import { TR as TTR, EN as TEN } from '../src/modules/threshold/strings.js';
+test('Eşik analizi dizgeleri: TR/EN birebir aynı anahtar ve yer tutucu', () => {
+  assert.deepEqual(Object.keys(TTR).sort(), Object.keys(TEN).sort());
+  const ph = s => (s.match(/\{[a-zA-Z]+\}/g) || []).sort().join(',');
+  for (const k of Object.keys(TTR)) { assert.ok(TTR[k].trim() && TEN[k].trim(), k); assert.equal(ph(TTR[k]), ph(TEN[k]), k); }
+});

@@ -1,5 +1,6 @@
 // Yüklenen veri üzerindeki otomatik analiz hattı (saf işlevler; Worker'da ve testlerde aynen çalışır).
 // Her çıktı YALNIZCA verilen satırlardan hesaplanır; sabit/örnek sonuç yoktur.
+import { fittedCurve, slopeOddsRatio, MODEL_ORDER } from '../threshold/present.js';
 import { classifyDataset, NO_FIELD_DATA_WARNING } from '../integrity/origin.js';
 import { runQualityChecks } from '../integrity/quality.js';
 import { analyzeThreshold } from '../threshold/analyze.js';
@@ -49,4 +50,21 @@ export function conditionTableCsv(table) {
   const head = ['visible_defenders', 'n_decisions', 'n_public_defend', 'p_public_defend', 'decisions_with_code', 'share_support_aggressor', 'share_silent', 'share_private_support', 'share_report', 'share_public_defend', 'rt_n', 'rt_q1_ms', 'rt_median_ms', 'rt_q3_ms'];
   const lines = table.map(c => [c.level, c.n, c.k, c.p, c.decisionN, c.shares.support_aggressor, c.shares.silent, c.shares.private_support, c.shares.report, c.shares.public_defend, c.rt.n, c.rt.q1, c.rt.median, c.rt.q3].map(csvCell).join(','));
   return [head.join(','), ...lines].join('\n') + '\n';
+}
+
+// Eşik analizi dışa aktarımı: yalnızca yüklenen veriden hesaplanan değerler; model uyum olasılıkları katsayılardan türetilir.
+export function buildThresholdExport({ dataset, integrity, scoped, manifest, settings, filters, now = new Date() }) {
+  const th = scoped?.threshold; if (!th) return null;
+  const fitted = th.models ? Object.fromEntries(MODEL_ORDER.filter(n => th.models[n]).map(n => [n, fittedCurve(th.models[n], n)])) : null;
+  return {
+    format: 'dkk-nexus-threshold/1', generated_at: now.toISOString(), analysis_version: ANALYSIS_VERSION,
+    notice: 'Bu çıktı yalnızca yüklenen veri setinden hesaplanmıştır. Başka bir kaynaktan değer içermez.',
+    dataset: { name: dataset.name, test_mode: !!dataset.testMode, channel: integrity?.origin?.channel ?? dataset.channel ?? null, rows_analyzed: dataset.rows.length },
+    field_data_warning: (integrity?.origin?.channel ?? dataset.channel) === 'real_field' ? null : NO_FIELD_DATA_WARNING,
+    settings: { bootstrap_replicates: settings?.B ?? null, seed: settings?.seed ?? null }, filters: filters ?? null,
+    scope: { decisions: scoped.decisions, participants: scoped.participants },
+    decision_rule: 'Logit ölçeğinde doğrusallıktan sapma (küme-sağlam Wald, alpha=0,05) desteklenmedikçe kritik geçiş raporlanmaz.',
+    threshold: { kind: th.kind, verdict: th.verdict, alpha: th.alpha, cells: th.cells, observed_increments: th.observedIncrements, slope: th.slope, slope_odds_ratio: slopeOddsRatio(th.slope), nonlinearity: th.nonlinearity, transitions: th.transitions, models: th.models, fitted_probabilities: fitted, bootstrap: th.bootstrap, limitations: th.limitations },
+    manifest: manifest ?? null, hash_disclaimer: HASH_DISCLAIMER,
+  };
 }

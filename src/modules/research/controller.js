@@ -3,7 +3,7 @@
 import { readTabularFile } from '../../core/io/tabular.js';
 import { autoMap, applyMapping, FIELDS } from '../../core/io/schema.js';
 import { classifyDataset } from '../../core/integrity/origin.js';
-import { datasetSummary, completedParticipants, activeFilterCount } from '../../core/io/summary.js';
+import { datasetSummary, completedParticipants, activeFilterCount, filterList } from '../../core/io/summary.js';
 import { buildManifest } from '../../core/integrity/manifest.js';
 import { ANALYSIS_VERSION } from '../../core/io/pipeline.js';
 import { createAnalysisClient } from './analysis-client.js';
@@ -19,7 +19,7 @@ export function bestSheet(sheets) {
   sheets.forEach((sh, i) => { const m = autoMap(sh.headers), sc = (m.missingRequired.length === 0 ? 1e7 : 0) + Object.keys(m.mapping).length * 1e4 + Math.min(sh.rows.length, 9999); if (sc > top) { top = sc; best = i; } });
   return best;
 }
-export const filterList = f => [f.grade?.length && `grade in [${f.grade.join(',')}]`, f.device?.length && `device_class in [${f.device.join(',')}]`, f.site?.length && `site_code in [${f.site.join(',')}]`, f.optionGroup?.length && `option_order_group in [${f.optionGroup.join(',')}]`, f.half && f.half !== 'all' && `session_half = ${f.half}`].filter(Boolean);
+export { filterList };
 
 // Tekil denetleyici: analiz, kullanıcı başka modüle geçse de sürer; görünüm yalnızca dinleyici olarak bağlanır.
 let singleton = null;

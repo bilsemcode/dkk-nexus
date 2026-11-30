@@ -1,4 +1,8 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-11-30 (dördüncü bölüm)
+- Eklendi: **Eşik Analizi arayüzü** (`#/threshold`): karar metni + sınamalar, gözlenen oran/model eğrileri/bootstrap bandı, model karşılaştırması, ardışık geçişler (Holm), bootstrap kararlılığı, hücre tablosu, yöntem açıklaması, sınırlılıklar, JSON dışa aktarma; boş durum.
+- Eklendi: `src/core/threshold/present.js` (uyum eğrileri, odds oranı, model satırları), `buildThresholdExport` (`dkk-nexus-threshold/1`), `threshold.e2e.py` (bağımsız numpy/scipy doğrulaması), 3 yeni birim testi.
+- Değişti: grafik kütüphanesi seri başına çizgi deseni (`dash`) ve efsanede desen gösterimi; grafik araç düğmesi 32 px; `filterList` çekirdeğe (`summary.js`) taşındı; `analyze.js` `designs` dışa aktarıldı; Eşik modülü 'active'.
 ## [0.1.0-dev] — 2026-11-30 (üçüncü bölüm)
 - Eklendi: **Araştırma Merkezi** (sıfırdan): boş başlangıç, sürükle-bırak/seçici yükleme, otomatik+elle sütun eşleme, karar değeri eşleme, doğrulama, silinmeyen ayrı kayıtlar, şablonlar, değiştir/kaldır/yeni analiz, kaynak beyanı, ayarlar; yüklemede otomatik bütünlük + kritik geçiş analizi (Worker), filtreler, grafikler, künye, JSON/CSV dışa aktarma; Test modu.
 - Eklendi: **marka ana sayfası** (motorun gerçek çıktısını oynatan canlı ağ kahramanı, nasıl çalışır, modül durumları, ilkeler; azaltılmış hareket ve duraklatma desteği).

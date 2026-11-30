@@ -24,7 +24,7 @@ function placeTip(tip, stage, x, y) {
 }
 
 function legendEl(items) {
-  return h('div', { class: 'legend', role: 'list' }, ...items.map(it => h('span', { role: 'listitem' }, h('i', { class: it.band ? 'band' : '', style: { borderColor: it.color, background: it.band ? it.color : 'transparent' } }), it.name)));
+  return h('div', { class: 'legend', role: 'list' }, ...items.map(it => h('span', { role: 'listitem' }, h('i', { class: it.band ? 'band' : '', style: { borderColor: it.color, background: it.band ? it.color : 'transparent', ...(it.dash ? { borderTopStyle: 'dashed' } : {}) } }), it.name)));
 }
 
 function tableEl(spec, cols, rows, caption) {
@@ -44,7 +44,7 @@ export function lineChart(host, initial) {
 
   function draw() {
     clear(stage); stage.append(tip);
-    const items = [...(spec.series || []).map(x => ({ name: x.name, color: x.color })), ...(spec.bands || []).filter(b => b.legend !== false).map(b => ({ name: b.name, color: b.color, band: true }))];
+    const items = [...(spec.series || []).map(x => ({ name: x.name, color: x.color, dash: !!x.dash })), ...(spec.bands || []).filter(b => b.legend !== false).map(b => ({ name: b.name, color: b.color, band: true }))];
     clear(legendSlot); if (items.length >= 2 || (spec.bands || []).length) legendSlot.append(legendEl(items));
     toggle.replaceChildren(icon(table ? 'chart' : 'table', 15), table ? t('chart.chartView') : t('chart.tableView')); toggle.setAttribute('aria-pressed', String(table));
     const n = Math.max(0, ...(spec.series || []).map(x => x.values.length), ...(spec.bands || []).map(b => b.lo.length));
@@ -71,7 +71,7 @@ export function lineChart(host, initial) {
       const path = a => a.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
       const split = sr.progressive && cursor !== null ? clamp(Math.round(cursor), 0, pts.length - 1) : pts.length - 1;
       if (sr.progressive && cursor !== null && split < pts.length - 1) svg.append(s('path', { d: path(pts.slice(split)), fill: 'none', stroke: sr.color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.28 }));
-      svg.append(s('path', { d: path(pts.slice(0, split + 1)), fill: 'none', stroke: sr.color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      svg.append(s('path', { d: path(pts.slice(0, split + 1)), fill: 'none', stroke: sr.color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...(sr.dash ? { 'stroke-dasharray': sr.dash } : {}) }));
       const last = pts[split]; if (last && (sr.endDot !== false)) svg.append(s('circle', { cx: last[0], cy: last[1], r: 4, fill: sr.color, stroke: 'var(--chalk)', 'stroke-width': 2 }));
       if (last && spec.endLabels !== false) ends.push({ y: last[1], v: sr.values[split], x: last[0] });
     });

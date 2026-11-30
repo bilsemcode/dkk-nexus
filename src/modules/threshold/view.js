@@ -1,0 +1,141 @@
+// NEXUS Eşik Analizi arayüzü.
+// Bu ekran YENİ İSTATİSTİK HESAPLAMAZ: Araştırma Merkezi'nin ürettiği store.analysis.scoped.threshold alanını sunar
+// (model eğrileri yalnızca o alandaki katsayılardan türetilir). Veri yoksa hiçbir örnek sonuç gösterilmez.
+import { h, download } from '../../ui/dom.js';
+import { icon } from '../../ui/icons.js';
+import { int, pct, num, signed } from '../../ui/format.js';
+import { t, getLang } from '../../app/i18n.js';
+import './strings.js';
+import { lineChart, barChart, ticksFor } from '../../ui/charts.js';
+import { fittedCurve, slopeOddsRatio, modelRows, deltaBand, MODEL_ORDER } from '../../core/threshold/present.js';
+import { buildThresholdExport } from '../../core/io/pipeline.js';
+import { filterList } from '../../core/io/summary.js';
+
+const niceCeil = (v, step) => Math.ceil(v / step - 1e-9) * step;
+const CURVES = ['quadratic', 'hinge1', 'hinge2', 'hinge3'];            // kategorik model gözlenen oranlara tam uyduğundan ayrıca çizilmez
+const ids = new WeakMap(); let idSeq = 0; const oid = o => (o && typeof o === 'object' ? (ids.get(o) || (ids.set(o, ++idSeq), idSeq)) : String(o));
+// p değeri: tablo hücresinde "0,012" / "<0,001"; cümle içinde "= 0,012" / "< 0,001"
+const pCell = p => (!Number.isFinite(p) ? '—' : p < 0.001 ? '<' + num(0.001, 3) : num(p, 3));
+const pText = p => (!Number.isFinite(p) ? '—' : p < 0.001 ? '< ' + num(0.001, 3) : '= ' + num(p, 3));
+const cond = k => t('thr.cond', { k });
+
+export function mount(host, { store }) {
+  if (!document.getElementById('res-css')) document.head.append(h('link', { id: 'res-css', rel: 'stylesheet', href: new URL('../research/research.css', import.meta.url).href }));
+  if (!document.getElementById('thr-css')) document.head.append(h('link', { id: 'thr-css', rel: 'stylesheet', href: new URL('./threshold.css', import.meta.url).href }));
+  const root = h('div', { class: 'view thr view-enter' }), body = h('div', { class: 'thr-body' });
+  root.append(h('header', { class: 'res-head' }, h('h1', null, t('thr.title')), h('p', { class: 'lead' }, t('thr.lead')), h('p', { class: 'rule' }, icon('threshold', 17), h('span', null, t('thr.rule')))), body);
+  host.append(root);
+  let destroyed = false, cur = { key: null, destroy: null }, curve = 'none';
+
+  const put = (key, build) => { if (cur.key === key) return; cur.destroy?.(); const r = build(); cur = { key, destroy: r.destroy || null }; body.replaceChildren(r.node || r); };
+
+  // ——— Veri yok / bekleme ———
+  const emptyState = () => h('section', { class: 'card thr-empty', 'aria-labelledby': 'thr-e-h' },
+    icon('threshold', 34), h('h2', { id: 'thr-e-h' }, t('thr.empty.title')), h('p', { class: 'note-s' }, t('thr.empty.body')),
+    h('div', { class: 'will' }, h('b', null, t('thr.empty.will')), h('ul', null, ...[1, 2, 3, 4, 5, 6].map(i => h('li', null, icon('table', 15), t('thr.empty.w' + i))))),
+    h('a', { class: 'btn primary', href: '#/research' }, icon('research', 16), t('thr.empty.cta')));
+  const message = (key, cls = '') => h('div', { class: ['banner', cls], role: cls === 'err' ? 'alert' : 'status' }, icon('info', 17), h('div', null, key));
+
+  // ——— Sonuç ekranı ———
+  function results(ds, an) {
+    let dead = false; const sc = an.scoped, th = sc.threshold, charts = [];
+    const chartHost = build => { const el = h('div', { class: 'chart-host' }); queueMicrotask(() => { if (!dead) charts.push(build(el)); }); return el; };
+    const card = (title, children, id, cls = '') => h('section', { class: ['card rc', cls], 'aria-labelledby': id }, h('h2', { id }, title), ...[].concat(children));
+    const table = (head, rows, cap, cls = '') => h('div', { class: 'table-wrap' }, h('table', { class: ['data', cls] }, h('caption', { class: 'sr-only' }, cap),
+      h('thead', null, h('tr', null, ...head.map((x, i) => h('th', { scope: 'col', class: i === 0 ? 'left' : '' }, x)))), h('tbody', null, ...rows)));
+    const enough = th.cells.every(c => c.n >= 30) && th.models;
+
+    // Banner'lar
+    const banners = [ds.testMode ? h('div', { class: 'banner test', role: 'note' }, icon('experiment', 17), h('div', null, t('thr.test'))) : null,
+      !ds.testMode && ds.channel !== 'real_field' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('thr.unverified'))) : null].filter(Boolean);
+
+    // Kapsam şeridi
+    const flt = filterList(an.filters || sc.filters || {}), running = an.status === 'running';
+    const scope = h('div', { class: 'scope', 'aria-live': 'polite' },
+      h('span', null, t('thr.scope', { a: int(sc.decisions), b: int(sc.participants) })),
+      h('span', null, flt.length ? t('thr.scope.filtered', { f: flt.join(' · ') }) : t('thr.scope.all')),
+      an.settings ? h('span', null, t('thr.scope.set', { B: int(an.settings.B), seed: an.settings.seed })) : null,
+      running ? h('span', { class: 'busy' }, h('i', { class: 'spin', 'aria-hidden': 'true' }), t('thr.status.run')) : null);
+
+    // Sonuç + sınamalar
+    const or = slopeOddsRatio(th.slope), nl = th.nonlinearity, big = th.observedIncrements?.length ? th.observedIncrements.reduce((a, b) => (b.diff > a.diff ? b : a)) : null;
+    const topBoot = th.bootstrap ? [...th.bootstrap.largestIncrementFrequency].sort((a, b) => b.frequency - a.frequency)[0] : null;
+    const verdictBlock = [h('p', { class: ['verdict', 'v-' + th.kind], 'data-kind': th.kind }, icon('info', 18), h('span', null, t('thr.v.' + th.kind, { p: pText(nl?.p) }))),
+      th.kind === 'nonlinear_supported' && big ? h('p', { class: 'note-s' }, t('thr.largest', { from: cond(big.from), to: cond(big.to), pp: signed(big.diff * 100, 1) }) + (topBoot && topBoot.from === big.from ? ' ' + t('thr.largest.boot', { pct: pct(topBoot.frequency) }) : '')) : null];
+    const testsBlock = enough ? [h('h3', null, t('thr.tests')), table([t('thr.col.test'), t('thr.est'), t('thr.se'), t('thr.chi') + ' / ' + t('thr.z'), t('thr.p')], [
+      h('tr', { 'data-row': 'nonlin' }, h('td', { class: 'left' }, t('thr.nl')), h('td', null, '—'), h('td', null, '—'), h('td', null, Number.isFinite(nl?.chi2) ? t('thr.chi') + ' = ' + num(nl.chi2, 2) : '—'), h('td', null, pCell(nl?.p))),
+      h('tr', { 'data-row': 'slope' }, h('td', { class: 'left' }, t('thr.slope')), h('td', null, num(th.slope.est, 3)), h('td', null, num(th.slope.se, 3)), h('td', null, Number.isFinite(th.slope.z) ? t('thr.z') + ' = ' + num(th.slope.z, 2) : '—'), h('td', null, pCell(th.slope.p))),
+      or ? h('tr', { 'data-row': 'or' }, h('td', { class: 'left' }, t('thr.or')), h('td', null, num(or.or, 2)), h('td', null, '[' + num(or.lo, 2) + '; ' + num(or.hi, 2) + ']'), h('td', null, '—'), h('td', null, '—')) : null].filter(Boolean), t('thr.tests')),
+      h('p', { class: 'note-s' }, t('thr.or.note'))] : [];
+    const verdictCard = card(t('thr.verdict'), [...verdictBlock, ...testsBlock], 'thr-v', 'wide');
+
+    // Dozdan yanıta + model eğrileri
+    let doseChart = null;
+    const doseSpec = () => {
+      const p = th.cells.map(c => c.p), boot = th.bootstrap, lo = boot ? boot.cellProbability.map(c => c.ci95[0]) : [], hi = boot ? boot.cellProbability.map(c => c.ci95[1]) : [];
+      const lin = th.models?.linear ? fittedCurve(th.models.linear, 'linear') : null, sel = curve !== 'none' && th.models?.[curve] ? fittedCurve(th.models[curve], curve) : null;
+      const ymax = Math.min(1, niceCeil(Math.max(...p, ...hi, ...(lin || []), ...(sel || [])) * 1.1, 0.05));
+      const series = [{ name: t('thr.obs'), color: 'var(--s1)', values: p }];
+      if (lin) series.push({ name: t('thr.fit.linear'), color: 'var(--s2)', values: lin, dash: '7 5', endDot: false });
+      if (sel) series.push({ name: t('thr.fit', { m: t('thr.model.' + curve) }), color: 'var(--s4)', values: sel, dash: '2 4', endDot: false });
+      return { height: 300, ariaLabel: t('thr.aria'), series, bands: boot ? [{ name: t('thr.band'), color: 'var(--s1)', lo, hi }] : [], endLabels: false,
+        x: { min: 0, max: 4, ticks: [0, 1, 2, 3, 4], title: t('thr.x'), format: v => cond(v) }, y: { min: 0, max: ymax, ticks: ticksFor(0, ymax, 5), format: v => pct(v), detailFormat: v => pct(v, 1), title: t('thr.y') },
+        tooltipX: i => t('thr.x') + ' ' + cond(i) + ' · n = ' + int(th.cells[i].n) };
+    };
+    const curvePick = enough ? h('div', { class: 'fgroup', role: 'group', 'aria-label': t('thr.curve') }, h('span', { class: 'flabel' }, t('thr.curve')),
+      h('div', { class: 'chips' }, ...['none', ...CURVES].map(k => h('button', { class: 'fchip', type: 'button', 'data-curve': k, 'aria-pressed': String(curve === k), onClick: e => {
+        curve = k; e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.curve === k))); doseChart?.update(doseSpec()); } }, k === 'none' ? t('thr.curve.none') : t('thr.model.' + k))))) : null;
+    const doseCard = enough ? card(t('thr.dose'), [curvePick, chartHost(el => (doseChart = lineChart(el, doseSpec()))), h('p', { class: 'note-s' }, t('thr.dose.note'))], 'thr-d', 'wide') : null;
+
+    // Model karşılaştırması
+    const mrows = modelRows(th.models);
+    const mcCard = enough && mrows.length ? card(t('thr.mc.title'), [table([t('thr.mc.model'), t('thr.mc.k'), t('thr.mc.ll'), t('thr.mc.aic'), t('thr.mc.dAic'), t('thr.mc.bic'), t('thr.mc.dBic'), t('thr.mc.conv')],
+      mrows.map(r => h('tr', { 'data-model': r.name }, h('td', { class: 'left' }, t('thr.model.' + r.name)), h('td', null, int(r.k)), h('td', null, num(r.loglik, 1)),
+        h('td', null, num(r.aic, 1), r.bestAic ? h('span', { class: 'best' }, t('thr.mc.best')) : null), h('td', null, num(r.deltaAic, 1), h('span', { class: ['band-t', 'bt-' + deltaBand(r.deltaAic)] }, t('thr.mc.band.' + deltaBand(r.deltaAic)))),
+        h('td', null, num(r.bic, 1), r.bestBic ? h('span', { class: 'best' }, t('thr.mc.best')) : null), h('td', null, num(r.deltaBic, 1)),
+        h('td', null, h('span', { class: ['conv', r.separation ? 'bad' : r.converged ? 'ok' : 'bad'] }, icon(r.separation || !r.converged ? 'warn' : 'check', 13), t(r.separation ? 'thr.mc.sep' : r.converged ? 'thr.mc.ok' : 'thr.mc.bad'))))),
+      t('thr.mc.title')), h('p', { class: 'note-s' }, t('thr.mc.note'))], 'thr-m', 'wide') : null;
+
+    // Ardışık geçişler
+    const trCard = th.transitions?.length && enough ? card(t('thr.inf.title'), [table([t('thr.inf.step'), t('thr.inf.logit'), t('thr.se'), t('thr.inf.pRaw'), t('thr.inf.pHolm'), t('thr.inf.res'), t('thr.inf.diff'), t('thr.inf.ci'), t('thr.inf.h')],
+      th.transitions.map((x, i) => { const o = th.observedIncrements[i], b = th.bootstrap?.consecutive?.[i], sig = Number.isFinite(x.pHolm) && x.pHolm < th.alpha;
+        return h('tr', { 'data-step': i }, h('td', { class: 'left' }, cond(x.from) + ' → ' + cond(x.to)), h('td', null, signed(x.logitDiff, 2)), h('td', null, num(x.se, 2)), h('td', null, pCell(x.pRaw)), h('td', null, pCell(x.pHolm)),
+          h('td', null, h('span', { class: ['sig', sig ? 'yes' : 'no'] }, icon(sig ? 'check' : 'close', 13), t(sig ? 'thr.inf.sig' : 'thr.inf.ns'))), h('td', null, signed(o.diff * 100, 1)),
+          h('td', null, b ? '[' + signed(b.ci95Diff[0] * 100, 1) + '; ' + signed(b.ci95Diff[1] * 100, 1) + ']' : '—'), h('td', null, signed(o.cohensH, 2))); }), t('thr.inf.title')), h('p', { class: 'note-s' }, t('thr.inf.note'))], 'thr-t', 'wide') : null;
+
+    // Bootstrap kararlılığı
+    const bs = th.bootstrap;
+    const bsCard = enough ? card(t('thr.bs.title'), bs ? [chartHost(el => barChart(el, { height: 230, ariaLabel: t('thr.bs.aria'), categories: bs.largestIncrementFrequency.map(x => cond(x.from) + '→' + cond(x.to)), x: { title: t('thr.bs.x') },
+        y: { max: Math.min(1, niceCeil(Math.max(...bs.largestIncrementFrequency.map(x => x.frequency)) * 1.15, 0.1)), format: v => pct(v), detailFormat: v => pct(v, 1) }, groups: [{ name: t('thr.bs.y'), color: 'var(--s3)', values: bs.largestIncrementFrequency.map(x => x.frequency) }] })),
+      h('p', { class: 'note-s' }, t('thr.bs.meta', { B: int(bs.B), g: int(bs.clusters), v: int(bs.validReplicates) })), h('p', { class: 'note-s' }, t('thr.bs.note'))] : h('p', { class: 'note-s' }, t('thr.bs.none')), 'thr-b') : null;
+
+    // Koşul hücreleri
+    const cellCard = card(t('thr.cells.title'), table([t('thr.cells.cond'), t('thr.cells.n'), t('thr.cells.k'), t('thr.cells.p'), t('thr.cells.ci')], th.cells.map((c, i) => { const b = th.bootstrap?.cellProbability?.[i];
+      return h('tr', { 'data-cell': i }, h('td', { class: 'left' }, cond(c.level)), h('td', null, int(c.n)), h('td', null, int(c.k)), h('td', null, Number.isFinite(c.p) ? pct(c.p, 1) : '—'), h('td', null, b ? '[' + pct(b.ci95[0], 1) + '; ' + pct(b.ci95[1], 1) + ']' : '—')); }), t('thr.cells.title')), 'thr-c');
+
+    // Yöntem + sınırlılıklar + dışa aktarma
+    const how = h('details', { class: 'card how' }, h('summary', null, h('span', { class: 'sum-l' }, icon('info', 18), h('b', null, t('thr.how.title')))),
+      h('div', { class: 'how-grid' }, ...[1, 2, 3, 4, 5].map(i => h('div', null, h('h3', null, t('thr.how.' + i + 'h')), h('p', { class: 'note-s' }, t('thr.how.' + i + 'p'))))));
+    const lim = h('section', { class: 'card rc', 'aria-labelledby': 'thr-l' }, h('h2', { id: 'thr-l' }, t('thr.lim.title')), h('p', { class: 'note-s' }, t('thr.lim.note')), h('ul', { class: 'lim' }, ...(th.limitations || []).map((_, i) => h('li', null, t('thr.lim.' + i)))));
+    const exp = h('div', { class: 'thr-export' }, h('button', { class: 'btn', type: 'button', 'data-act': 'export', onClick: () => {
+      const st = store.get(), out = buildThresholdExport({ dataset: st.dataset, integrity: st.analysis.integrity, scoped: st.analysis.scoped, manifest: st.analysis.manifest, settings: st.analysis.settings, filters: st.analysis.filters });
+      if (out) download('dkk-nexus-esik-analizi.json', JSON.stringify(out, null, 2), 'application/json;charset=utf-8'); } }, icon('download', 16), t('thr.ex.json')), h('span', { class: 'note-s' }, t('thr.ex.note')));
+
+    // Yetersiz veri: model/çıkarım kartları yerine hücre tablosu ve açıklama
+    const grid = h('div', { class: 'thr-grid' }, verdictCard, doseCard, mcCard, trCard, bsCard, cellCard);
+    const node = h('div', { class: 'thr-stack', 'aria-busy': String(running) }, ...banners, scope, grid, lim, how, exp);
+    return { node, destroy() { dead = true; charts.forEach(c => c.destroy?.()); } };
+  }
+
+  function render() {
+    if (destroyed) return;
+    const { dataset: ds, analysis: an } = store.get();
+    if (ds && an.scoped?.threshold) { put('res:' + oid(an.scoped) + ':' + getLang() + ':' + (an.status === 'running'), () => results(ds, an)); return; }
+    if (!ds) { put('empty', () => ({ node: emptyState() })); return; }
+    if (an.status === 'error') { put('error:' + an.error, () => ({ node: message(t('thr.noAnalysis') + ' ' + (an.error || ''), 'err') })); return; }
+    if (['running', 'reading', 'mapping', 'ready'].includes(an.status)) { put('busy:' + an.status, () => ({ node: message(t('thr.busy')) })); return; }
+    put('none', () => ({ node: message(t('thr.noAnalysis')) }));
+  }
+  const un = store.subscribe(render); render();
+  return { destroy() { destroyed = true; un(); cur.destroy?.(); } };
+}

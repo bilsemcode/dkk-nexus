@@ -4,7 +4,7 @@ export const MODULES = [
   { id: 'experiment', href: 'deney/', icon: 'experiment', status: 'active', group: 'main' },
   { id: 'research', route: 'research', icon: 'research', status: 'active', group: 'main' },
   { id: 'dynamics', route: 'dynamics', icon: 'dynamics', status: 'active', group: 'lab', dark: true },
-  { id: 'threshold', route: 'threshold', icon: 'threshold', status: 'planned', group: 'lab' },
+  { id: 'threshold', route: 'threshold', icon: 'threshold', status: 'active', group: 'lab' },
   { id: 'behavior', route: 'behavior', icon: 'behavior', status: 'planned', group: 'lab' },
   { id: 'integrity', route: 'integrity', icon: 'integrity', status: 'planned', group: 'lab' },
   { id: 'repro', route: 'repro', icon: 'repro', status: 'planned', group: 'lab' },

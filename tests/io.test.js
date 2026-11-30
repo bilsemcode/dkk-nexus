@@ -136,3 +136,18 @@ test('dışa aktarım: yalnızca hesaplanan değerler; uyarı/yasal metin; CSV 5
   const csv = conditionTableCsv(r.scoped.table).trim().split('\n'); assert.equal(csv.length, 6); assert.equal(csv[1].split(',')[1], '1440');
   const m2 = await buildManifest(rows, { dataOrigin: 'prepared_demo', analysisCodeVersion: ANALYSIS_VERSION, seed: 12345, now: new Date(0) }); assert.equal(m2.sha256, m.sha256, 'aynı veri → aynı özet');
 });
+
+import { fittedCurve, slopeOddsRatio, modelRows, deltaBand, MODEL_ORDER } from '../src/core/threshold/present.js';
+test('eşik sunumu: kategorik uyum gözlenen oranlara eşit; lojistik skor denklemi Σ n·p̂ = Σ k (kesim terimli her model)', async () => {
+  const rows = await loadFixture(), th = analyzeThreshold(rows, { B: 50, seed: 1 });
+  const obs = th.cells.map(c => c.p), cat = fittedCurve(th.models.categorical, 'categorical');
+  cat.forEach((v, i) => assert.ok(Math.abs(v - obs[i]) < 1e-6, `kategorik ${i}`));
+  for (const name of MODEL_ORDER) { const f = fittedCurve(th.models[name], name); assert.equal(f.length, 5); const lhs = f.reduce((a, p, i) => a + p * th.cells[i].n, 0), rhs = th.cells.reduce((a, c) => a + c.k, 0); assert.ok(Math.abs(lhs - rhs) < 1e-3, `${name}: ${lhs} vs ${rhs}`); }
+  assert.ok(fittedCurve(th.models.linear, 'nope') === null);
+});
+test('eşik sunumu: odds oranı eğimden türer; model satırları tek en düşük AIC/BIC işaretler; ΔAIC bandı', async () => {
+  const rows = await loadFixture(), th = analyzeThreshold(rows, { B: 50, seed: 1 }), o = slopeOddsRatio(th.slope);
+  assert.ok(Math.abs(Math.log(o.or) - th.slope.est) < 1e-12 && o.lo < o.or && o.or < o.hi); assert.equal(slopeOddsRatio({ est: NaN, se: 1 }), null);
+  const r = modelRows(th.models); assert.equal(r.length, 6); assert.equal(r.filter(x => x.bestAic).length >= 1, true); assert.ok(r.find(x => x.bestAic).deltaAic === 0);
+  assert.deepEqual([deltaBand(0.5), deltaBand(4), deltaBand(12), deltaBand(NaN)], ['close', 'some', 'little', 'na']); assert.deepEqual(modelRows(null), []);
+});

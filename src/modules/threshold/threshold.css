@@ -1,0 +1,41 @@
+/* Eşik Analizi — araştırma yüzeyi ile aynı açık palet; sonuç kartları tek sütun akışında, geniş kartlar tam genişlik. */
+.thr { display: grid; gap: 20px; align-content: start; }
+.thr .rule { display: flex; gap: 9px; align-items: flex-start; margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--brand-2); background: var(--paper); border-radius: 0 8px 8px 0; color: var(--text-2); font-size: .9rem; line-height: 1.5; max-width: 82ch; }
+.thr .rule .ico { flex: none; margin-top: 2px; color: var(--brand); }
+.thr h2 { display: flex; align-items: center; gap: 8px; }
+.thr a.btn { text-decoration: none; }
+.thr h3 { margin: 10px 0 4px; }
+.thr-stack { display: grid; gap: 16px; }
+.thr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; }
+.thr-grid .wide { grid-column: 1 / -1; }
+@media (min-width: 1180px) { .thr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.thr .rc { display: grid; gap: 10px; align-content: start; }
+.thr .rc h2 { font-size: 1.04rem; }
+.thr .chart-host { min-height: 120px; }
+.thr .table-wrap { max-height: none; overflow-x: auto; }
+
+/* kapsam şeridi */
+.scope { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 8px 0; border-top: 3px solid var(--brand); color: var(--text-2); font-size: .9rem; }
+.scope .busy { display: inline-flex; align-items: center; gap: 7px; color: var(--warn); font-weight: 600; }
+
+/* boş durum */
+.thr-empty { display: grid; gap: 14px; justify-items: start; padding: 28px; border-style: dashed; background: transparent; }
+.thr-empty > .ico { color: var(--brand); }
+.thr-empty .will { display: grid; gap: 8px; }
+.thr-empty .will ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 22px; color: var(--text-2); }
+.thr-empty .will li { display: flex; gap: 8px; align-items: center; }
+.thr-empty .will li .ico { color: var(--text-3); flex: none; }
+
+/* tablolar */
+.thr table.data td .best { margin-left: 8px; font-size: .72rem; font-weight: 700; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--brand-2); color: var(--brand-ink); background: #e8f6f4; white-space: nowrap; }
+.thr table.data td .band-t { display: block; font-size: .72rem; color: var(--text-3); font-weight: 560; }
+.thr .conv, .thr .sig { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 650; white-space: nowrap; }
+.thr .conv.ok, .thr .sig.yes { color: var(--ok); } .thr .conv.bad { color: var(--crit); } .thr .sig.no { color: var(--text-3); }
+.thr .lim { margin: 4px 0 0; padding-left: 18px; color: var(--text-2); font-size: .88rem; line-height: 1.55; display: grid; gap: 4px; }
+
+/* yöntem + dışa aktarma */
+.how > summary { cursor: pointer; display: flex; justify-content: space-between; gap: 12px; align-items: center; list-style: none; }
+.how > summary::-webkit-details-marker { display: none; }
+.how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 26px; margin-top: 14px; }
+.thr-export { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+@media (max-width: 640px) { .thr-empty { padding: 20px; } .thr table.data { font-size: .8rem; } }

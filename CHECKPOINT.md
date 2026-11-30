@@ -1,4 +1,25 @@
-# CHECKPOINT (2026-11-30 — Marka ana sayfası + Araştırma Merkezi tamamlandı)
+# CHECKPOINT (2026-11-30 — Eşik Analizi arayüzü tamamlandı)
+
+## Durum
+Geliştirme sırasının 1–5. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, **Eşik Analizi arayüzü** (`#/threshold`, durum 'active'). Birim testleri 79/79; Chrome e2e: Dynamics 20, Araştırma 56, Ana sayfa 21, **Eşik 76** denetim.
+## Eşik Analizi (özet)
+- Yeni istatistik HESAPLAMAZ: `store.analysis.scoped.threshold` alanını sunar; model uyum eğrileri yalnızca o alandaki katsayılardan türetilir (`src/core/threshold/present.js`, saf ve testli).
+- Veri yoksa: boş durum kartı (örnek/sahte sonuç yok; veri gelince görünecekler listesi + Araştırma Merkezi bağlantısı). Analiz sürerken "çalışıyor"; filtre değişince önceki sonuç "güncelleniyor" şeridiyle kalır.
+- Sonuç kartı: karar metni (TR/EN; "Mevcut veriler belirgin bir kritik geçiş örüntüsünü desteklememektedir." birebir), karar kuralının dayandığı sınamalar (logit doğrusallıktan sapma χ²/p, doğrusal eğim, savunucu başına odds oranı + %95 aralık).
+- Gözlenen oran + doğrusal uyum + seçilebilir model eğrisi (ikinci derece, kırılma k>1/2/3; kesikli çizgi = renk tek başına anlam taşımaz) + %95 küme-bootstrap bandı; tablo görünümü; klavye ile ipucu.
+- Model karşılaştırması (AIC/BIC/Δ, "yalnızca betimsel" notu, yakınsama/ayrışma durumu), ardışık geçişler (logit farkı, ham+Holm p, gözlenen fark, bootstrap aralığı, Cohen h), bootstrap "en büyük artış" kararlılığı (gerçek eşik olasılığı DEĞİL notu), koşul hücreleri, yöntem açıklaması (5 başlık), sınırlılıklar (TR/EN), JSON dışa aktarma (`dkk-nexus-threshold/1`).
+- Yetersiz veri (bir koşul <30 gözlem) → model/çıkarım/grafik kartları GÖSTERİLMEZ; yalnızca karar + hücre tablosu.
+- Kanal kuralı korunur: test verisi → "Test modu" uyarısı; etiketsiz veri → "Veri kaynağı doğrulanmadı" uyarısı.
+## Bağımsız doğrulama (e2e)
+`tools/e2e/threshold.e2e.py`: ekrandaki sayılar motorla DEĞİL, dosyadaki bağımsız numpy/scipy uygulamasıyla (Newton lojistik, CR1, Wald, Holm, küme-bootstrap) karşılaştırılır: tam veri, 9. sınıf filtresi, sentetik sıçramalı CSV, ters etkili CSV (hepsinde 6 modelin LL/AIC/BIC, 4 geçiş, eğim/OR, χ²). Bootstrap aralıkları farklı RNG ile ±0,8 puan içinde. Eksik koşullu CSV, EN/TR, dışa aktarma, 390/1920 px, ağ/konsol da denetlenir. (Bu, Adım 12'nin "algoritma doğrulaması" için kısmi, Python tabanlı bağımsız kanıttır; R/lme4 değildir.)
+## Çalışan
+`node tools/serve.js 8080` → `#/` · `#/research` · `#/dynamics` · `#/threshold`. Davranış/Bütünlük/Tekrarlanabilirlik/Okul/Vitrin hâlâ "Geliştirmede" olarak açıkça işaretli.
+## Sıradaki iş (sıra)
+6) Integrity arayüzü · 7) ReproLab · 8) Behavior · 9) SchoolLab · 10) Showcase · 11) PWA/çevrimdışı · 12) algoritma doğrulamaları (R yoksa "doğrulanmadı") · 13) erişilebilirlik + n=200 performans · 14) son belgeler · 15) GitHub sürüm hazırlığı.
+## Engeller
+GitHub `bilsemcode/dkk-nexus` erişimi bekleniyor (yerel geliştirme sürüyor; yalnızca yeni depoya push edilecek). R yok → GLMM/lme4 doğrulaması ertelendi.
+
+# (önceki durum — Marka ana sayfası + Araştırma Merkezi)
 
 ## Durum
 Geliştirme sırasının 1–4. adımları tamam: **Dynamics**, **marka ana sayfası**, **sıfırdan Araştırma Merkezi**, **bağımsız veri yükleme**. Birim testleri 76/76; Chrome e2e: Dynamics 20, Araştırma Merkezi 56, Ana sayfa 21 denetim (hepsi geçti). Kabuk (TR/EN, yönlendirici, boş başlayan depo), grafik kütüphanesi, logo ve gömülü yazı tipleri hazır.

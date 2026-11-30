@@ -18,6 +18,8 @@ export function applyFilters(rows, f = {}) {
     && (!f.half || f.half === 'all' || r.order_no === undefined || (f.half === 'first' ? r.order_no <= mid : r.order_no > mid)));
 }
 export const activeFilterCount = f => ['grade', 'device', 'site', 'optionGroup'].filter(k => f[k]?.length).length + (f.half && f.half !== 'all' ? 1 : 0);
+// Etkin filtrelerin makine okunur listesi (künye ve ekranlar ortak kullanır)
+export const filterList = f => [f.grade?.length && `grade in [${f.grade.join(',')}]`, f.device?.length && `device_class in [${f.device.join(',')}]`, f.site?.length && `site_code in [${f.site.join(',')}]`, f.optionGroup?.length && `option_order_group in [${f.optionGroup.join(',')}]`, f.half && f.half !== 'all' && `session_half = ${f.half}`].filter(Boolean);
 
 // Tam veri setine göre tamamlanmış katılımcılar (≥30 farklı senaryo)
 export function completedParticipants(rows) {
