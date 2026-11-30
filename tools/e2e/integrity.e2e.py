@@ -99,7 +99,7 @@ with sync_playwright() as p:
     check('geçerli veride "ayrı tutulan kayıt yok" notu', pg.locator('[data-empty=aside]').count() == 1)
     # künye
     sha = pg.inner_text('.hashrow.big code.hash').strip(); check('SHA-256, dosyadan bağımsız hashlib ile hesaplanan kanonik metin özetiyle AYNI', sha == EXP_SHA, (sha, EXP_SHA))
-    mt = pg.inner_text('table[data-table=manifest]'); check('künye: gözlem 7.200, katılımcı 240, sütunlar, sürüm', '7.200' in mt and '240' in mt and ', '.join(COLS) in mt and 'nexus-analysis/1.0' in mt, mt)
+    mt = pg.inner_text('table[data-table=manifest]'); check('künye: gözlem 7.200, katılımcı 240, sütunlar, sürüm', '7.200' in mt and '240' in mt and ', '.join(COLS) in mt and 'nexus-analysis/1.1' in mt, mt)
     check('SHA-256 uyarısı: "yalnızca dosya bütünlüğünü doğrular"', 'yalnızca dosya bütünlüğünü doğrular' in pg.inner_text('section[aria-labelledby=igr-h]'))
     pg.click('[data-act=recheck]'); pg.wait_for_selector('[data-result=recheck-match]'); check('yeniden hesapla: bellekteki satırlar künyeyle eşleşti', True)
     # bayraklar

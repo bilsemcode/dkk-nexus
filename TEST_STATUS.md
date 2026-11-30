@@ -1,4 +1,16 @@
-# TEST_STATUS (2026-11-30, beşinci bölüm)
+# TEST_STATUS (2026-11-30, altıncı bölüm)
+Çalıştırma: `node --test tests/*.test.js` → **107 test, 107 geçti, 0 başarısız** (önceki 87 + ReproLab çekirdeği 20).
+Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · **ReproLab 100** denetim; hepsi geçti (`npm run e2e:repro` vb.).
+## ReproLab kapsamı
+- Birim (20): nicelik haritası ve tolerans, özet (digest) kararlılığı, uygulama içi çapraz hesaplama = ana hesap (62 nicelik), tek hücre boş/tek katılımcı durumları, senaryo planı, jackknife (G<3 atlanır), bölünmüş-yarı determinizmi, tohum duyarlılığı, yeniden üretim kontrolleri, tarif karşılaştırma, rapor değerlendirmesi (sahte rapor yakalanır, yanlış özet "bağlı değil"), zip bütünlüğü, **paketteki Python betiği gerçekten çalıştırılır (62/62; kurcalanmış CSV → çıkış 1)**.
+- E2E bağımsızlığı: yukarıda CHECKPOINT'te. Beklenen değerlerin hiçbiri uygulamanın çıktısından alınmaz.
+### Düzeltmeler (şeffaflık)
+- Durdur sonrası kendiliğinden yeniden başlama (e2e bulgusu) düzeltildi ve test edildi (2,5 sn bekleme + sayfa değişimi).
+- E2E'de iki yalancı-olumlu risk temizlendi: her zaman geçen iki `True` denetimi kaldırıldı; "tarif veri içermez" denetimi sütun adlarını veri sanmayacak şekilde katılımcı kodlarını arar.
+### ÇalıştırılMAMIŞ / eksik
+**R**: `verify_threshold.R` çalıştırılmadı (R yok) → ekranda ve pakette "doğrulanmadı". GLMM/lme4 uygulanmadı. Çevrimdışı/PWA, erişilebilirlik denetimi (axe benzeri), n=200 tarayıcı performansı, Behavior/SchoolLab/Showcase arayüzleri, CI.
+
+# (önceki — beşinci bölüm)
 Çalıştırma: `node --test tests/*.test.js` → **87 test, 87 geçti, 0 başarısız** (35 özgün + 17 Dynamics çekirdeği + 19 IO/özet/hat + 5 Dynamics arayüz mantığı; ayrıca Araştırma Merkezi ve Ana sayfa dizge pariteleri + animasyon senaryosu testi).
 Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): `python3 -I tools/e2e/dynamics.e2e.py` → 20 denetim geçti; `python3 -I tools/e2e/research.e2e.py` → **56 denetim geçti**; `python3 -I tools/e2e/threshold.e2e.py` → **76 denetim geçti**; `python3 -I tools/e2e/integrity.e2e.py` → **60 denetim geçti**; `python3 -I tools/e2e/home.e2e.py` → **21 denetim geçti**.
 ## Kapsam

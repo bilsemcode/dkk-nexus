@@ -3,3 +3,4 @@ node_modules/
 *.csv
 !tests/**/*.csv
 data/private/
+__pycache__/

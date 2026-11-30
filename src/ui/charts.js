@@ -136,3 +136,48 @@ export function barChart(host, initial) {
   draw();
   return { update(next) { spec = next; draw(); }, destroy() { ro.disconnect(); root.remove(); } };
 }
+
+// ——— Orman grafiği (nokta + güven aralığı; satır başına bir tahmin) ———
+// spec: { height?, ariaLabel, rows: [{ label, est, lo, hi, note?, base? }], ref?: { value, label }, x: { min, max, title, format, ticks }, detail?: v => text }
+// Renk tek başına anlam taşımaz: temel analiz satırı (base) dolu elmas, diğerleri daire; her satırın değerleri ipucu ve tablo görünümünde yazılıdır.
+export function forestChart(host, initial) {
+  let spec = initial, table = false, width = 0, kb = 0;
+  const toggle = h('button', { class: 'btn ghost', type: 'button', 'aria-pressed': 'false', onClick: () => { table = !table; draw(); } });
+  const stage = h('div', { class: 'chart-stage', style: { position: 'relative' } }), tip = makeTip(stage);
+  const root = h('div', { class: 'chart' }, h('div', { class: 'chart-tools' }, h('div'), toggle), stage); host.append(root);
+  const ro = new ResizeObserver(() => { const w = Math.round(stage.clientWidth); if (w && w !== width) { width = w; draw(); } }); ro.observe(stage);
+  function draw() {
+    clear(stage); stage.append(tip);
+    toggle.replaceChildren(icon(table ? 'chart' : 'table', 15), table ? t('chart.chartView') : t('chart.tableView')); toggle.setAttribute('aria-pressed', String(table));
+    const rows = spec.rows || []; if (!rows.length) return;
+    const fmt = spec.x?.format || (v => String(v)), fd = spec.detail || (r => `${fmt(r.est)} [${fmt(r.lo)}; ${fmt(r.hi)}]`);
+    if (table) { stage.append(tableEl(spec, [spec.labelTitle || '', spec.x?.title || '', t('chart.interval')], rows.map(r => [r.label, fmt(r.est), `[${fmt(r.lo)}; ${fmt(r.hi)}]`]))); return; }
+    const W = Math.max(260, stage.clientWidth || 600), narrow = W < 520, rowH = 26, H = rows.length * rowH + 52, m = { l: narrow ? Math.round(W * 0.4) : Math.min(330, Math.round(W * 0.4)), r: 14, t: 8, b: 40 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b, lo = spec.x?.min ?? Math.min(...rows.map(r => r.lo)), hi = spec.x?.max ?? Math.max(...rows.map(r => r.hi)), X = v => m.l + ((v - lo) / (hi - lo || 1)) * pw, Yr = i => m.t + rowH * (i + 0.5);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': spec.ariaLabel || '' });
+    (spec.x?.ticks || ticksFor(lo, hi, Math.max(3, Math.floor(pw / 80)))).forEach(v => svg.append(s('line', { x1: X(v), x2: X(v), y1: m.t, y2: m.t + ph, stroke: 'var(--grid)', 'stroke-width': 1 }), s('text', { x: X(v), y: H - m.b + 16, 'text-anchor': 'middle', class: 'tick' }, fmt(v))));
+    svg.append(s('line', { x1: m.l, x2: W - m.r, y1: m.t + ph, y2: m.t + ph, stroke: 'var(--axis)' }));
+    if (spec.x?.title) svg.append(s('text', { x: m.l + pw / 2, y: H - 6, 'text-anchor': 'middle', class: 'axis-title' }, spec.x.title));
+    if (spec.ref && spec.ref.value >= lo && spec.ref.value <= hi) svg.append(s('line', { x1: X(spec.ref.value), x2: X(spec.ref.value), y1: m.t, y2: m.t + ph, stroke: 'var(--text-2)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }));
+    const maxChars = Math.max(8, Math.floor((m.l - 12) / 6.6)), sel = s('rect', { x: 0, width: W, height: rowH, fill: 'var(--brand-2)', opacity: 0, 'pointer-events': 'none' }); svg.append(sel);
+    rows.forEach((r, i) => {
+      const y = Yr(i), lab = r.label.length > maxChars ? r.label.slice(0, maxChars - 1) + '…' : r.label;
+      svg.append(s('text', { x: m.l - 10, y: y + 4, 'text-anchor': 'end', class: 'tick', style: r.base ? 'font-weight:700' : '' }, lab));
+      svg.append(s('line', { x1: X(Math.max(lo, r.lo)), x2: X(Math.min(hi, r.hi)), y1: y, y2: y, stroke: r.base ? 'var(--s1)' : 'var(--s2)', 'stroke-width': 2, 'stroke-linecap': 'round' }));
+      svg.append(r.base ? s('path', { d: `M${X(r.est)} ${y - 6} l6 6 l-6 6 l-6 -6 z`, fill: 'var(--s1)', stroke: 'var(--chalk)', 'stroke-width': 2 }) : s('circle', { cx: X(r.est), cy: y, r: 4, fill: 'var(--s2)', stroke: 'var(--chalk)', 'stroke-width': 2 }));
+    });
+    const show = i => {
+      i = clamp(i, 0, rows.length - 1); kb = i; sel.setAttribute('y', Yr(i) - rowH / 2); sel.setAttribute('opacity', 0.09);
+      clear(tip).append(h('div', { class: 'tip-h' }, rows[i].label), h('div', { class: 'tip-r' }, h('span', null, spec.x?.title || ''), h('b', null, fd(rows[i]))), ...(rows[i].note ? [h('div', { class: 'tip-r' }, h('span', null, rows[i].note))] : []));
+      tip.classList.add('on'); placeTip(tip, stage, X(rows[i].est), Yr(i) - 4);
+    };
+    const hide = () => { sel.setAttribute('opacity', 0); tip.classList.remove('on'); };
+    const ov = s('rect', { x: 0, y: m.t, width: W, height: ph, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keysRows'), style: 'cursor:crosshair; outline:none' });
+    ov.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(Math.floor((e.clientY - r.top - m.t) / rowH)); });
+    ov.addEventListener('pointerleave', hide); ov.addEventListener('blur', hide); ov.addEventListener('focus', () => show(kb));
+    ov.addEventListener('keydown', e => { if (e.key === 'ArrowDown') kb = Math.min(rows.length - 1, kb + 1); else if (e.key === 'ArrowUp') kb = Math.max(0, kb - 1); else return; e.preventDefault(); show(kb); });
+    svg.append(ov); stage.insertBefore(svg, tip);
+  }
+  draw();
+  return { update(next) { spec = next; draw(); }, destroy() { ro.disconnect(); root.remove(); } };
+}

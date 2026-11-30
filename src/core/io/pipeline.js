@@ -7,7 +7,7 @@ import { analyzeThreshold } from '../threshold/analyze.js';
 import { HASH_DISCLAIMER } from '../integrity/manifest.js';
 import { applyFilters, conditionTable, completedParticipants, datasetSummary, activeFilterCount } from './summary.js';
 
-export const ANALYSIS_VERSION = 'nexus-analysis/1.0';
+export const ANALYSIS_VERSION = 'nexus-analysis/1.1';
 export const DEFAULT_SETTINGS = { B: 1000, seed: 12345, permitSiteCodes: [] };
 
 // Bütünlük: tüm veri üzerinde (filtreden bağımsız). Kayıt silinmez.

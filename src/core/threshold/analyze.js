@@ -43,9 +43,12 @@ export function cellSummary(rows) {
   });
 }
 
-export function compareModels(rows) {
+// only: yalnızca bu tasarımlar uydurulur (ör. ['linear','categorical'] — duyarlılık analizlerinde hız için). Varsayılan: hepsi.
+// Eğim ve doğrusallık sınaması tasarımlara göre bağımsızdır; ΔAIC/ΔBIC yalnızca uydurulan tasarımlar arasında anlamlıdır.
+export function compareModels(rows, { only = null } = {}) {
   const y = rows.map(r => r.public_defend), cl = rows.map(r => r.participant_code), out = {};
   for (const [name, f] of Object.entries(designs)) {
+    if (only && !only.includes(name)) continue;
     const X = rows.map(r => f(+r.defender_count));
     const fit = fitLogistic(X, y);
     out[name] = { aic: fit.aic, bic: fit.bic, k: fit.k, loglik: fit.loglik, converged: fit.converged, separation: fit.separation, beta: fit.beta };
@@ -57,7 +60,7 @@ export function compareModels(rows) {
   for (const m of Object.values(out)) m.deltaBic = m.bic - minBic;
   // Küme-sağlam çıkarım: doğrusal eğim ve logit ölçeğinde doğrusallıktan sapma (ikinci farklar)
   const lin = out.linear, cat = out.categorical;
-  const Vlin = clusterRobustCov(lin._fit, lin._X, y, cl), Vcat = clusterRobustCov(cat._fit, cat._X, y, cl);
+  const Vlin = lin ? clusterRobustCov(lin._fit, lin._X, y, cl) : null, Vcat = cat ? clusterRobustCov(cat._fit, cat._X, y, cl) : null;
   const slope = Vlin ? waldZ(lin._fit.beta, Vlin, [0, 1]) : { est: NaN, se: NaN, z: NaN, p: NaN };
   const nonlin = Vcat && !cat.separation ? waldTest(cat._fit.beta, Vcat, [[1, -2, 1, 0, 0], [0, 1, -2, 1, 0], [0, 0, 1, -2, 1]]) : { chi2: NaN, df: 3, p: NaN };
   const transitions = [];
@@ -80,7 +83,8 @@ export function clusterBootstrap(rows, { B = 1000, seed = 12345 } = {}) {
     if (!byP.has(r.participant_code)) byP.set(r.participant_code, { n: [0, 0, 0, 0, 0], s: [0, 0, 0, 0, 0] });
     const a = byP.get(r.participant_code), l = +r.defender_count; a.n[l]++; a.s[l] += r.public_defend;
   }
-  const P = [...byP.values()], G = P.length, rand = mulberry32(seed);
+  // Katılımcılar KOD sırasına göre dizilir: aynı veri farklı satır sırasıyla yüklense de aynı tohumla aynı çekimler yapılır.
+  const P = [...byP.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)).map(k => byP.get(k)), G = P.length, rand = mulberry32(seed);
   const pk = LEVELS.map(() => []), dl = [0, 1, 2, 3].map(() => []), orr = [0, 1, 2, 3].map(() => []);
   const argmaxCount = [0, 0, 0, 0];
   let valid = 0;
@@ -111,6 +115,13 @@ export function clusterBootstrap(rows, { B = 1000, seed = 12345 } = {}) {
 
 export function cohensH(p1, p2) { return 2 * Math.asin(Math.sqrt(p2)) - 2 * Math.asin(Math.sqrt(p1)); }
 
+// Karar kuralı tek yerde: eğim yönü/anlamlılığı ve logit ölçeğinde doğrusallıktan sapma. ReproLab duyarlılık analizleri de aynı kuralı kullanır.
+export function verdictKind(slope, nonlin, alpha = 0.05) {
+  const nonlinOK = Number.isFinite(nonlin?.p) && nonlin.p < alpha, trendOK = Number.isFinite(slope?.p) && slope.p < alpha;
+  if (slope?.est < 0 && trendOK) return 'reverse_effect';
+  if (!nonlinOK) return trendOK ? 'monotone_logit_linear' : 'no_effect';
+  return 'nonlinear_supported';
+}
 // Karar kuralı: logit ölçeğinde doğrusallıktan sapma (küme-sağlam Wald, α=0,05) desteklenmedikçe kritik geçiş raporlanmaz.
 export function analyzeThreshold(rows, { B = 1000, seed = 12345, alpha = 0.05 } = {}) {
   const problems = validateRows(rows);
@@ -121,14 +132,12 @@ export function analyzeThreshold(rows, { B = 1000, seed = 12345, alpha = 0.05 } 
   const cmp = compareModels(rows);
   const boot = problems.some(p => p.startsWith('yetersiz')) ? null : clusterBootstrap(rows, { B, seed });
   const observedIncrements = [0, 1, 2, 3].map(t => ({ from: t, to: t + 1, diff: cells[t + 1].p - cells[t].p, cohensH: cohensH(cells[t].p, cells[t + 1].p) }));
-  const nonlinOK = Number.isFinite(cmp.nonlinearity.p) && cmp.nonlinearity.p < alpha;
   const trendOK = Number.isFinite(cmp.slope.p) && cmp.slope.p < alpha;
-  let verdict, kind;
+  let verdict, kind = verdictKind(cmp.slope, cmp.nonlinearity, alpha);
   if (problems.length && !cells.every(c => c.n > 0)) { kind = 'insufficient_data'; verdict = 'Analiz için yeterli veri yok: ' + problems.join('; '); }
-  else if (cmp.slope.est < 0 && trendOK) { kind = 'reverse_effect'; verdict = 'Görünür savunucu sayısı arttıkça kamusal karşı çıkma AZALMIŞTIR (ters yönlü etki). Kritik geçiş desteklenmemektedir.'; }
-  else if (!nonlinOK) { kind = trendOK ? 'monotone_logit_linear' : 'no_effect'; verdict = NO_TRANSITION_MESSAGE + (trendOK ? ' Artış, logit ölçeğinde doğrusal bir eğilimle uyumludur.' : ' Anlamlı bir koşul etkisi de saptanmamıştır.'); }
+  else if (kind === 'reverse_effect') { verdict = 'Görünür savunucu sayısı arttıkça kamusal karşı çıkma AZALMIŞTIR (ters yönlü etki). Kritik geçiş desteklenmemektedir.'; }
+  else if (kind === 'monotone_logit_linear' || kind === 'no_effect') { verdict = NO_TRANSITION_MESSAGE + (trendOK ? ' Artış, logit ölçeğinde doğrusal bir eğilimle uyumludur.' : ' Anlamlı bir koşul etkisi de saptanmamıştır.'); }
   else {
-    kind = 'nonlinear_supported';
     const top = boot ? [...boot.largestIncrementFrequency].sort((a, b) => b.frequency - a.frequency) : null;
     verdict = 'Logit ölçeğinde doğrusallıktan sapma desteklenmektedir (küme-sağlam Wald p=' + cmp.nonlinearity.p.toExponential(2) + '). En büyük gözlenen artış ' + observedIncrements.reduce((a, b) => (b.diff > a.diff ? b : a)).from + '/4→' + (observedIncrements.reduce((a, b) => (b.diff > a.diff ? b : a)).to) + '/4 aralığındadır'
       + (top ? ` ve bootstrap tekrarlarının %${(100 * top[0].frequency).toFixed(0)}’inde en büyük artış ${top[0].from}/4→${top[0].to}/4 olmuştur.` : '.') + ' Bu, tek başına bir kritik kütle mekanizmasını veya belirli bir eşik değerini kanıtlamaz.';

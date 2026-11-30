@@ -1,4 +1,9 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-11-30 (altıncı bölüm)
+- Eklendi: **ReproLab** (`#/repro`): 6 yeniden üretim kontrolü, uygulama içi ikinci hesaplama (62 nicelik), duyarlılık (20 tohum, B ızgarası, 15 senaryo + orman grafiği, tek katılımcı çıkarma, 100 bölünmüş-yarı), doğrulama paketi (zip: Python betiği çalıştırıldı 62/62; R betiği çalıştırılamadı → doğrulanmadı), rapor/tarif içe aktarma, sonuç dışa aktarma.
+- Eklendi: `src/core/repro/*`, `src/core/io/zip.js`, `src/modules/repro/*`, `forestChart`, `tests/repro.test.js` (20), `tools/e2e/repro.e2e.py` + `indep_repro.py` (bağımsız Python; Mulberry32 uint32 karşılığı).
+- Değişti: küme bootstrap katılımcıları kodla sıralar (satır sırasından bağımsız); `ANALYSIS_VERSION` → `nexus-analysis/1.1`; `compareModels` yalnızca istenen tasarımlar (`only`); `verdictKind` dışa aktarıldı; ReproLab modülü 'active'; Ana sayfa e2e: 6 etkin / 3 geliştirmede.
+- Düzeltildi: Durdur sonrası ekranın kendiliğinden yeniden başlaması; `<summary>` dokunma hedefi.
 ## [0.1.0-dev] — 2026-11-30 (beşinci bölüm)
 - Eklendi: **Bütünlük arayüzü** (`#/integrity`): kaynak/kanal ayrımı + saha analizi kapısı, şema eşleme ve kayıt doğrulaması (ayrı tutma nedenleri), SHA-256 künyesi (yeniden hesapla, indir, başka künye/sonuç dosyasıyla karşılaştır), kalite bayrakları, katılımcı inceleme listesi (CSV), izin kapsamı tablosu, sınırlılıklar; boş durum.
 - Eklendi: `src/core/integrity/present.js` (bayrak/neden anahtarları, inceleme listesi, kanal/kurum tabloları, `fieldGate`, `checkReference`), `integrity.e2e.py` (bağımsız hashlib/Python doğrulaması), 8 yeni birim testi.

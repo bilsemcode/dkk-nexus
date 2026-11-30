@@ -1,4 +1,36 @@
-# CHECKPOINT (2026-11-30 — Bütünlük arayüzü tamamlandı)
+# CHECKPOINT (2026-11-30 — ReproLab tamamlandı)
+
+## Durum
+Geliştirme sırasının 1–7. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, Eşik Analizi, Bütünlük ve **ReproLab** (`#/repro`, durum 'active'). Birim testleri **107/107**; Chrome e2e: Dynamics 20, Araştırma 56, Ana sayfa 21, Eşik 76, Bütünlük 60, **ReproLab 100**. Hepsi geçti.
+
+## ReproLab (özet)
+- Yeni analiz KURMAZ: Eşik Analizi sonucunu (`store.analysis.scoped.threshold`) ve yüklenen satırları alır; sonuçları farklı yollarla yeniden üretir, duyarlılığını ölçer, bağımsız doğrulama için paket üretir. Veri yoksa yalnızca boş durum (örnek sonuç yok). Analiz, sayfa açılınca/ana analiz bitince kendiliğinden başlar; Durdur ile durdurulursa veri/ayar değişmedikçe kendiliğinden yeniden başlamaz.
+- **Yeniden üretim kontrolleri (6):** kayıtlı sonuçla aynı girdi, yeniden çalıştırma, satır sırası karıştırma, yalnızca analiz sütunları, CSV gidiş-dönüş, tohum bağımsızlığı. Karşılaştırma toleransı `{rel:1e-6, abs:1e-9, p_rel:1e-4, p_abs:1e-12}`; sonuç özeti = kanonik JSON'un (9 anlamlı basamak) SHA-256'sı.
+- **Uygulama içi ikinci hesaplama (62 nicelik):** hücre-toplamlı Newton çözücü + kendi Gauss eleme/Holm kodu; ana hesapla karşılaştırır. Ekranda açıkça "R veya Python doğrulaması değildir".
+- **Duyarlılık:** 20 tohum, B ızgarası (100–4000), 15 senaryo (bayraklı katılımcılar çıkarılır / bayrak türüne göre, RT %1 ve %5 kırpma, ilk/ikinci yarı, sınıf/okul/cihaz/seçenek sırası çıkarma), tek katılımcı çıkarma (jackknife), 100 bölünmüş-yarı. Orman grafiği (tablo görünümlü). "Kararlılık doğruluğu kanıtlamaz" ve "kodlar silme önerisi değildir" notları ekranda.
+- **Doğrulama paketi (zip):** README (TR+EN), `analysis_input.csv` (3 sütun), beklenen sonuçlar/nicelikler/künye, tarif, `verify_threshold.py` (Python 3 + numpy + scipy gerekir; uygulama koduna bağımlı değildir), `verify_threshold.R`. **Python betiği burada gerçekten çalıştırıldı: 62/62.** **R betiği ÇALIŞTIRILAMADI (R yok) → "doğrulanmadı".** Rapor yüklenince uygulama `actual` değerlerini kendisi yeniden karşılaştırır ("geçti" beyanına güvenmez), rapor `results_digest` + girdi SHA-256 ile analize bağlanır; başka analize ait rapor "bağlı değil" olur.
+- **Tarif içe/dışa aktarma** (`dkk-nexus-recipe/1`): veri satırı/katılımcı kodu içermez; içe aktarılan tarif veri/ayar/filtre/sürüm/özet ve niceliklerle karşılaştırılır. Dışa aktarma `dkk-nexus-repro/1`.
+- **GLMM: Uygulanmadı** (ekranda da öyle yazar). R/lme4 doğrulaması ertelendi.
+
+## Bağımsız doğrulama (e2e)
+`tools/e2e/repro.e2e.py` + `tools/e2e/indep_repro.py`: beklenenler dosyadan openpyxl + numpy/scipy ile hesaplanır; **Mulberry32'nin birebir uint32 Python karşılığı** sayesinde 20 tohumlu bootstrap uçları, B ızgarası genişlikleri ve 100 bölünmüş-yarı **uygulamayla aynı çekimlerle** karşılaştırılır; 15 senaryonun eğim/%95 aralık/p/doğrusallık p/sonuç türü, jackknife (aralık, SE, ilk 5 etkili katılımcı) bağımsız; SHA-256 hashlib; paket indirilip içindeki Python betiği çalıştırılır ve raporu geri yüklenir (geçti / kurcalanmış → "Fark var" / başka analiz → "bağlı değil"); filtreli kapsam (sınıf 9), B=500·tohum 99, durdur/yeniden çalıştır, sayfalar arası kalıcılık, EN, 390/1920 px taşma ve dokunma hedefi, dış istek ve konsol temizliği, veri kaldırılınca boş durum.
+
+## Bu bölümde bulunup düzeltilenler
+- Durdur düğmesi analizi bitiriyor ama sayfa kendiliğinden yeniden başlatıyordu → `R.stopped` işareti.
+- Bootstrap, katılımcı sırasına bağlıydı → katılımcılar kodla sıralanır (satır sırası değişse de aynı sonuç); `ANALYSIS_VERSION` = `nexus-analysis/1.1`.
+- `<summary>` dokunma hedefi < 30 px → 36 px.
+- Ayrışmış veride (tüm yanıtlar 1) "satır sırası" kontrolü kayan nokta kararsızlığıyla başarısız olur; bu dürüstçe gösterilir, ekranda "ayrışma" uyarısı çıkar.
+
+## Çalışan
+`node tools/serve.js 8080` → `#/` · `#/research` · `#/dynamics` · `#/threshold` · `#/integrity` · `#/repro`. Davranış/Okul/Vitrin hâlâ "Geliştirmede".
+
+## Sıradaki iş (sıra)
+8) Behavior · 9) SchoolLab · 10) Showcase · 11) PWA/çevrimdışı · 12) algoritma doğrulamaları (R yok → "doğrulanmadı") · 13) erişilebilirlik + n=200 performans · 14) son belgeler · 15) GitHub sürüm hazırlığı.
+
+## Engeller
+GitHub `bilsemcode/dkk-nexus` erişimi bekleniyor (yerel geliştirme sürüyor; yalnızca yeni depoya push edilecek). R yok → GLMM/lme4 ve `verify_threshold.R` doğrulaması ertelendi.
+
+# (önceki durum — Bütünlük arayüzü)
 
 ## Durum
 Geliştirme sırasının 1–6. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, Eşik Analizi arayüzü, **Bütünlük (Integrity) arayüzü** (`#/integrity`, durum 'active'). Birim testleri 87/87; Chrome e2e: Dynamics 20, Araştırma 56, Ana sayfa 21, Eşik 76, **Bütünlük 60** denetim.
