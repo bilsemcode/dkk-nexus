@@ -1,4 +1,8 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-11-30 (beşinci bölüm)
+- Eklendi: **Bütünlük arayüzü** (`#/integrity`): kaynak/kanal ayrımı + saha analizi kapısı, şema eşleme ve kayıt doğrulaması (ayrı tutma nedenleri), SHA-256 künyesi (yeniden hesapla, indir, başka künye/sonuç dosyasıyla karşılaştır), kalite bayrakları, katılımcı inceleme listesi (CSV), izin kapsamı tablosu, sınırlılıklar; boş durum.
+- Eklendi: `src/core/integrity/present.js` (bayrak/neden anahtarları, inceleme listesi, kanal/kurum tabloları, `fieldGate`, `checkReference`), `integrity.e2e.py` (bağımsız hashlib/Python doğrulaması), 8 yeni birim testi.
+- Değişti: Bütünlük modülü 'active'; Ana sayfa e2e beklentileri.
 ## [0.1.0-dev] — 2026-11-30 (dördüncü bölüm)
 - Eklendi: **Eşik Analizi arayüzü** (`#/threshold`): karar metni + sınamalar, gözlenen oran/model eğrileri/bootstrap bandı, model karşılaştırması, ardışık geçişler (Holm), bootstrap kararlılığı, hücre tablosu, yöntem açıklaması, sınırlılıklar, JSON dışa aktarma; boş durum.
 - Eklendi: `src/core/threshold/present.js` (uyum eğrileri, odds oranı, model satırları), `buildThresholdExport` (`dkk-nexus-threshold/1`), `threshold.e2e.py` (bağımsız numpy/scipy doğrulaması), 3 yeni birim testi.

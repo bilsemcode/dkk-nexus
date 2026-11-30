@@ -11,7 +11,8 @@
     "e2e:dynamics": "python3 -I tools/e2e/dynamics.e2e.py",
     "e2e:research": "python3 -I tools/e2e/research.e2e.py",
     "e2e:home": "python3 -I tools/e2e/home.e2e.py",
-    "e2e:threshold": "python3 -I tools/e2e/threshold.e2e.py"
+    "e2e:threshold": "python3 -I tools/e2e/threshold.e2e.py",
+    "e2e:integrity": "python3 -I tools/e2e/integrity.e2e.py"
   },
   "license": "UNLICENSED"
 }

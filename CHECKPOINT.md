@@ -1,4 +1,23 @@
-# CHECKPOINT (2026-11-30 — Eşik Analizi arayüzü tamamlandı)
+# CHECKPOINT (2026-11-30 — Bütünlük arayüzü tamamlandı)
+
+## Durum
+Geliştirme sırasının 1–6. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, Eşik Analizi arayüzü, **Bütünlük (Integrity) arayüzü** (`#/integrity`, durum 'active'). Birim testleri 87/87; Chrome e2e: Dynamics 20, Araştırma 56, Ana sayfa 21, Eşik 76, **Bütünlük 60** denetim.
+## Bütünlük (özet)
+- Yeni denetim ÜRETMEZ: `store.analysis.integrity` + `manifest` ve yükleme sırasındaki doğrulama sonucunu (Araştırma durumundaki `S.res`) sunar; sunum türevleri `src/core/integrity/present.js` (saf, testli). Metinler Araştırma dizgelerini (`res.flag.*`, `res.ch.*`, `res.field.*`) yeniden kullanır.
+- Veri yoksa boş durum (künye/bayrak/örnek yok). Veri varsa: özet şeridi (kanal, analiz edilen, ayrı tutulan, bayrak, SİLİNEN = 0), kaynak/kanal tablosu + kanal çubuğu, **saha analizi kapısı** (açık/kapalı + neden; `assertFieldAnalysisAllowed` ile aynı karar, birim testli), kaynak beyanı (salt okunur; düzenleme Araştırma Merkezi'nde).
+- Şema ve doğrulama: 15 alanın eşleme tablosu (zorunlu/isteğe bağlı, dosyadaki sütun, otomatik/takma ad/elle), okunan/geçerli/ayrı tutulan/yinelenen, ayrı tutma nedenleri (12 tür, dil-bağımsız anahtar).
+- SHA-256 künyesi: özet, algoritma, kanonik sütunlar, gözlem/katılımcı, kanal, sürüm; kopyala; künyeyi indir (`dkk-nexus-manifest/1`); **yeniden hesapla ve karşılaştır**; **başka künye/sonuç dosyasıyla karşılaştır** (yerel, ≤5 MB; parse/no_manifest/bad_hash/bad_columns hataları anlaşılır). "SHA-256 yalnızca dosya bütünlüğünü gösterir" uyarısı görünür.
+- Kalite bayrakları (hata→uyarı→inceleme; renk + metin etiketi), betimsel kontroller (seçenek sırası dengesi, sıra etkisi), bayrak türüne göre katılımcı grafiği (tablo görünümlü), **katılımcı inceleme listesi** (arama, tür süzgeci, CSV; "silme listesi değildir"; ilk 100 gösterilir), izin kapsamı tablosu (kapsam içinde/dışı/doğrulanamadı/kurum kodu yok), "neyi kanıtlar, neyi kanıtlamaz" bölümü.
+## Bağımsız doğrulama (e2e)
+`tools/e2e/integrity.e2e.py`: beklenenler dosyadan openpyxl+hashlib+math ile hesaplanır: **SHA-256 (kanonik metin) uygulamayla birebir aynı** (hem test xlsx'i hem etiketsiz CSV için), 240 katılımcıdan protokol eşikleriyle bayraklı 7 katılımcı (hepsi "düşük çeşitlilik") ve türleri, kanal sayıları, kurum tablosu, eşleme. Ayrıca künye indir→karşılaştır (eşleşir), tek karakter bozulmuş künye (eşleşmez), hatalı/5 MB üstü dosyalar, Araştırma sonuç dosyasındaki künye, izinli kod tanımlayınca bayrağın kalkması, CSV'de ayrı tutulan satırlar ve nedenleri, EN/TR, veri kaldırma, 390/1920 px, ağ ve konsol.
+## Çalışan
+`node tools/serve.js 8080` → `#/` · `#/research` · `#/dynamics` · `#/threshold` · `#/integrity`. Davranış/Tekrarlanabilirlik/Okul/Vitrin hâlâ "Geliştirmede".
+## Sıradaki iş (sıra)
+7) ReproLab · 8) Behavior · 9) SchoolLab · 10) Showcase · 11) PWA/çevrimdışı · 12) algoritma doğrulamaları (R yoksa "doğrulanmadı") · 13) erişilebilirlik + n=200 performans · 14) son belgeler · 15) GitHub sürüm hazırlığı.
+## Engeller
+GitHub `bilsemcode/dkk-nexus` erişimi bekleniyor (yerel geliştirme sürüyor; yalnızca yeni depoya push edilecek). R yok → GLMM/lme4 doğrulaması ertelendi.
+
+# (önceki durum — Eşik Analizi arayüzü)
 
 ## Durum
 Geliştirme sırasının 1–5. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, **Eşik Analizi arayüzü** (`#/threshold`, durum 'active'). Birim testleri 79/79; Chrome e2e: Dynamics 20, Araştırma 56, Ana sayfa 21, **Eşik 76** denetim.

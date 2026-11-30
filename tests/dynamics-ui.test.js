@@ -48,7 +48,6 @@ test('varsayılan senaryo ve ön ayar çiftleri: motorla çalışır; sonuçlar 
 
 test('clone bağımsız kopya üretir', () => { const c = clone(BASE_CONFIG); c.seeds.count = 99; assert.equal(BASE_CONFIG.seeds.count, 3); });
 
-import { TR as RTR, EN as REN } from '../src/modules/research/strings.js';
 test('Araştırma Merkezi dizgeleri: TR ve EN anahtarları birebir aynı, hiçbir değer boş değil, yer tutucular eşleşir', () => {
   assert.deepEqual(Object.keys(RTR).sort(), Object.keys(REN).sort());
   for (const [k, v] of Object.entries({ ...RTR, ...REN })) assert.ok(String(v).trim().length > 0, k);
@@ -75,4 +74,18 @@ test('Eşik analizi dizgeleri: TR/EN birebir aynı anahtar ve yer tutucu', () =>
   assert.deepEqual(Object.keys(TTR).sort(), Object.keys(TEN).sort());
   const ph = s => (s.match(/\{[a-zA-Z]+\}/g) || []).sort().join(',');
   for (const k of Object.keys(TTR)) { assert.ok(TTR[k].trim() && TEN[k].trim(), k); assert.equal(ph(TTR[k]), ph(TEN[k]), k); }
+});
+
+import { TR as ITR, EN as IEN } from '../src/modules/integrity/strings.js';
+import { FLAG_ORDER as IFLAG_ORDER, PFLAG_ORDER as IPFLAG, REASON_ORDER as IREASON } from '../src/core/integrity/present.js';
+import { TR as RTR, EN as REN } from '../src/modules/research/strings.js';
+test('Bütünlük dizgeleri: TR/EN birebir aynı anahtar ve yer tutucu; bayrak/neden/kanal anahtarlarının hepsi çevrili', () => {
+  assert.deepEqual(Object.keys(ITR).sort(), Object.keys(IEN).sort());
+  const ph = s => (s.match(/\{[a-zA-Z]+\}/g) || []).sort().join(',');
+  for (const k of Object.keys(ITR)) { assert.ok(ITR[k].trim() && IEN[k].trim(), k); assert.equal(ph(ITR[k]), ph(IEN[k]), k); }
+  for (const c of IFLAG_ORDER) assert.ok(RTR['res.flag.' + c] && REN['res.flag.' + c], 'res.flag.' + c);                  // Research dizgelerinden yeniden kullanılır
+  for (const k of [...IPFLAG, 'other']) assert.ok(ITR['igr.pf.' + k] && ITR['igr.pfd.' + k], k);
+  for (const k of [...IREASON, 'other']) assert.ok(ITR['igr.reason.' + k], k);
+  for (const c of ['real_field', 'prepared_demo', 'sandbox_sim', 'unverified', 'mixed']) assert.ok(RTR['res.ch.' + c] && REN['res.ch.' + c], c);
+  for (const k of ['exact', 'alias', 'manual']) assert.ok(RTR['res.dp.conf.' + k], k);
 });

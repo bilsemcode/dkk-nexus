@@ -1,0 +1,55 @@
+/* Bütünlük — Eşik/Araştırma yüzeyleriyle aynı açık palet. Durumlar renk + ikon + METİN ile verilir (renk tek başına anlam taşımaz). */
+.igr .muted { color: var(--text-3); }
+.igr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border-top: 3px solid var(--brand); padding-top: 14px; }
+.igr-tiles .stat { padding: 2px 18px 2px 0; }
+.igr-tiles .stat + .stat { padding-left: 18px; border-left: 1px solid var(--hair); }
+.igr-tiles .stat-v.sm { font-size: clamp(1.25rem, 2.6vw, 1.7rem); line-height: 1.15; }
+@media (max-width: 760px) { .igr-tiles { grid-template-columns: 1fr 1fr; gap: 16px 14px; } .igr-tiles .stat, .igr-tiles .stat + .stat { padding: 0; border: 0; } .igr-tiles .stat:first-child { grid-column: 1 / -1; } }
+
+/* kanal çubuğu */
+.chbar { display: flex; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid var(--hair-2); gap: 2px; background: var(--chalk); }
+.seg-ch { min-width: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .78rem; font-weight: 650; padding: 0 8px; white-space: nowrap; overflow: hidden; }
+.chdot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: baseline; }
+tr.zero td { color: var(--text-3); }
+.gate { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--hair-2); background: var(--paper); line-height: 1.5; }
+.gate .ico { flex: none; margin-top: 2px; }
+.gate.open { border-left: 4px solid var(--ok); } .gate.open .ico { color: var(--ok); }
+.gate.closed { border-left: 4px solid var(--warn); } .gate.closed .ico { color: var(--warn); }
+.prov { font-size: .9rem; color: var(--text-2); }
+.prov b { color: var(--text); }
+
+/* şema */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.igr .pill b { font-variant-numeric: tabular-nums; }
+.igr table.map td, .igr table.map th { vertical-align: top; }
+.igr tr.unmapped td { color: var(--text-3); }
+.igr .conf { font-size: .76rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--hair-2); color: var(--text-2); white-space: nowrap; }
+
+/* künye */
+.hashrow { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .88rem; color: var(--text-2); }
+.hashrow.big { padding: 10px 12px; border: 1px solid var(--hair-2); border-radius: 10px; background: var(--paper); }
+.igr code.hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .82rem; word-break: break-all; background: transparent; border: 0; padding: 0; color: var(--text); }
+.igr table.kv th { font-weight: 600; color: var(--text-2); width: 34%; background: transparent; }
+.igr table.kv td { word-break: break-word; }
+.cmp-box { display: grid; gap: 8px; }
+.result { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--hair-2); line-height: 1.5; }
+.result .ico { flex: none; margin-top: 2px; }
+.result.ok { border-left: 4px solid var(--ok); background: #eef9f1; } .result.ok .ico { color: var(--ok); }
+.result.bad { border-left: 4px solid var(--crit); background: #fdeeee; } .result.bad .ico { color: var(--crit); }
+
+/* bayraklar ve inceleme listesi */
+.flags { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.flag { display: flex; gap: 10px; align-items: flex-start; line-height: 1.45; }
+.flag-t { min-width: 0; }
+.pl-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.igr-search { flex: 1 1 220px; min-height: 36px; padding: 0 12px; border: 1px solid var(--hair-2); border-radius: 9px; background: var(--chalk); color: var(--text); font: inherit; }
+.igr .table-wrap.tall { max-height: 380px; overflow: auto; }
+.pfs { display: flex; flex-wrap: wrap; gap: 5px; }
+.pf { font-size: .76rem; font-weight: 600; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--hair-2); background: var(--paper); color: var(--text-2); white-space: nowrap; }
+.pst { display: inline-flex; align-items: center; gap: 5px; font-size: .8rem; font-weight: 650; white-space: nowrap; }
+.pst-inside { color: var(--ok); } .pst-outside { color: var(--crit); } .pst-undefined, .pst-none { color: var(--warn); }
+.igr .rc > a.btn { justify-self: start; }
+.qchart { display: grid; gap: 6px; margin-top: 6px; }
+/* uzun düğme metinleri dar ekranda satır kırar (nowrap kartı taşırıyordu) */
+.igr .btn { white-space: normal; text-align: left; height: auto; padding-top: 6px; padding-bottom: 6px; max-width: 100%; }
+.igr .rc, .igr .card { min-width: 0; }

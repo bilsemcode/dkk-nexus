@@ -12,6 +12,7 @@ const loaders = {
   home: () => import('../modules/home/view.js'),
   research: () => import('../modules/research/view.js'),
   threshold: () => import('../modules/threshold/view.js'),
+  integrity: () => import('../modules/integrity/view.js'),
   dynamics: () => import('../modules/dynamics/view.js'),
 };
 const root = document.getElementById('root');
