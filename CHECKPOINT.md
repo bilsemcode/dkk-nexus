@@ -1,4 +1,28 @@
-# CHECKPOINT (2026-11-30 — SchoolLab tamamlandı)
+# CHECKPOINT (2026-11-30 gece — Showcase tamamlandı; GitHub bağlandı)
+
+## Durum
+Sıranın 1–10. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, veri yükleme, Eşik, Bütünlük, ReproLab, Davranış, SchoolLab ve **Vitrin/Showcase** (`#/showcase`, 'active'). Birim **156/156**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · **Vitrin 113** denetim.
+**GitHub:** `bilsemcode/dkk-nexus` (private) erişimi sağlandı; yerel geçmiş (0ea57df'e kadar 9 commit) force OLMADAN yalnızca bu depoya push edildi (`origin/main` doğrulandı). Eski depoya dokunulmadı. Sonraki her aşama commit + `git push origin main` (force yok).
+
+## Vitrin (özet)
+- 90 saniyelik, 6 sahneli jüri gösterimi: Soru (0:00) → Eşik modeli (0:12) → Örnek analiz (0:30) → Doğrulanabilirlik (0:54) → Okul (1:10) → Verinizle (1:20). Başlat (otomatik) ya da "Sahneleri elle gez"; oynat/duraklat, önceki/sonraki, tıklanabilir zaman çizelgesi, ←/→/Boşluk/f, A−/A+, tam ekran, TR/EN, 390–1920 px.
+- **Araştırma deposunu kullanmaz, ağ isteği yapmaz** (kodda fetch/XHR/beacon/depolama yok: birim testi kaynağı tarar; e2e GET dışı/dış istek ve test verisi yüklüyken sahne metninin birebir aynı kaldığını doğrular). Kalıcı depolama yok. Rozet her zaman görünür: "Kurgusal örnek veri ve varsayımsal modeller · saha bulgusu yok".
+- Her sayı o sayfada motorla hesaplanır: sahne 2 Dynamics eşik modeli (60 isimsiz düğüm, aynı kişi/ağ, yalnızca başlangıç destekçi sayısı değişir; 5→6 destekçi arasında yarıya ulaşma geçişi; 100 rastgele düzende ulaşma yüzdesi), sahne 3 **kurgusal** üç örnek veri (doğrusal artış / ani sıçrama / etki yok; 600 karar, 60 sanal katılımcı) Eşik motorundan geçer — yazılım "geçiş yok" da diyebilir —, sahne 4 SHA-256 (tek karar çevrilince özet değişir; geri al; aynı veri+tohumla birebir aynı sonuç), sahne 5 SchoolLab stratejileri, sahne 6 kendi verinizle + "henüz yapılmayanlar" (saha verisi yok, GLMM/R doğrulaması bekliyor, SchoolLab metinleri uzman incelemesi bekliyor).
+- Sahne içi otomatik adımlar saat güdümlüdür; sahne ayarına dokunulunca gösterim duraklar ve kullanıcının ayarı ezilmez.
+- **Dürüstlük önlemi:** gösterilen örnek tohumu "tipik okunuşu göstersin" diye sabit seçilmiştir (etki yok için 1. tohum şans eseri sapma verdiğinden 2.); arayüz bunu söyler ve "Aynı desenle 100 farklı veri üret" düğmesi karar dağılımını gösterir (ölçülen: doğrusal ≈%94, sıçrama ≈%86, etki yok ≈%79 beklenen karar; kalanlar şans eseri farklı çıkar). Birim testi bu oranların alt sınırını ve "%100 olmadığını" sabitler.
+
+## DOĞRULANMAMIŞ / SİZİN ONAYINIZ GEREKEN
+- Örnek veri desenleri (logit değerleri, katılımcı sapması 0,8, 60 kişi) ve model eşikleri VARSAYIMDIR; hiçbir veri setinden gelmez ve saha bulgusu iddia edilmez. Model/analiz motorları R ile bağımsız doğrulanmadı (R yok); GLMM yok.
+- SchoolLab metinleri (sahne 5 dahil) uzman incelemesi bekler.
+- Tarayıcıda çalışma süresi ölçümü yok (adım 13'te n=200 performans). Erişilebilirlik denetimi (axe benzeri) henüz yok; klavye/odak/aria elle ve e2e ile sınandı.
+
+## Çalışan
+`node tools/serve.js 8080` → `#/` · `#/research` · `#/dynamics` · `#/threshold` · `#/integrity` · `#/repro` · `#/behavior` · `#/school` · `#/showcase`.
+
+## Sıradaki iş
+11) PWA/çevrimdışı (service worker, manifest, çevrimdışı önbellek, kurulum) · 12) algoritma doğrulamaları (R yok → "doğrulanmadı" etiketi) · 13) erişilebilirlik + n=200 tarayıcı performans testleri · 14) son belgeler · 15) v1.0.0 hazırlığı.
+
+# (önceki durum — SchoolLab)
 
 ## Durum
 Geliştirme sırasının 1–9. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, Eşik Analizi, Bütünlük, ReproLab, Davranış ve **SchoolLab** (`#/school`, durum 'active'). Birim testleri **144/144**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · **SchoolLab 104** denetim.

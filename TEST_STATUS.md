@@ -1,4 +1,18 @@
-# TEST_STATUS (2026-11-30, sekizinci bölüm)
+# TEST_STATUS (2026-11-30 gece, dokuzuncu bölüm)
+Çalıştırma: `node --test tests/*.test.js` → **156 test, 156 geçti, 0 başarısız** (önceki 144 + Vitrin 12).
+Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · **Vitrin 113** (`npm run e2e:showcase`).
+## Vitrin kapsamı
+- Birim (12): 90 sn çizelge ve sahne sınırları; saat (yalnızca oynatılırken, dt üst sınırı, 90 sn'de biter: 900 tik); örnek veri belirlenimciliği/dengesi; her örneğin gerçek motor kararı; **100 üretimin karar dağılımı** (≥%85/%75/%70, <%100); model (0 destekçide yayılma yok, monotonluk, 5→6 geçişi, aynı ağ); süpürme; SHA-256 (çığ etkisi, satır silinmez, geri al); yeniden çalıştırma imzası; dış kaynak sayacı; **kaynak taraması** (ağ/depolama/store yok); TR/EN anahtar eşitliği ve kullanılan tüm anahtarların tanımlı olması.
+- E2E (113): açılış (idle, kendiliğinden başlamaz); 6 sahne içeriği; model sayıları Node motoruyla + bağımsız değişmezler (başlangıç = kaydırıcı, monotonluk, tuval parlak piksel sayısı); örnek oranları ve şekil **Python/numpy ile** satırlardan; SHA-256 **hashlib** ile (özgün/değiştirilmiş/geri alınmış, farklı karakter sayısı, işaretli karakterler); strateji metinleri kaynak dosyadan; **Playwright sahte saatiyle 90 sn**: sahne sınırları (12/30/54/70/80 sn), sahne içi otomatik adımlar, duraklat/sürdür, dokununca duraklama, bitiş (tam 90000 ms, "Gösterim bitti"), baştan başlat, çizelgeden atlama, Boşluk; klavye ←/→/f; A−/A+; dokunma hedefleri; **test verisi yüklüyken 6 sahne metni birebir aynı**; EN (Türkçe sızıntı yok); 390/1920 px yatay taşma yok; GET dışı/dış istek yok; konsol temiz.
+### Düzeltmeler (şeffaflık)
+- Uygulama bulguları (e2e/görsel): model sahnesi 1440×900'de sığmıyordu → ağ yüksekliği ve grafik küçültüldü; "ulaşıldı" göstergesi yeni koşuda eski değerini taşıyordu → silinir; başlık yazı boyutu vw'ye bağlıydı, A+ ölçeklemiyordu → em; bağlantı düğmeleri altı çizili görünüyordu; simge–metin boşluğu.
+- Kod-içi dürüstlük bulgusu: "etki yok" örneğinde 1. tohum şans eseri "doğrusallıktan sapma" veriyordu → tohum 2 seçildi ve dağılım düğmesi/testi eklendi. Ölçüm: 60 küme ile küme-sağlam Wald sapma sınaması "etki yok"ta ≈%5–7 yanlış pozitif (≈nominal).
+- Test-tarafı yarış durumu (Bütünlük e2e, tam regresyonda 1 kez, tek başına geçiyordu): CSV yüklemesinde önceki yüklemenin `.st-done` göstergesi bekleme koşulunu erken sağlıyordu → e2e artık sonucun kendisini (okunan = 1.202) bekliyor; uygulama kodu değişmedi. Düzeltme sonrası Bütünlük 60/60.
+- Test hataları: doğrusal örnekte "en büyük adım < 0,15" varsayımı yanlıştı (sigmoid ortada adım büyük; CLAUDE.md kural 3) → betimsel, kanıt olmayan bir kontrole indirgendi; "yoktur" olumsuzlaması etiket yasağı taramasına takılıyordu; okul sahnesi strateji dizini aritmetik hatası.
+### ÇalıştırılMAMIŞ / eksik
+R (`verify_threshold.R` çalıştırılmadı; GLMM yok), PWA/çevrimdışı, erişilebilirlik denetimi (axe benzeri), n=200 tarayıcı performansı, CI. SchoolLab/Vitrin okul metinlerinin uzman incelemesi.
+
+# (önceki — sekizinci bölüm)
 Çalıştırma: `node --test tests/*.test.js` → **144 test, 144 geçti, 0 başarısız** (önceki 130 + SchoolLab 14).
 Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · **SchoolLab 104** denetim; hepsi geçti (`npm run e2e:school` vb.).
 ## SchoolLab kapsamı

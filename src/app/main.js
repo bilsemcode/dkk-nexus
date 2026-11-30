@@ -16,6 +16,7 @@ const loaders = {
   repro: () => import('../modules/repro/view.js'),
   behavior: () => import('../modules/behavior/view.js'),
   school: () => import('../modules/school/view.js'),
+  showcase: () => import('../modules/showcase/view.js'),
   dynamics: () => import('../modules/dynamics/view.js'),
 };
 const root = document.getElementById('root');

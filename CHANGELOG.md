@@ -1,4 +1,9 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-11-30 (dokuzuncu bölüm)
+- Eklendi: **Vitrin/Showcase** (`#/showcase`): 90 saniyelik, 6 sahneli, saha verisi gerektirmeyen jüri gösterimi (canlı eşik modeli, kurgusal örnek analiz, SHA-256 doğrulaması, SchoolLab, kendi verinizle); sahte saatle test edilir; ağ isteği yapmaz.
+- Eklendi: `src/core/showcase/show.js`, `src/modules/showcase/*`, `tests/showcase.test.js` (12), `tools/e2e/showcase.e2e.py` (113), `npm run e2e:showcase`.
+- Değişti: Vitrin modülü 'active' (koyu sahne); Ana sayfa e2e (9 etkin / 0 geliştirmede).
+- Altyapı: `bilsemcode/dkk-nexus` (private) bağlandı; yerel geçmiş force olmadan push edildi.
 ## [0.1.0-dev] — 2026-11-30 (sekizinci bölüm)
 - Eklendi: **SchoolLab** (`#/school`): kurgusal senaryolar, isimsiz sınıf nabzı (gizli sayım, tahmin–sayım), güvenli adım kartları, "sessizlikten eyleme" mini modeli (Dynamics çekirdeği), güvenli adım planı (yazdır, .md, özet JSON); tam ekran, yazı boyutu, klavye; veri setinden ve araştırma deposundan tamamen bağımsız.
 - Eklendi: `src/core/school/content.js` + `model.js`, `src/modules/school/*`, `tests/school.test.js` (14), `tools/e2e/school.e2e.py` (104 denetim).

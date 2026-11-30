@@ -9,5 +9,5 @@ export const MODULES = [
   { id: 'integrity', route: 'integrity', icon: 'integrity', status: 'active', group: 'lab' },
   { id: 'repro', route: 'repro', icon: 'repro', status: 'active', group: 'lab' },
   { id: 'school', route: 'school', icon: 'school', status: 'active', group: 'edu' },
-  { id: 'showcase', route: 'showcase', icon: 'showcase', status: 'planned', group: 'edu' },
+  { id: 'showcase', route: 'showcase', icon: 'showcase', status: 'active', group: 'edu', dark: true },
 ];

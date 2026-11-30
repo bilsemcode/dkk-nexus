@@ -15,7 +15,8 @@
     "e2e:integrity": "python3 -I tools/e2e/integrity.e2e.py",
     "e2e:repro": "python3 -I tools/e2e/repro.e2e.py",
     "e2e:behavior": "python3 -I tools/e2e/behavior.e2e.py",
-    "e2e:school": "python3 -I tools/e2e/school.e2e.py"
+    "e2e:school": "python3 -I tools/e2e/school.e2e.py",
+    "e2e:showcase": "python3 -I tools/e2e/showcase.e2e.py"
   },
   "license": "UNLICENSED"
 }

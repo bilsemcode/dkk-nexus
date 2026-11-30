@@ -1,7 +1,7 @@
 # DKK NEXUS — Değişmez Kurallar (yeni oturum önce bunu okur)
 
 **Proje:** DKK NEXUS — Hesaplamalı Sosyoloji Araştırma Laboratuvarı (TÜBİTAK 2204-A). Akademik proje başlığı DEĞİŞMEZ: "Dijital Kritik Kütle: Görünür Akran Savunmasının Kamusal Müdahale Davranışına Etkisi".
-**Hedef sürüm:** v1.0.0 (henüz yok). Depo: `bilsemcode/dkk-nexus` (PRIVATE; henüz GitHub'da oluşturulmadı → NEXT_STEPS).
+**Hedef sürüm:** v1.0.0 (henüz yok). Depo: `bilsemcode/dkk-nexus` (PRIVATE; GitHub'a bağlandı, `origin/main`; push force'suz).
 
 ## KAPSAM REVİZYONU (kullanıcı talimatı, 2026-11-30 02:02) — GEÇERLİ ÖNCELİK
 - **Mevcut araştırma verileri çalışma kapsamı DIŞINDA.** Kullanma/okuma/işleme: 240 katılımcı, 7.200 karar, Google Sheets & Drive araştırma veri setleri, rapordaki sayısal sonuçlar, kurum kodu doğrulaması. Veri veya TÜBİTAK raporunu değiştirme/silme. Veri kaynağı doğrulaması geliştirmenin ÖN KOŞULU DEĞİLDİR; proje ekibi ayrıca yürütecek. `docs/BILIMSEL_DENETIM.md` olduğu gibi korunur.

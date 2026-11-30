@@ -148,7 +148,9 @@ with sync_playwright() as p:
     # 5) CSV (etiketsiz, hatalı satırlı): doğrulanmamış kanal, ayrı tutulan satırlar, nedenler
     text = make_csv(); pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('input[type=file]', state='attached'); pg.set_input_files('input[type=file]', files=[{'name': 'benim.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
     pg.wait_for_function("document.querySelector('.st-done') !== null && !document.querySelector('.st-running')", timeout=30000); pg.wait_for_timeout(800)
-    pg.click('.nav-item[href="#/integrity"]'); pg.wait_for_selector('.igr code.hash'); pg.wait_for_timeout(500)
+    pg.click('.nav-item[href="#/integrity"]'); pg.wait_for_selector('.igr code.hash')
+    # yarış durumunu önle: önceki yüklemenin .st-done'ı kalmış olabilir → sonucun kendisini bekle (sabit gecikme değil)
+    pg.wait_for_function("(() => { const e = document.querySelector('[data-pill=read]'); return !!e && e.textContent.replace(/\\D/g, '') === '1202'; })()", timeout=30000); pg.wait_for_timeout(300)
     pills = {k: num(pg.inner_text(f'[data-pill={k}]')) for k in ['read', 'valid', 'aside', 'dup']}; check('CSV: 1.202 okunan / 1.200 geçerli / 2 ayrı tutulan / 1 yinelenen', pills == {'read': 1202, 'valid': 1200, 'aside': 2, 'dup': 1}, pills)
     check('CSV: ayrı tutma nedenleri (geçersiz koşul 1, yinelenen 1)', num(pg.inner_text('tr[data-reason=bad_condition] td:nth-child(2)')) == 1 and num(pg.inner_text('tr[data-reason=duplicate] td:nth-child(2)')) == 1 and pg.locator('tr[data-reason]').count() == 2)
     check('CSV: kapı "veri kaynağı doğrulanmadı"; test uyarısı yok', pg.get_attribute('[data-gate]', 'data-gate') == 'unverified' and pg.locator('.igr .banner.test').count() == 0 and num(pg.inner_text('tr[data-channel=unverified] td:nth-child(2)')) == 1200)
