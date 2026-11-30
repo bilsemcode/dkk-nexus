@@ -1,4 +1,9 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-11-30 (onuncu bölüm)
+- Eklendi: **PWA/çevrimdışı**: `manifest.webmanifest`, simgeler, `sw.js` + `sw-precache.js` (üretici: `tools/build-precache.js`, `npm run precache`), `src/app/pwa.js` (durum bloğu, çevrimdışı rozeti, güncelleme/kurulum/temizleme), `docs/CEVRIMDISI.md`.
+- Eklendi: `tests/pwa.test.js` (18), `tools/e2e/pwa.e2e.py` (58), `npm run e2e:pwa`.
+- Düzeltildi: mobil çekmecede marka alt başlığı marka adının yanına akıyordu (`display: revert`).
+- Değişti: `index.html` (manifest, apple-touch-icon, mobile-web-app etiketleri); `src/app/main.js` (durum bloğu + rozet + `initPwa`); `src/app/styles.css` (çevrimdışı blok stilleri).
 ## [0.1.0-dev] — 2026-11-30 (dokuzuncu bölüm)
 - Eklendi: **Vitrin/Showcase** (`#/showcase`): 90 saniyelik, 6 sahneli, saha verisi gerektirmeyen jüri gösterimi (canlı eşik modeli, kurgusal örnek analiz, SHA-256 doğrulaması, SchoolLab, kendi verinizle); sahte saatle test edilir; ağ isteği yapmaz.
 - Eklendi: `src/core/showcase/show.js`, `src/modules/showcase/*`, `tests/showcase.test.js` (12), `tools/e2e/showcase.e2e.py` (113), `npm run e2e:showcase`.

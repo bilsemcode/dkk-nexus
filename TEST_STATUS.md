@@ -1,4 +1,16 @@
-# TEST_STATUS (2026-11-30 gece, dokuzuncu bölüm)
+# TEST_STATUS (2026-11-30 gece, onuncu bölüm — PWA/çevrimdışı)
+Çalıştırma: `node --test tests/*.test.js` → **174 test, 174 geçti, 0 başarısız** (önceki 156 + PWA 18).
+Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · **PWA 58** (`npm run e2e:pwa`).
+## PWA kapsamı
+- Birim (18): `sw-precache.js` güncelliği (eskiyse test düşer); liste içeriği (kabuk/Worker/yazı tipi/simgeler var; eski sayfalar, test verisi, belgeler, araçlar, .xlsx yok); sürüm içerik değişince değişir; **başvuru kapanımı** (src içindeki import/import()/new URL/CSS url()/index.html bağlantılarının hepsi diskte ve çevrimdışı listede; tek bilinçli istisna test veri seti); manifest (alanlar, göreli kapsam, simgelerin gerçek PNG boyutları, theme-color uyumu); **service worker sahte ortamda**: kurulum (tüm liste, HTTP önbelleği atlanır, skipWaiting yok; bir dosya düşerse kurulum başarısız), fetch (listedeki GET önbellekten/ağsız; gezinme kabuğa; listede olmayan, POST, çapraz-kaynak, eski sayfalar, yerel sahte uç nokta ELE ALINMAZ; eksik dosya ağdan), etkinleştirme (yalnızca eski dkk-nexus-* silinir), iletiler (SKIP_WAITING, STATUS, DISABLE), silinen önbelleğin yeniden yaratılmaması, alt dizin (/dkk-nexus/) kapsamı; kaynak denetimi (ağ/depolama/POST yok); TR/EN anahtarları.
+- E2E (58): hazır durumu ve sürüm = diskteki liste; önbellek = liste (fazla/eksik yok), tek sürümlü; kurulabilirlik (CDP `Page.getInstallabilityErrors`) ve manifest ayrıştırma; çevrimdışı yeniden yükleme (4 adres biçimi) ve 9 modül; Dynamics Worker; çevrimdışı CSV + Eşik + SHA-256 (çevrimiçi = çevrimdışı); şablon indirme; Vitrin; çevrimdışı test veri seti iletisi; eski sayfalar sunulmaz; EN; önbellek temizleme; `?sw=off`; dış istek/GET dışı istek yok; mobil 390 px ve dar ray; **güncelleme akışı** geçici kopya sunucuda (kendiliğinden uygulanmaz, iki önbellek, veri uyarısı, vazgeç, uygula, eski önbellek silinir, uyarısız yol, güncel sürüm çevrimdışı çalışır).
+### Düzeltmeler (şeffaflık)
+- Uygulama hataları (e2e/görsel bulgu): silinen önbelleğin işçi tarafından boş yeniden yaratılması; "Çevrimdışı" rozetinin çevrimiçiyken görünmesi; mobil çekmece marka alt başlığı akışı (önceden vardı).
+- Test-tarafı: yalnızca hash değişimiyle (`/#/research`) gezinmede `goto` yanıt döndürmez → denetim `about:blank` üzerinden yeniden yazıldı; eski sayfaların sahte uç nokta isteği (8787) uygulama ağ denetiminden ayrıldı; kurulabilirlikte yalnızca `in-incognito` (test bağlamı) kabul edildi; anlamsız bir "hashlib" denetimi kaldırıldı (hiçbir şey sınamıyordu).
+### ÇalıştırılMAMIŞ / eksik
+Safari/Firefox/iOS elle denemesi; canlı https yayında çevrimdışı; R (`verify_threshold.R` çalıştırılmadı; GLMM yok); erişilebilirlik denetimi; n=200 tarayıcı performansı; CI.
+
+# (önceki — dokuzuncu bölüm)
 Çalıştırma: `node --test tests/*.test.js` → **156 test, 156 geçti, 0 başarısız** (önceki 144 + Vitrin 12).
 Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · **Vitrin 113** (`npm run e2e:showcase`).
 ## Vitrin kapsamı

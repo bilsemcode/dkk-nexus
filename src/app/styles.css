@@ -150,6 +150,7 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
   .nav { position: fixed; inset: 0 auto 0 0; width: 276px; transform: translateX(-102%); transition: transform .22s var(--ease); box-shadow: 0 0 40px rgba(0, 0, 0, .4); }
   .nav.open { transform: none; }
   .nav .brand-sub, .nav .nav-item span.lbl, .nav .nav-group-label, .nav .nav-item .tag, .nav .nav-ver, .nav .wordmark { display: revert; }
+  .nav .brand-sub { display: block; } /* revert, yazar stilini (block) siler → alt başlık marka adının yanına akıyordu */
   .nav .brand { justify-content: flex-start; padding: 18px 18px 14px; }
   .nav .nav-item { justify-content: flex-start; }
   .nav > .nav-close { display: inline-flex; position: absolute; right: 10px; top: 12px; color: #cfe1df; }
@@ -165,3 +166,24 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
 /* Isı haritası göstergesi (sıralı tek ton; renk yardımcıdır, hücrelerde değer yazılıdır) */
 .heat-legend { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--text-2); }
 .heat-legend i { display: inline-block; width: 110px; height: 10px; border-radius: 5px; border: 1px solid var(--hair-2); }
+
+/* Çevrimdışı (PWA) durumu — gezinme çubuğunun altında */
+.pwa { display: grid; gap: 6px; font-size: .78rem; color: #a9c4c1; }
+.pwa-line { display: flex; align-items: center; gap: 8px; color: #d6e8e5; font-weight: 560; }
+.pwa-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.6px solid #6f8f8d; flex: none; }
+.pwa[data-pwa='ready'] .pwa-dot { background: var(--brand-2); border-color: var(--brand-2); }
+.pwa[data-pwa='update'] .pwa-dot { background: var(--glow); border-color: var(--glow); }
+.pwa[data-pwa='error'] .pwa-dot { border-color: #e08a6a; }
+.pwa-sub { color: #86a5a2; line-height: 1.4; word-break: break-word; }
+.pwa-btn { min-height: 32px; padding: 0 10px; font-size: .78rem; background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .16); color: #e4f1ef; }
+.pwa-btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pwa-btn.ghost { background: transparent; border-color: transparent; color: #a9c4c1; padding: 0 4px; }
+.pwa-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.pwa-warn { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(245, 166, 35, .5); background: rgba(245, 166, 35, .10); color: #f6d9a0; line-height: 1.45; }
+.pwa-more summary { cursor: pointer; color: #86a5a2; }
+.pwa-more p { margin: 6px 0; line-height: 1.45; color: #86a5a2; }
+.chip[hidden] { display: none; }
+.chip.offline { border-color: #e3b05a; background: #fff7e6; color: #7a4a05; }
+.chip.offline .dot { background: var(--glow); border-color: var(--glow); }
+@media (max-width: 1100px) { .pwa > :not(.pwa-line) { display: none; } .pwa-label { display: none; } .pwa-line { justify-content: center; } }
+@media (max-width: 760px) { .nav .pwa > :not(.pwa-line) { display: revert; } .nav .pwa-label { display: revert; } .nav .pwa-line { justify-content: flex-start; } .nav .pwa-more:not([open]) p, .nav .pwa-more:not([open]) button { display: none; } }

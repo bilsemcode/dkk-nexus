@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "DKK NEXUS — Hesaplamalı Sosyoloji Araştırma Laboratuvarı",
+  "short_name": "DKK NEXUS",
+  "description": "Yerel çalışan, çevrimdışı kullanılabilen hesaplamalı sosyoloji araştırma laboratuvarı. Veriler cihazdan dışarı gönderilmez.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1f20",
+  "theme_color": "#0b1f20",
+  "categories": ["education", "science"],
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Araştırma merkezi", "short_name": "Araştırma", "url": "./#/research", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Vitrin (90 sn gösterim)", "short_name": "Vitrin", "url": "./#/showcase", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

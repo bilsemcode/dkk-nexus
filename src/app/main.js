@@ -6,6 +6,7 @@ import { t, getLang, setLang, onLang } from './i18n.js';
 import { store } from './store.js';
 import { MODULES } from './modules.js';
 import { mountPlaceholder } from '../modules/placeholder.js';
+import { initPwa, pwaWidget, offlineChip } from './pwa.js';
 
 export const VERSION = '0.1.0-dev';
 const loaders = {
@@ -43,14 +44,14 @@ function buildShell() {
     h('button', { class: 'btn icon ghost nav-close', 'aria-label': t('nav.close'), onClick: () => navEl.classList.remove('open') }, icon('close', 18)),
     h('a', { class: 'brand', href: '#/' }, logoMark({ size: 38 }), h('span', null, wordmark(), h('span', { class: 'brand-sub' }, t('app.subtitle')))),
     ...Object.entries(groups).map(([g, k]) => h('div', { class: 'nav-group' }, h('div', { class: 'nav-group-label' }, t(k)), ...items(g))),
-    h('div', { class: 'nav-foot' }, h('span', { class: 'nav-ver' }, 'v' + VERSION)));
+    h('div', { class: 'nav-foot' }, pwaWidget(), h('span', { class: 'nav-ver' }, 'v' + VERSION)));
   titleEl = h('div', { class: 'top-title' });
   chipSlot = h('span');
   const langSeg = h('div', { class: 'seg', role: 'group', 'aria-label': t('lang.label') },
     ...['tr', 'en'].map(l => h('button', { 'aria-pressed': String(getLang() === l), lang: l, onClick: () => setLang(l) }, l.toUpperCase())));
   const top = h('header', { class: ['top', routeId().dark && 'stage'] },
     h('button', { class: 'btn icon ghost menu-btn', 'aria-label': t('nav.open'), onClick: () => navEl.classList.add('open') }, icon('menu', 20)),
-    titleEl, h('div', { class: 'top-spacer' }), chipSlot, langSeg);
+    titleEl, h('div', { class: 'top-spacer' }), offlineChip(), chipSlot, langSeg);
   viewHost = h('main', { id: 'main' });
   root.append(h('a', { class: 'skip', href: '#main' }, t('nav.skip')), h('div', { class: 'app' }, navEl, h('div', { class: 'main' }, top, viewHost)));
   chipSlot.replaceWith(chipSlot = h('span', null, datasetChip()));
@@ -73,3 +74,4 @@ store.subscribe(() => { if (chipSlot) chipSlot.replaceChildren(datasetChip()); }
 window.addEventListener('hashchange', render);
 onLang(render);
 render();
+initPwa();

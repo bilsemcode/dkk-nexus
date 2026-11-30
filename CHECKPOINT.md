@@ -1,4 +1,28 @@
-# CHECKPOINT (2026-11-30 gece — Showcase tamamlandı; GitHub bağlandı)
+# CHECKPOINT (2026-11-30 gece — PWA/çevrimdışı tamamlandı, Adım 11)
+
+## Durum
+1–11. adımlar tamam; sırada 12 (algoritma doğrulamaları), 13 (erişilebilirlik + n=200 performans), 14 (son belgeler), 15 (v1.0.0 hazırlığı). GitHub: `bilsemcode/dkk-nexus` (private) `origin/main`; son push'lanan commit 30df65e (Vitrin). PWA değişiklikleri commit edilir/push'lanır (force yok; eski depoya dokunulmaz).
+Birim **174/174**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · **PWA 58**.
+
+## PWA/çevrimdışı (özet) — ayrıntı: docs/CEVRIMDISI.md
+- `manifest.webmanifest` (göreli adresler, kurulabilir: Chrome kurulabilirlik denetimi temiz), simgeler (192/512/maskable/apple-touch), `sw.js` + otomatik üretilen `sw-precache.js` (`npm run precache`; 96 dosya; sürüm = içeriklerin ve sw.js'in SHA-256 özeti). Kayıt/durum/güncelleme/kurulum/temizleme: `src/app/pwa.js` (gezinme çubuğu altında durum bloğu, üst çubukta bağlantı yokken "Çevrimdışı" rozeti).
+- Önbellekte YALNIZCA uygulama dosyaları; veri seti hiçbir zaman saklanmaz; POST/çapraz-kaynak/listede olmayan istekler ve eski sayfalar (deney/, arastirmaci/, mobil…) ele alınmaz. Test veri seti (`test-data/`) bilinçli olarak önbelleğe ALINMAZ → çevrimdışıyken "Test verisini yükle" anlaşılır ileti verir.
+- Güncelleme kullanıcı onayıyla: yeni sürüm arka planda iner, "Yeni sürümü uygula"ya basılana kadar eski sürüm çalışır; veri seti yüklüyse bellekten silineceği uyarılır (vazgeç/yine de uygula). Uygulanınca eski önbellek silinir.
+- Çevrimdışı e2e: 9 modülün hepsi, Dynamics Worker'ı, CSV yükleme + Eşik analizi + SHA-256 (çevrimiçi = çevrimdışı özet), şablon indirme, Vitrin; kopya sunucuda gerçek güncelleme akışı (v1→v2→v3); önbellek temizleme; `?sw=off`; TR/EN; 390 px.
+- **E2E'nin bulduğu gerçek hatalar (düzeltildi):** (1) önbellek silindikten sonra işçi boş önbelleği yeniden yaratıyordu → `DISABLE` iletisi + `caches.has` koruması + iki aşamalı silme; (2) "Çevrimdışı" rozeti çevrimiçiyken de görünüyordu (`[hidden]` CSS'i ezmişti); (3) mobil çekmecede marka alt başlığı marka adının yanına akıyordu (`display: revert` yazar stilini siliyordu; önceden vardı, düzeltildi).
+
+## DOĞRULANMAMIŞ / SINIRLAR
+- Yalnızca Chrome'da (Playwright) denendi; Safari/Firefox/iOS elle sınanmadı. Kurulabilirlik denetimi test bağlamı gizli oturum olduğundan yalnızca `in-incognito` kalan hata olarak kabul edildi.
+- Çevrimdışı kurulum https veya localhost ister; GitHub Pages yayını yapılmadı (alt dizin davranışı birim testle sınandı, canlıda denenmedi).
+- Model/analiz motorlarının R ile bağımsız doğrulaması ve GLMM hâlâ yok; SchoolLab/Vitrin okul metinleri uzman incelemesi bekliyor; erişilebilirlik denetimi (axe benzeri) ve n=200 tarayıcı performansı adım 13.
+
+## Çalışan
+`node tools/serve.js 8080` → `#/` · `#/research` · `#/dynamics` · `#/threshold` · `#/integrity` · `#/repro` · `#/behavior` · `#/school` · `#/showcase`. Dosya değiştirince: `npm run precache`.
+
+## Sıradaki iş
+12) algoritma doğrulamaları (R yok → "doğrulanmadı" etiketi; Python bağımsız referans varsa genişlet) · 13) erişilebilirlik + n=200 performans · 14) son belgeler · 15) v1.0.0 hazırlığı.
+
+# (önceki durum — Showcase tamamlandı; GitHub bağlandı)
 
 ## Durum
 Sıranın 1–10. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, veri yükleme, Eşik, Bütünlük, ReproLab, Davranış, SchoolLab ve **Vitrin/Showcase** (`#/showcase`, 'active'). Birim **156/156**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · **Vitrin 113** denetim.
