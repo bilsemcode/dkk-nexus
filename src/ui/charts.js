@@ -79,7 +79,7 @@ export function lineChart(host, initial) {
     ends.forEach(e => { if (e.y - prev >= 14) { svg.append(s('text', { x: W - m.r + 8, y: e.y + 4, class: 'tick', style: 'font-weight:650' }, fmtY(e.v))); prev = e.y; } });
     const guide = s('line', { y1: m.t, y2: m.t + ph, stroke: 'var(--axis)', 'stroke-width': 1, opacity: 0 });
     const hoverDots = s('g'); svg.append(guide, hoverDots);
-    const ov = s('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keys'), style: 'cursor:crosshair; outline:none' });
+    const ov = s('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keys'), style: 'cursor:crosshair' });
     const show = i => {
       i = clamp(i, 0, n - 1); guide.setAttribute('x1', X(i)); guide.setAttribute('x2', X(i)); guide.setAttribute('opacity', 1); clear(hoverDots);
       const rows = [h('div', { class: 'tip-h' }, spec.tooltipX ? spec.tooltipX(i) : (xs.title ? xs.title + ' ' : '') + i)];
@@ -176,7 +176,7 @@ export function forestChart(host, initial) {
       tip.classList.add('on'); placeTip(tip, stage, X(rows[i].est), Yr(i) - 4);
     };
     const hide = () => { sel.setAttribute('opacity', 0); tip.classList.remove('on'); };
-    const ov = s('rect', { x: 0, y: m.t, width: W, height: ph, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keysRows'), style: 'cursor:crosshair; outline:none' });
+    const ov = s('rect', { x: 0, y: m.t, width: W, height: ph, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keysRows'), style: 'cursor:crosshair' });
     ov.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(Math.floor((e.clientY - r.top - m.t) / rowH)); });
     ov.addEventListener('pointerleave', hide); ov.addEventListener('blur', hide); ov.addEventListener('focus', () => show(kb));
     ov.addEventListener('keydown', e => { if (e.key === 'ArrowDown') kb = Math.min(rows.length - 1, kb + 1); else if (e.key === 'ArrowUp') kb = Math.max(0, kb - 1); else return; e.preventDefault(); show(kb); });
@@ -225,7 +225,7 @@ export function heatmapChart(host, initial) {
       tip.classList.add('on'); placeTip(tip, stage, m.l + (j + 0.5) * cw, m.t + i * rowH - 4);
     };
     const hide = () => { sel.setAttribute('opacity', 0); tip.classList.remove('on'); };
-    const ov = s('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: rows.length * rowH, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keysGrid'), style: 'cursor:crosshair; outline:none' });
+    const ov = s('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: rows.length * rowH, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keysGrid'), style: 'cursor:crosshair' });
     ov.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(Math.floor((e.clientY - r.top - m.t) / rowH), Math.floor((e.clientX - r.left - m.l) / cw)); });
     ov.addEventListener('pointerleave', hide); ov.addEventListener('blur', hide); ov.addEventListener('focus', () => show(kb[0], kb[1]));
     ov.addEventListener('keydown', e => { let [i, j] = kb; if (e.key === 'ArrowDown') i++; else if (e.key === 'ArrowUp') i--; else if (e.key === 'ArrowRight') j++; else if (e.key === 'ArrowLeft') j--; else return; e.preventDefault(); show(i, j); });
@@ -267,7 +267,7 @@ export function boxChart(host, initial) {
       tip.classList.add('on'); placeTip(tip, stage, X(r.median), Yr(i) - 4);
     };
     const hide = () => { sel.setAttribute('opacity', 0); tip.classList.remove('on'); };
-    const ov = s('rect', { x: 0, y: m.t, width: W, height: ph, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keysRows'), style: 'cursor:crosshair; outline:none' });
+    const ov = s('rect', { x: 0, y: m.t, width: W, height: ph, fill: 'transparent', tabindex: 0, role: 'application', 'aria-label': (spec.ariaLabel || '') + ' — ' + t('chart.keysRows'), style: 'cursor:crosshair' });
     ov.addEventListener('pointermove', e => { const r = svg.getBoundingClientRect(); show(Math.floor((e.clientY - r.top - m.t) / rowH)); });
     ov.addEventListener('pointerleave', hide); ov.addEventListener('blur', hide); ov.addEventListener('focus', () => show(kb));
     ov.addEventListener('keydown', e => { if (e.key === 'ArrowDown') kb = Math.min(rows.length - 1, kb + 1); else if (e.key === 'ArrowUp') kb = Math.max(0, kb - 1); else return; e.preventDefault(); show(kb); });

@@ -1,4 +1,17 @@
-# TEST_STATUS (2026-12-01, on birinci bölüm — Adım 12 doğrulamalar)
+# TEST_STATUS (2026-12-01, on ikinci bölüm — Adım 13 erişilebilirlik + performans)
+Çalıştırma: `node --test tests/*.test.js` → **183 test, 183 geçti, 0 başarısız** (birim sayısı değişmedi; Davranış Worker'ı e2e ile sınanır).
+Tarayıcı e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 83 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58 · **Erişilebilirlik 135** · **Performans 54 ölçüm**.
+## Kapsam (yeni)
+- `tools/e2e/a11y.e2e.py` (135): otomatik denetim (9 rota × boş/veri yüklü × 1440/390 + 6 Vitrin sahnesi + EN), gerçek Tab ile odak göstergesi/örtülme/tuzak, atlama bağlantısı (odak `main`'de, rota değişmez), azaltılmış hareket, 320/640 px taşma, konsol hatası yok. Denetçi: `tools/e2e/a11y_audit.js` (axe-core DEĞİL).
+- `tools/e2e/perf.e2e.py` (54): Dinamikler n=200, Monte Carlo 500/1000, oynatma, 200 katılımcı/6.000 karar yükleme-analiz, rotalar, takılma, JS yığını, önbellek boyutu; 1× ve 4× CPU; sonuç `verify/perf-results.json`.
+### Dürüstlük notları
+- Otomatik erişilebilirlik denetimi erişilebilirliği KANITLAMAZ; ekran okuyucu/gerçek kullanıcı denemesi yok; degrade/canvas arka planlı metinler kontrast denetiminde atlanır (sayıları raporlanır).
+- Performans süreleri sandbox'a özgü göstergedir; Worker'lar CPU kısıtlamasına girmez; bütçeler cömert.
+- İlk denetim koşusu hataları: gerçek uygulama kusurları (yukarıda) ve test-tarafı kusurları (Vitrin odak başlangıcı, önbellek boyutu ayrıştırması, zayıf atlama-bağlantısı kontrolü) birbirinden ayrı kaydedildi (CHECKPOINT).
+### ÇalıştırılMAMIŞ / eksik
+R (`verify_threshold.R`), GLMM, küçük-örneklem düzeltmeleri, Safari/Firefox/iOS, ekran okuyucu denemesi, gerçek cihaz performansı, CI.
+
+# (önceki — on birinci bölüm)
 Çalıştırma: `node --test tests/*.test.js` → **183 test, 183 geçti, 0 başarısız** (önceki 174 + kalibrasyon 9).
 Tarayıcı e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik **83** (+7 az-küme uyarısı) · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58.
 ## Kapsam (yeni)

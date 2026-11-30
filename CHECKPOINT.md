@@ -1,4 +1,18 @@
-# CHECKPOINT (2026-12-01 — Adım 12 algoritma doğrulamaları: kalibrasyon + az-küme uyarısı)
+# CHECKPOINT (2026-12-01 — Adım 13 erişilebilirlik + n=200 performans)
+
+## Durum
+1–12 tamam ve push'landı (son push'lanan: c30e52e algoritma doğrulamaları). **Adım 13 (erişilebilirlik + n=200 performans) yerelde tamam, commit/push bekliyor** (bu bölümün sonunda commit yapılır). Sırada 14 (son belgeler), 15 (v1.0.0 hazırlığı). GitHub: `bilsemcode/dkk-nexus` (private), force yok, eski depoya dokunulmaz.
+Birim **183/183**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 83 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58 · **Erişilebilirlik 135 (yeni)**; performans harnesi **54 ölçüm** (yeni, `npm run e2e:perf`).
+
+## Adım 13 (özet) — ayrıntı: docs/ERISILEBILIRLIK.md, docs/PERFORMANS.md
+- **Erişilebilirlik:** axe yok (çevrimdışı) → `tools/e2e/a11y_audit.js` (WCAG 2.2 AA'nın otomatikleştirilebilir kısmı: dil, başlık sırası, landmark, ad, kontrast 1.4.3, hedef boyutu 2.5.8, id/aria, tablo adı) + `tools/e2e/a11y.e2e.py`: 9 rota × boş/veri yüklü × 1440/390, 6 Vitrin sahnesi, EN, gerçek Tab ile odak göstergesi/örtülme/tuzak, azaltılmış hareket, 320/640 px taşma.
+- **Bulunup giderilen gerçek kusurlar:** kontrast belirteçleri; hedef boyutları; Dinamikler'de h1 yoktu; Okul rehberi başlık atlaması; grafik klavye alanında odak halkası yoktu (`outline:none`); ReproLab dosya girdisi adsız; **"İçeriğe geç" bağlantısı hash yönlendiriciyle çakışıp sayfayı siliyor ve odağı taşımıyordu** (ilk kontrolüm zayıftı, sıkılaştırıldı; `main` artık `tabindex=-1` + tıklamada programatik odak, rota korunur).
+- **Performans:** Dinamikler n=200 (Monte Carlo 500/1000 Worker'da ≈0,6/1,1 s; oynatma 17 ms/kare) ve 200 katılımcı × 30 = 6.000 karar sentetik veri (yükleme+analiz 0,26 s; ReproLab 2,8 s), 1× ve 4× CPU. **Gerçek sorun bulundu ve giderildi:** Davranış (B=1000 bootstrap) ana iş parçacığını 0,9 s (4×'te 3,7 s) kilitliyordu → `src/modules/behavior/worker.js`; kare aralığı 33/200 ms. Algoritma değişmedi.
+- **Sınırlar:** CDP CPU kısıtı Worker'lara uygulanmaz (4× Worker süreleri kısıtsızdır; tahmin ayrı yazıldı); başsız Chrome/2 çekirdek = gerçek cihaz kanıtı değil; ekran okuyucu denemesi yok; n=200 yorumu iki türlü sınandı (200 düğüm + 200 katılımcı); bütçeler cömert (gerileme dedektörü değil).
+- Test-tarafı düzeltmeleri (şeffaflık): Vitrin ilk Tab durağı testi tıklama sonrası odak başlangıç noktası yüzünden yanlıştı (taze yüklemeyle yeniden yazıldı); perf harnesinin ilk sürümünde önbellek boyutu 0 KB çıkmıştı (ayrıştırma hatası; boş geçen kontrol sıkılaştırıldı).
+- Regresyon: değişikliklerden sonra 10 e2e paketi + birim yeniden koşuldu; Davranış/PWA/ana sayfa/erişilebilirlik son değişikliklerden sonra tekrar koşuldu.
+
+# (önceki — Adım 12)
 
 ## Durum
 1–11 tamam ve push'landı (son push'lanan: 6134f93 PWA). Adım 12 (algoritma doğrulamaları) yerelde tamam, commit/push bekliyor. Sırada 13 (erişilebilirlik + n=200 performans), 14 (son belgeler), 15 (v1.0.0 hazırlığı). GitHub: `bilsemcode/dkk-nexus` (private), force yok, eski depoya dokunulmaz.

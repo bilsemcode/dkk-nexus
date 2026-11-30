@@ -97,7 +97,7 @@ export function mount(host, { store }) {
 
     // ——— Analiz tarifi (künye hazır olunca dolar) ———
     const recSlot = h('div', { 'data-slot': 'recipe' }); let recMat = null;
-    const fileInput = (accept, onFile, act) => { const inp = h('input', { type: 'file', accept, class: 'sr-only', 'data-input': act, tabindex: '-1', onChange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) onFile(f); } }); return inp; };
+    const fileInput = (accept, onFile, act) => { const inp = h('input', { type: 'file', accept, class: 'sr-only', 'data-input': act, tabindex: '-1', 'aria-hidden': 'true', onChange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) onFile(f); } }); return inp; };
     const copyBtn = text => { const b = h('button', { class: 'btn ghost copy', type: 'button', 'data-act': 'copy-hash', onClick: async () => { try { await navigator.clipboard.writeText(text); b.textContent = t('rpl.copied'); setTimeout(() => (b.textContent = t('rpl.copy')), 1400); } catch { /* panoya yazılamadı */ } } }, t('rpl.copy')); return b; };
     const errText = code => t('rpl.err.' + code);
     function paintRecipe() {

@@ -5,8 +5,8 @@
 :root {
   --ink-950: #071617; --ink-900: #0b1f20; --ink-800: #102a2a; --ink-700: #17393a; --ink-600: #1f4a4b; --ink-500: #2c6061;
   --brand: #0f766e; --brand-2: #0d9488; --brand-ink: #0b5d57; --glow: #f5a623; --glow-soft: #fde7b3;
-  --paper: #f4f7f7; --chalk: #ffffff; --text: #14282a; --text-2: #4b6264; --text-3: #6e8486; --hair: #dce5e5; --hair-2: #c9d6d6;
-  --blue: #2563eb; --green: #15803d; --violet: #7c3aed; --warn: #b45309; --crit: #dc2626; --ok: #15803d;
+  --paper: #f4f7f7; --chalk: #ffffff; --text: #14282a; --text-2: #4b6264; --text-3: #58706f; --hair: #dce5e5; --hair-2: #c9d6d6;
+  --blue: #2563eb; --green: #15803d; --violet: #7c3aed; --warn: #b45309; --crit: #c81e1e; --ok: #15803d;
   /* doğrulanmış kategorik seri paleti (açık yüzey) — color-formula doğrulayıcısından geçti */
   --s1: #2563eb; --s2: #d97706; --s3: #0d9488; --s4: #7c3aed; --s5: #db2777; --s6: #65a30d;
   --grid: #e7eded; --axis: #c3d0d0;
@@ -37,6 +37,8 @@ a { color: var(--brand-ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 :focus-visible { outline: 2px solid var(--brand-2); outline-offset: 2px; border-radius: 4px; }
 .stage :focus-visible { outline-color: var(--glow); }
+main[tabindex='-1']:focus { outline: none; } /* atlama bağlantısının programatik odak hedefi; etkileşimli bileşen değil */
+.chart svg [role='application']:focus-visible { outline: 2px solid var(--brand-2); outline-offset: -3px; border-radius: 0; }
 .skip { position: absolute; left: 8px; top: -48px; background: var(--chalk); color: var(--text); padding: 8px 12px; border-radius: 8px; z-index: 100; border: 1px solid var(--hair-2); }
 .skip:focus { top: 8px; }
 .ico { flex: none; }
@@ -74,6 +76,7 @@ a { color: var(--brand-ink); }
 .chip .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.6px solid var(--text-3); flex: none; }
 .chip.loaded .dot { background: var(--brand-2); border-color: var(--brand-2); }
 .chip.test { border-color: #e3b05a; background: #fff7e6; color: #7a4a05; }
+.chip.test b { color: #5c3504; } /* koyu sahnede --text açık olduğundan açık sarı rozet üzerinde görünmüyordu */
 .chip.test .dot { background: var(--glow); border-color: var(--glow); }
 .view { padding: 26px 28px 56px; max-width: 1440px; width: 100%; margin: 0 auto; flex: 1; }
 .view.flush { padding: 0; max-width: none; }
@@ -91,7 +94,7 @@ a { color: var(--brand-ink); }
 .stage .btn.primary { background: var(--glow); border-color: var(--glow); color: #2a1a00; }
 .stage .btn.primary:hover { background: #ffb93f; }
 .btn[disabled], .btn[aria-disabled='true'] { opacity: .45; cursor: not-allowed; }
-.btn.icon { width: 36px; padding: 0; }
+.btn.icon { width: 36px; padding: 0; flex: none; } /* dar üst çubukta menü düğmesi 22 px'e eziliyordu */
 .btn.ghost { border-color: transparent; background: transparent; }
 .seg { display: inline-flex; border: 1px solid var(--hair-2); border-radius: 9px; overflow: hidden; background: var(--chalk); }
 .seg button { border: 0; background: transparent; padding: 6px 12px; min-height: 32px; font-weight: 560; color: var(--text-2); }
@@ -107,6 +110,7 @@ a { color: var(--brand-ink); }
 .note p + p { margin-top: .75em; }
 .note h3 { font-family: var(--font-ui); color: var(--text); margin: 1.1em 0 .35em; }
 details.explain { border: 1px solid var(--hair); border-radius: 10px; background: color-mix(in srgb, var(--chalk) 70%, transparent); }
+summary { min-height: 24px; }
 details.explain > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; display: flex; gap: 10px; align-items: center; }
 details.explain > summary::-webkit-details-marker { display: none; }
 details.explain > .note { padding: 2px 16px 16px; }
@@ -180,7 +184,7 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
 .pwa-btn.ghost { background: transparent; border-color: transparent; color: #a9c4c1; padding: 0 4px; }
 .pwa-row { display: flex; gap: 6px; flex-wrap: wrap; }
 .pwa-warn { padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(245, 166, 35, .5); background: rgba(245, 166, 35, .10); color: #f6d9a0; line-height: 1.45; }
-.pwa-more summary { cursor: pointer; color: #86a5a2; }
+.pwa-more summary { cursor: pointer; color: #86a5a2; min-height: 24px; display: flex; align-items: center; }
 .pwa-more p { margin: 6px 0; line-height: 1.45; color: #86a5a2; }
 .chip[hidden] { display: none; }
 .chip.offline { border-color: #e3b05a; background: #fff7e6; color: #7a4a05; }

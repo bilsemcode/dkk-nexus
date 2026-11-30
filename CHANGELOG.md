@@ -1,4 +1,8 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-12-01 (on ikinci bölüm)
+- Eklendi: **erişilebilirlik denetimi** `tools/e2e/a11y_audit.js` + `a11y.e2e.py` (135), `docs/ERISILEBILIRLIK.md`; **n=200 performans** `tools/e2e/perf.e2e.py` (54), `verify/perf-results.json`, `docs/PERFORMANS.md`; `npm run e2e:a11y`, `npm run e2e:perf`.
+- Düzeltildi (erişilebilirlik): "İçeriğe geç" bağlantısı sayfayı siliyordu (`#main` ↔ hash yönlendirici) → odak `main`'e taşınır, rota korunur; grafik klavye alanlarına odak halkası; kontrast belirteçleri (`--text-3`, `--crit`, rozet/şerit metinleri); 24 px hedef boyutu; Dinamikler'e h1; Okul rehberi başlık sırası; ReproLab dosya girdisi `aria-hidden`.
+- Değişti (performans): **Davranış analizi Worker'a taşındı** (`src/modules/behavior/worker.js`, `controller.js`); ana iş parçacığı kilidi 933→33 ms (1×), 3.666→200 ms (4×). Algoritma ve sonuçlar değişmedi.
 ## [0.1.0-dev] — 2026-12-01 (on birinci bölüm)
 - Eklendi: **simülasyonla kalibrasyon** `verify/calibration.js` (+ `calibration-results.json`), `docs/DOGRULAMA.md` (doğrulama katmanları, ölçülmüş sınırlar, doğrulanmayanlar).
 - Eklendi: Eşik ekranında **az katılımcı uyarısı** (`src/core/threshold/caution.js`, `calibration-data.js` — otomatik üretilir); `analyzeThreshold` sonucuna `clusters` alanı (additif; sonuçlar değişmedi).

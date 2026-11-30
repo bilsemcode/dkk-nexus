@@ -41,7 +41,7 @@ export function mount(host, { store }) {
   const rail = h('aside', { class: 'dyn-rail', 'aria-label': t('dyn.title') });
   const panelsEl = h('div', { class: 'net-panels' }), transportEl = h('div', { class: 'transport' }), resultsEl = h('div', { class: 'results' });
   const main = h('section', { class: 'dyn-main' }, h('p', { class: 'note' }, t('dyn.lead')), panelsEl, transportEl, resultsEl, helpEl(), live);
-  root.append(top, h('div', { class: 'dyn-body' }, rail, main)); host.append(root);
+  root.append(h('h1', { class: 'sr-only' }, t('dyn.title')), top, h('div', { class: 'dyn-body' }, rail, main)); host.append(root);
 
   // ——— Yardımcılar ———
   const cap = x => x.charAt(0).toUpperCase() + x.slice(1);

@@ -52,8 +52,8 @@ function buildShell() {
   const top = h('header', { class: ['top', routeId().dark && 'stage'] },
     h('button', { class: 'btn icon ghost menu-btn', 'aria-label': t('nav.open'), onClick: () => navEl.classList.add('open') }, icon('menu', 20)),
     titleEl, h('div', { class: 'top-spacer' }), offlineChip(), chipSlot, langSeg);
-  viewHost = h('main', { id: 'main' });
-  root.append(h('a', { class: 'skip', href: '#main' }, t('nav.skip')), h('div', { class: 'app' }, navEl, h('div', { class: 'main' }, top, viewHost)));
+  viewHost = h('main', { id: 'main', tabindex: '-1' });
+  root.append(h('a', { class: 'skip', href: '#main', onClick: e => { e.preventDefault(); viewHost.focus(); } }, t('nav.skip')), h('div', { class: 'app' }, navEl, h('div', { class: 'main' }, top, viewHost)));
   chipSlot.replaceWith(chipSlot = h('span', null, datasetChip()));
 }
 

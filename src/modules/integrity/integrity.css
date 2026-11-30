@@ -8,6 +8,7 @@
 
 /* kanal çubuğu */
 .chbar { display: flex; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid var(--hair-2); gap: 2px; background: var(--chalk); }
+.seg-ch[style*='--s2'], .seg-ch[style*='--s3'], .seg-ch[style*='--s6'] { color: #0b1f20; } /* beyaz metin bu zeminlerde 4,5:1'in altında kalıyordu */
 .seg-ch { min-width: 6px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .78rem; font-weight: 650; padding: 0 8px; white-space: nowrap; overflow: hidden; }
 .chdot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: baseline; }
 tr.zero td { color: var(--text-3); }

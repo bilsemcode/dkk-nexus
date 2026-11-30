@@ -33,8 +33,8 @@ export function mount(host) {
   function guide() {
     const ul = items => h('ul', null, ...items.map(k => h('li', null, t(k))));
     return h('details', { class: 'sl-guide' }, h('summary', null, icon('file', 16), t('sl.guide')), h('div', { class: 'sl-guide-body' },
-      h('p', null, t('sl.guide.time')), h('h3', null, t('sl.guide.rulesH')), ul(['sl.guide.r1', 'sl.guide.r2', 'sl.guide.r3', 'sl.guide.r4', 'sl.guide.r5']),
-      h('h3', null, t('sl.guide.flowH')), h('ol', null, ...[1, 2, 3, 4, 5].map(i => h('li', null, t('sl.guide.f' + i)))), h('h3', null, t('sl.guide.debriefH')), ul(['sl.guide.d1', 'sl.guide.d2', 'sl.guide.d3'])));
+      h('p', null, t('sl.guide.time')), h('h2', null, t('sl.guide.rulesH')), ul(['sl.guide.r1', 'sl.guide.r2', 'sl.guide.r3', 'sl.guide.r4', 'sl.guide.r5']),
+      h('h2', null, t('sl.guide.flowH')), h('ol', null, ...[1, 2, 3, 4, 5].map(i => h('li', null, t('sl.guide.f' + i)))), h('h2', null, t('sl.guide.debriefH')), ul(['sl.guide.d1', 'sl.guide.d2', 'sl.guide.d3'])));
   }
 
   // ——— Araç çubuğu: yazı boyutu, tam ekran, sıfırla ———
