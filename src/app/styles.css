@@ -161,3 +161,7 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
   .top-title { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .chip { padding: 4px 9px; }
 }
+
+/* Isı haritası göstergesi (sıralı tek ton; renk yardımcıdır, hücrelerde değer yazılıdır) */
+.heat-legend { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--text-2); }
+.heat-legend i { display: inline-block; width: 110px; height: 10px; border-radius: 5px; border: 1px solid var(--hair-2); }

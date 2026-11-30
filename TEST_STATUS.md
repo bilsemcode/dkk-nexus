@@ -1,4 +1,16 @@
-# TEST_STATUS (2026-11-30, altıncı bölüm)
+# TEST_STATUS (2026-11-30, yedinci bölüm)
+Çalıştırma: `node --test tests/*.test.js` → **130 test, 130 geçti, 0 başarısız** (önceki 107 + Davranış çekirdeği 22 + TR/EN dize paritesi 1).
+Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · **Davranış 197** denetim; hepsi geçti (`npm run e2e:behavior` vb.). Grafik kütüphanesi değişikliklerinden (çubuk etiket sarma, orman/kutu `tableFormat`, ısı haritası) sonra tüm eski takımlar yeniden çalıştırıldı: gerileme yok.
+## Davranış kapsamı
+- Birim (22+1): küme-sağlam oran (elle hesap), görünürlük kontrastları (uç/bant, havuzlanmış SE doğrusallaştırması, katılımcı düzeyi, atlananlar), bootstrap determinizmi (aynı tohum = aynı aralık, katılımcı sırasından bağımsız), görünmez destek payı, senaryo heterojenliği (F düzeltmesi; scipy referans değerleri ile `fsf`), yetersiz veri durumları (`few_scenarios`/`small_cell`/`few_participants`), RT özetleri ve işaretler (dışlama yok), örüntüler (eşitlik = karışık, entropi, geçiş + beklenen tekrar), kısmi veri, dışa aktarma (katılımcı kodu yok, uyarılar), TR/EN dize paritesi.
+- E2E bağımsızlığı: yukarıda CHECKPOINT'te. Beklenen değerlerin hiçbiri uygulamanın çıktısından alınmaz.
+### Düzeltmeler (şeffaflık)
+- Uygulama hatası değil, test hatası olarak bulunanlar: entropi cümlesindeki "Q1–Q3" etiketi sayı sanılıyordu; ısı haritası sekmesi önceki doğrulamadan karar × koşul'da kalıyordu; JSON'daki alan adları ("decision", "rows") katılımcı verisi sanılıyordu — kural artık gerçek katılımcı kodlarını ve ham alan değerlerini arar.
+- Uygulama bulgusu: senaryo Wald χ² anti-tutucu (bkz. CHECKPOINT) → F düzeltmesi.
+### ÇalıştırılMAMIŞ / eksik
+**R**: `verify_threshold.R` çalıştırılmadı (R yok). GLMM/lme4 uygulanmadı. Çevrimdışı/PWA, erişilebilirlik denetimi (axe benzeri), n=200 tarayıcı performansı, SchoolLab/Showcase arayüzleri, CI. Davranış: görünürlük farkı/görünmez destek payı tanımları ekip onayı bekler; Davranış sonuçları R ile doğrulanmadı (bağımsız Python ile doğrulandı).
+
+# (önceki — altıncı bölüm)
 Çalıştırma: `node --test tests/*.test.js` → **107 test, 107 geçti, 0 başarısız** (önceki 87 + ReproLab çekirdeği 20).
 Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · **ReproLab 100** denetim; hepsi geçti (`npm run e2e:repro` vb.).
 ## ReproLab kapsamı

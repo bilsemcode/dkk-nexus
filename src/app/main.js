@@ -14,6 +14,7 @@ const loaders = {
   threshold: () => import('../modules/threshold/view.js'),
   integrity: () => import('../modules/integrity/view.js'),
   repro: () => import('../modules/repro/view.js'),
+  behavior: () => import('../modules/behavior/view.js'),
   dynamics: () => import('../modules/dynamics/view.js'),
 };
 const root = document.getElementById('root');

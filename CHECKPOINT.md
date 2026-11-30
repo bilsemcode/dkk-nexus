@@ -1,4 +1,33 @@
-# CHECKPOINT (2026-11-30 — ReproLab tamamlandı)
+# CHECKPOINT (2026-11-30 — Davranış (Behavior) tamamlandı)
+
+## Durum
+Geliştirme sırasının 1–8. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, Eşik Analizi, Bütünlük, ReproLab ve **Davranış** (`#/behavior`, durum 'active'). Birim testleri **130/130**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · **Davranış 197** denetim.
+
+## Davranış (özet)
+- Yalnızca BETİMLEYİCİ: neden-sonuç iddiası, bireysel sınıflama, risk puanı yok; katılımcı kodu hiçbir yerde listelenmez ve dışa aktarmaya girmez. Veri yoksa boş durum (tablo/grafik/kutucuk/filtre yok). Her değer yüklenen satırlardan, filtre kapsamında hesaplanır; test verisinde "araştırma bulgusu değildir" uyarısı vardır.
+- Çekirdek: `src/core/behavior/analyze.js` (`nexus-behavior/1`); Araştırma Merkezi ile ORTAK filtreler (sınıf/okul/cihaz/seçenek sırası/yarı); kapsam değişince 30 ms sonra yeniden hesaplanır, sayfalar arası geçişte sonuç korunur.
+- Bölümler: karar kategorileri (küme-sağlam oran + %95 aralık; sınıf/cihaz/kuruma göre tablo), görünürlük farkı (iki karşılaştırma: uç 0/4–4/4 ve bant 0–1/4 – 3–4/4; havuzlanmış fark + doğrusallaştırılmış SE; katılımcı düzeyi ortalama, tohumlu yüzdelik bootstrap, işaret sayıları, histogram; **görünmez destek payı**), karar süreleri (log histogram 24 kutu, koşula/karara göre kutu grafiği, sunum sırasına göre ortanca ve kamusal oran, <1 sn / >120 sn / eksik işaretleri — kayıtlar DIŞLANMAZ), senaryo dağılımları (30 senaryo orman grafiği, sıralama, senaryolar arası fark sınaması), ısı haritaları (senaryo × koşul, karar × koşul, karar geçişleri + tekrar/beklenen tekrar), örüntüler (en sık karar, Shannon entropisi histogramı).
+- **Yazılım tanımlıdır:** "görünürlük farkı" ve "görünmez destek payı" yazılımın kendi tanımlarıdır (ekranda ve dışa aktarmada açıkça belirtilir); ekip onayı bekler (bkz. DECISIONS D-20).
+- Dışa aktarma: `dkk-nexus-behavior/1` (JSON; tanımlar, kapsam, uyarılar, sonuçlar) ve senaryo CSV'si; satır verisi ve katılımcı kodu yok.
+
+## Bağımsız doğrulama (e2e)
+`tools/e2e/behavior.e2e.py` + `tools/e2e/indep_behavior.py`: beklenenler test dosyasından openpyxl + numpy/scipy ile hesaplanır (kendi IRLS+CR1, Hotelling düzeltmesi, Mulberry32'nin birebir Python karşılığı ile aynı bootstrap çekimleri). Ekranda okunan sayılar (kutucuklar, kategori oranları ve aralıkları, iki görünürlük karşılaştırması, katılımcı düzeyi bootstrap aralığı, histogramlar, RT özetleri/kutu tabloları, 30 senaryo oranı, F ve p, ısı hücreleri, geçiş matrisi, entropi) tam veri, sınıf 9, sınıf 9 + ilk yarı ve filtre temizlenmiş durumlar için karşılaştırılır. Ayrıca: klavye/fare ipuçları, JSON/CSV içeriği ve katılımcı kodu sızıntısı yok, sayfalar arası kalıcılık, EN dili ve Türkçe sızıntı yok, 390 / 1920 px (taşma yok, dokunma hedefleri), kısmi veri (yalnızca 4 sütun → karar/süre bölümleri "yok" der, uydurma değer yok), veri kaldırılınca boş durum, dış ağ isteği YOK, konsol temiz.
+
+## Bu bölümde bulunup düzeltilenler
+- Senaryo bazlı Wald χ² küme sayısı azken tutucu değildi (simülasyonda %5 yerine ~%15 yanlış pozitif): **Hotelling tipi F düzeltmesi** uygulandı (aynı simülasyonda ~%4); ekran ve dışa aktarma hem düzeltilmiş F/p hem düzeltilmemiş χ²/p gösterir. F kuyruğu için `fsf` (düzenlenmiş eksik beta) eklendi ve scipy ile doğrulandı.
+- Çubuk grafik etiketleri çakışıyordu → ≤8 kategoride iki satıra sarılır; ısı haritası/kutu grafiği/orman grafiği tablo görünümü ondalık biçimi (`tableFormat`).
+- Düzen: kategori kartı yarım satırda tek kalıyor ve tablo kırpılıyordu → iki sütunlu bölme + devrik tablo.
+
+## Çalışan
+`node tools/serve.js 8080` → `#/` · `#/research` · `#/dynamics` · `#/threshold` · `#/integrity` · `#/repro` · `#/behavior`. SchoolLab/Showcase hâlâ "Geliştirmede".
+
+## Sıradaki iş (sıra)
+9) SchoolLab · 10) Showcase · 11) PWA/çevrimdışı · 12) algoritma doğrulamaları (R yok → "doğrulanmadı") · 13) erişilebilirlik + n=200 performans · 14) son belgeler · 15) GitHub sürüm hazırlığı.
+
+## Engeller
+GitHub `bilsemcode/dkk-nexus` erişimi bekleniyor (yerel geliştirme sürüyor; yalnızca yeni depoya push edilecek). R yok → GLMM/lme4 ve `verify_threshold.R` doğrulaması ertelendi.
+
+# (önceki durum — ReproLab)
 
 ## Durum
 Geliştirme sırasının 1–7. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, Eşik Analizi, Bütünlük ve **ReproLab** (`#/repro`, durum 'active'). Birim testleri **107/107**; Chrome e2e: Dynamics 20, Araştırma 56, Ana sayfa 21, Eşik 76, Bütünlük 60, **ReproLab 100**. Hepsi geçti.

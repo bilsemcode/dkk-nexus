@@ -55,6 +55,24 @@ export function gammaQ(a, x) {
   return Math.exp(-x + a * Math.log(x) - lgamma(a)) * h;
 }
 export const chi2sf = (x, df) => gammaQ(df / 2, x / 2);
+// Düzenlenmiş eksik beta I_x(a,b) (sürekli kesir) ve F dağılımı üst kuyruk olasılığı
+function betacf(a, b, x) {
+  const FP = 1e-300; let c = 1, d = 1 - ((a + b) * x) / (a + 1); if (Math.abs(d) < FP) d = FP; d = 1 / d; let h = d;
+  for (let m = 1; m <= 500; m++) {
+    const m2 = 2 * m; let aa = (m * (b - m) * x) / ((a - 1 + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; h *= d * c;
+    aa = (-(a + m) * (a + b + m) * x) / ((a + m2) * (a + 1 + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FP) d = FP; c = 1 + aa / c; if (Math.abs(c) < FP) c = FP; d = 1 / d; const del = d * c; h *= del;
+    if (Math.abs(del - 1) < 1e-15) break;
+  }
+  return h;
+}
+export function betaInc(x, a, b) {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  return x < (a + 1) / (a + b + 2) ? (bt * betacf(a, b, x)) / a : 1 - (bt * betacf(b, a, 1 - x)) / b;
+}
+export const fsf = (f, d1, d2) => (f <= 0 ? 1 : betaInc(d2 / (d2 + d1 * f), d2 / 2, d1 / 2));
 function erfc(x) { // Numerical Recipes erfc (hata < 1.2e-7) yerine yüksek duyarlıklı gammaQ kullan
   return x >= 0 ? gammaQ(0.5, x * x) : 2 - gammaQ(0.5, x * x);
 }

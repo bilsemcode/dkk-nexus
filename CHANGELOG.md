@@ -1,4 +1,8 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-11-30 (yedinci bölüm)
+- Eklendi: **Davranış** (`#/behavior`): karar kategorileri, görünürlük farkı (uç + bant; havuzlanmış ve katılımcı düzeyi; görünmez destek payı), karar süreleri, 30 senaryo dağılımı + senaryolar arası fark sınaması, ısı haritaları (senaryo × koşul, karar × koşul, geçişler), örüntüler (en sık karar, entropi); Araştırma Merkezi ile ortak filtreler; JSON (`dkk-nexus-behavior/1`) ve senaryo CSV dışa aktarma.
+- Eklendi: `src/core/behavior/analyze.js`, `src/modules/behavior/*`, `tests/behavior.test.js` (23), `tools/e2e/behavior.e2e.py` (197 denetim) + `indep_behavior.py` (bağımsız Python), `heatmapChart` ve `boxChart`, `fsf`/`betaInc` (`linalg.js`).
+- Değişti: Davranış modülü 'active'; çubuk grafik etiketleri sarılır; orman/kutu grafiği tablo görünümü `tableFormat`; Ana sayfa e2e (7 etkin / 2 geliştirmede).
 ## [0.1.0-dev] — 2026-11-30 (altıncı bölüm)
 - Eklendi: **ReproLab** (`#/repro`): 6 yeniden üretim kontrolü, uygulama içi ikinci hesaplama (62 nicelik), duyarlılık (20 tohum, B ızgarası, 15 senaryo + orman grafiği, tek katılımcı çıkarma, 100 bölünmüş-yarı), doğrulama paketi (zip: Python betiği çalıştırıldı 62/62; R betiği çalıştırılamadı → doğrulanmadı), rapor/tarif içe aktarma, sonuç dışa aktarma.
 - Eklendi: `src/core/repro/*`, `src/core/io/zip.js`, `src/modules/repro/*`, `forestChart`, `tests/repro.test.js` (20), `tools/e2e/repro.e2e.py` + `indep_repro.py` (bağımsız Python; Mulberry32 uint32 karşılığı).

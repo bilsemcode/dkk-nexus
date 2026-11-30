@@ -5,7 +5,7 @@ export const MODULES = [
   { id: 'research', route: 'research', icon: 'research', status: 'active', group: 'main' },
   { id: 'dynamics', route: 'dynamics', icon: 'dynamics', status: 'active', group: 'lab', dark: true },
   { id: 'threshold', route: 'threshold', icon: 'threshold', status: 'active', group: 'lab' },
-  { id: 'behavior', route: 'behavior', icon: 'behavior', status: 'planned', group: 'lab' },
+  { id: 'behavior', route: 'behavior', icon: 'behavior', status: 'active', group: 'lab' },
   { id: 'integrity', route: 'integrity', icon: 'integrity', status: 'active', group: 'lab' },
   { id: 'repro', route: 'repro', icon: 'repro', status: 'active', group: 'lab' },
   { id: 'school', route: 'school', icon: 'school', status: 'planned', group: 'edu' },

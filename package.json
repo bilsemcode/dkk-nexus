@@ -13,7 +13,8 @@
     "e2e:home": "python3 -I tools/e2e/home.e2e.py",
     "e2e:threshold": "python3 -I tools/e2e/threshold.e2e.py",
     "e2e:integrity": "python3 -I tools/e2e/integrity.e2e.py",
-    "e2e:repro": "python3 -I tools/e2e/repro.e2e.py"
+    "e2e:repro": "python3 -I tools/e2e/repro.e2e.py",
+    "e2e:behavior": "python3 -I tools/e2e/behavior.e2e.py"
   },
   "license": "UNLICENSED"
 }

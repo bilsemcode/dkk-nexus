@@ -1,0 +1,49 @@
+/* Behavior — araştırma yüzeyi ile aynı açık palet. Renk tek başına anlam taşımaz: değerler yazılıdır. */
+.beh { display: grid; gap: 20px; align-content: start; }
+.beh h2 { display: flex; align-items: center; gap: 8px; }
+.beh h3 { font-size: .98rem; margin: 14px 0 2px; }
+.beh .rule { display: flex; gap: 9px; align-items: flex-start; margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--brand-2); background: var(--paper); border-radius: 0 8px 8px 0; color: var(--text-2); font-size: .9rem; line-height: 1.5; }
+.beh .rule .ico { flex: none; margin-top: 2px; color: var(--brand); }
+.beh a.btn { text-decoration: none; }
+.beh .btn { white-space: normal; }
+.beh-stack { display: grid; gap: 16px; }
+.beh-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.beh-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.beh-col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (min-width: 1180px) { .beh-split { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.beh .seg { justify-self: start; width: fit-content; max-width: 100%; flex-wrap: wrap; }
+.beh .rc { display: grid; gap: 10px; align-content: start; }
+.beh .rc h2 { font-size: 1.04rem; }
+.beh-slot { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.beh .chart-host { min-height: 120px; }
+.beh .table-wrap { max-height: none; overflow-x: auto; }
+.beh table.data td.left, .beh table.data th.left { text-align: left; }
+.beh summary, .beh .how > summary { min-height: 36px; display: flex; align-items: center; }
+.beh-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 4px; }
+.beh-big { margin: 2px 0; padding: 10px 14px; border-left: 3px solid var(--brand); background: var(--paper); border-radius: 0 8px 8px 0; font-size: 1.04rem; line-height: 1.5; font-weight: 560; color: var(--text); }
+.beh-big.sm { font-size: .94rem; font-weight: 520; }
+.beh .lim { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; color: var(--text-2); font-size: .9rem; line-height: 1.5; }
+.beh .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.beh .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 12px; }
+.beh .how-grid h3 { margin: 0 0 4px; }
+
+/* durum şeridi */
+.beh-status { display: grid; gap: 10px; padding: 8px 0; border-top: 3px solid var(--brand); color: var(--text-2); font-size: .9rem; }
+.beh-status .line { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+.beh-status .busy { display: inline-flex; align-items: center; gap: 7px; color: var(--warn); font-weight: 600; }
+
+/* kutucuklar */
+.beh-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border-top: 3px solid var(--brand); padding-top: 14px; }
+.beh-tiles .stat { padding: 2px 18px 2px 0; }
+.beh-tiles .stat + .stat { padding-left: 18px; border-left: 1px solid var(--hair); }
+.beh-tiles .stat-v.sm { font-size: clamp(1.2rem, 2.4vw, 1.7rem); line-height: 1.15; }
+@media (max-width: 760px) { .beh-tiles { grid-template-columns: 1fr 1fr; gap: 16px 14px; } .beh-tiles .stat, .beh-tiles .stat + .stat { padding: 0; border: 0; } .beh-tiles .stat:first-child { grid-column: 1 / -1; } .beh-tiles .stat-h { display: block; } }
+
+/* boş durum */
+.beh-empty { display: grid; gap: 12px; justify-items: start; max-width: 760px; margin: 12px auto; }
+.beh-empty .will ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.beh-empty .will li { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
+
+/* ısı haritası ve grafik tabloları */
+.beh .chart.heat svg text { font-variant-numeric: tabular-nums; }
+.beh .chart-host { min-width: 0; }
