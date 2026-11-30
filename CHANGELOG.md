@@ -1,4 +1,8 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-11-30 (sekizinci bölüm)
+- Eklendi: **SchoolLab** (`#/school`): kurgusal senaryolar, isimsiz sınıf nabzı (gizli sayım, tahmin–sayım), güvenli adım kartları, "sessizlikten eyleme" mini modeli (Dynamics çekirdeği), güvenli adım planı (yazdır, .md, özet JSON); tam ekran, yazı boyutu, klavye; veri setinden ve araştırma deposundan tamamen bağımsız.
+- Eklendi: `src/core/school/content.js` + `model.js`, `src/modules/school/*`, `tests/school.test.js` (14), `tools/e2e/school.e2e.py` (104 denetim).
+- Değişti: SchoolLab modülü 'active'; Ana sayfa e2e (8 etkin / 1 geliştirmede).
 ## [0.1.0-dev] — 2026-11-30 (yedinci bölüm)
 - Eklendi: **Davranış** (`#/behavior`): karar kategorileri, görünürlük farkı (uç + bant; havuzlanmış ve katılımcı düzeyi; görünmez destek payı), karar süreleri, 30 senaryo dağılımı + senaryolar arası fark sınaması, ısı haritaları (senaryo × koşul, karar × koşul, geçişler), örüntüler (en sık karar, entropi); Araştırma Merkezi ile ortak filtreler; JSON (`dkk-nexus-behavior/1`) ve senaryo CSV dışa aktarma.
 - Eklendi: `src/core/behavior/analyze.js`, `src/modules/behavior/*`, `tests/behavior.test.js` (23), `tools/e2e/behavior.e2e.py` (197 denetim) + `indep_behavior.py` (bağımsız Python), `heatmapChart` ve `boxChart`, `fsf`/`betaInc` (`linalg.js`).

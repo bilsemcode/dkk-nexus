@@ -1,0 +1,158 @@
+/* SchoolLab — akıllı tahtaya uygun sınıf etkinliği. Tüm ölçüler em: yazı boyutu .sl üzerinde ayarlanır (A−/A+ ve tam ekran). */
+.sl { font-size: 1rem; }
+.sl[data-size='1'] { font-size: 1.18rem; }
+.sl[data-size='2'] { font-size: 1.4rem; }
+.sl [hidden] { display: none !important; }
+/* ortak bileşenlerin rem ölçüleri tahtada yazı boyutuyla birlikte ölçeklensin */
+.sl .note-s { font-size: .88em; }
+.sl .banner { font-size: .92em; }
+.sl .chart .tick, .sl .chart-tools .btn { font-size: .85em; }
+.sl h1 { display: flex; align-items: center; gap: .4em; font-size: 2em; }
+.sl h1 svg { color: var(--brand); flex: none; }
+.sl .res-head .lead { font-size: 1.05em; max-width: 70ch; }
+.sl-indep { margin-top: 8px; }
+.sl-guide { margin-top: 12px; border: 1px solid var(--hair); border-radius: 10px; background: var(--chalk); }
+.sl-guide > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; font-weight: 600; }
+.sl-guide-body { padding: 4px 18px 14px; display: grid; gap: 6px; max-width: 78ch; }
+.sl-guide-body h3 { margin-top: 8px; }
+.sl-guide-body ul, .sl-guide-body ol { margin: 0; padding-left: 1.3em; display: grid; gap: 3px; }
+
+/* araç çubuğu */
+.sl-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0 10px; }
+.sl-size { display: inline-flex; gap: 6px; }
+.sl-size .btn { min-width: 44px; min-height: 40px; font-weight: 700; }
+.sl-tools .btn { min-height: 40px; }
+.sl-reset { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+.sl-confirm { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid #e6a5a5; background: #fdeeee; border-radius: 10px; color: #7a1d1d; }
+
+/* adım gezintisi */
+.sl-steps { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.sl-step { display: inline-flex; align-items: center; gap: .6em; min-height: 3em; padding: 0 1.1em 0 .6em; border: 1px solid var(--hair-2); border-radius: 999px; background: var(--chalk); font-weight: 600; color: var(--text); }
+.sl-step:hover { border-color: var(--brand-2); }
+.sl-n { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--paper); border: 1px solid var(--hair-2); font-size: .9em; font-weight: 700; }
+.sl-step[aria-current='step'] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.sl-step[aria-current='step'] .sl-n { background: #fff; color: var(--brand-ink); border-color: #fff; }
+
+/* yerleşim */
+.sl-body { min-height: 40vh; }
+.sl-grid2 { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1000px) { .sl-grid2 { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.sl-col, .sl-stack { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.sl-h { font-size: 1.35em; }
+.sl-stack { gap: 16px; }
+.sl-ctx { color: var(--text-2); }
+
+/* 1 · senaryo */
+.sl-pick { display: grid; gap: 10px; }
+.sl-opt { text-align: left; min-height: 3.4em; padding: .6em 1em; border: 1px solid var(--hair-2); border-radius: 12px; background: var(--chalk); font-weight: 600; font-size: 1.02em; line-height: 1.3; }
+.sl-opt:hover { border-color: var(--brand-2); }
+.sl-opt[aria-pressed='true'] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.sl-story { display: grid; gap: 10px; }
+.sl-story h2 { font-size: 1.5em; }
+.sl-text { font-family: var(--font-read); font-size: 1.22em; line-height: 1.55; max-width: 62ch; }
+.sl-fiction { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: .88em; }
+.sl-you { color: var(--text-2); font-style: italic; }
+.sl-twist { border-left: 4px solid var(--glow); background: #fff9ec; padding: 10px 14px; border-radius: 0 10px 10px 0; }
+.sl-twist b { display: block; margin-bottom: 2px; }
+.sl-red { border-color: #e6a5a5; background: #fffafa; }
+.sl-red h3 { display: flex; align-items: center; gap: 8px; color: #8a1c1c; margin-bottom: 8px; }
+.sl-red ul { margin: 0 0 8px; padding-left: 1.2em; display: grid; gap: 4px; }
+
+/* 2 · sınıf nabzı */
+.sl-tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); }
+.sl-tile { display: grid; gap: 8px; padding: .8em .9em; border: 1px solid var(--hair-2); border-radius: 12px; background: var(--chalk); }
+.sl-tile.neutral { background: var(--paper); border-style: dashed; }
+.sl-tile-t { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sl-tile-name { font-weight: 600; line-height: 1.25; }
+.sl-ct { font-size: 1.9em; line-height: 1; font-variant-numeric: tabular-nums; font-weight: 720; color: var(--brand-ink); }
+.sl-tile-b { display: flex; gap: 8px; }
+.sl-tile-b .btn { flex: 1; min-height: 3em; font-size: 1.4em; font-weight: 700; }
+.sl-tally-tools { align-items: center; margin-top: 4px; }
+.sl-check { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 6px; font-weight: 560; cursor: pointer; }
+.sl-check input { width: 1.3em; height: 1.3em; accent-color: var(--brand); }
+.sl-res { display: grid; gap: 10px; }
+.sl-total { font-size: 1.15em; font-weight: 650; }
+.sl-share { color: var(--brand-ink); font-weight: 600; min-height: 1.3em; }
+.sl-pred { display: grid; gap: 8px; }
+.sl-pred-q { font-weight: 600; }
+.sl-pred-row { display: flex; align-items: center; gap: 14px; }
+.sl-pred-row input[type='range'], .sl-scrub input[type='range'] { flex: 1; min-width: 0; accent-color: var(--brand); height: 2.2em; }
+.sl-pred-out, .sl-out { min-width: 5.5em; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sl-pred-res { font-weight: 600; min-height: 2.6em; }
+
+/* 3 · adımlar */
+.sl-safe { border-left: 4px solid var(--brand); }
+.sl-safe h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sl-safe ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.sl-cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); }
+.sl-scard { position: relative; display: grid; gap: 8px; align-content: start; padding: 1em 1.1em; border: 1px solid var(--hair); border-radius: 12px; background: var(--chalk); }
+.sl-scard.focus { border: 2px solid var(--brand); padding: calc(1em - 1px) calc(1.1em - 1px); }
+.sl-scard h3 { font-size: 1.1em; }
+.sl-badge { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px; background: var(--brand); color: #fff; font-size: .8em; font-weight: 650; }
+.sl-kv { color: var(--text-2); font-size: .94em; }
+.sl-kv b { color: var(--text); }
+.sl-kv.care { padding-left: 10px; border-left: 3px solid var(--glow); }
+.sl .card ul { margin: 6px 0 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+/* 4 · model */
+.sl-ctrl { display: grid; gap: 12px; }
+.sl-ctrl h2 { font-size: 1.3em; }
+.sl-modelnote { margin: 0; }
+.sl-field, .sl-seg-wrap { display: grid; gap: 6px; }
+.sl-lab { font-weight: 650; }
+.sl .sl-seg { justify-self: stretch; flex-wrap: wrap; }
+.sl .sl-seg button { flex: 1 1 auto; min-height: 2.8em; padding: 6px 10px; }
+.sl-stage { display: grid; gap: 10px; min-width: 0; }
+.sl-net { position: relative; height: clamp(300px, 44vh, 620px); border-radius: 14px; overflow: hidden; background: radial-gradient(120% 120% at 30% 20%, var(--ink-800), var(--ink-950)); border: 1px solid var(--ink-700); }
+.sl-canvas { display: block; width: 100%; height: 100%; }
+.sl-transport { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sl-transport .btn { min-height: 2.8em; }
+.sl-scrub { flex: 1 1 8em; display: flex; }
+.sl-read { font-weight: 650; font-size: 1.1em; min-height: 1.5em; }
+.sl-sum { color: var(--text); }
+.sl-rep { color: var(--brand-ink); font-weight: 600; min-height: 1.4em; }
+.sl-legend { display: flex; gap: 6px; align-items: flex-start; }
+
+/* 5 · plan */
+.sl-picks { display: grid; gap: 6px; }
+.sl-pick-step { display: flex; align-items: center; gap: 10px; min-height: 2.8em; padding: .3em .8em; border: 1px solid var(--hair); border-radius: 10px; background: var(--chalk); font-weight: 560; cursor: pointer; }
+.sl-pick-step input { width: 1.3em; height: 1.3em; accent-color: var(--brand); flex: none; }
+.sl-plan { display: grid; gap: 10px; padding: 1.2em 1.4em; background: #fff; border: 2px solid var(--ink-700); border-radius: 14px; align-content: start; }
+.sl-plan h2 { font-size: 1.5em; }
+.sl-plan-safe { display: flex; gap: 8px; align-items: flex-start; padding: .6em .8em; border: 1px solid #e3b05a; background: #fff7e6; border-radius: 10px; font-weight: 560; }
+.sl-compact { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; font-size: .94em; }
+.sl-mine { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.sl-blank { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; font-weight: 600; }
+.sl-line { flex: 1; border-bottom: 2px solid var(--text); height: 1.6em; }
+.sl-help { margin: 0; padding-left: 1.1em; display: grid; gap: 3px; font-size: .92em; }
+.sl-src { color: var(--text-3); font-size: .85em; }
+
+/* grafik araç düğmesi: tahtada parmakla basılabilir */
+.sl .chart-tools .btn { min-height: 40px; }
+
+/* gezinti altlığı */
+.sl-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.sl-big { min-height: 3em; padding: 0 1.4em; font-size: 1.02em; }
+.sl-of { color: var(--text-2); font-weight: 600; }
+
+/* tam ekran / sunum */
+.sl:fullscreen { background: var(--paper); overflow: auto; max-width: none; padding: 20px 36px 36px; }
+.sl.presenting .res-head .lead, .sl.presenting .res-head .rule, .sl.presenting .sl-indep, .sl.presenting .sl-guide { display: none; }
+.sl.presenting h1 { font-size: 1.6em; }
+.sl.presenting .sl-body { min-height: 60vh; }
+.sl.presenting .sl-net { height: clamp(340px, 52vh, 760px); }
+
+@media (max-width: 640px) {
+  .sl-reset { margin-left: 0; }
+  .sl-foot { flex-wrap: wrap; }
+  .sl-step { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .sl * { scroll-behavior: auto; } }
+
+/* yazdırma: yalnızca plan kartı */
+@media print {
+  body * { visibility: hidden; }
+  #sl-plan, #sl-plan * { visibility: visible; }
+  #sl-plan { position: absolute; left: 0; top: 0; width: 100%; border: 1px solid #000; border-radius: 0; box-shadow: none; }
+  .sl-noprint { display: none !important; }
+}

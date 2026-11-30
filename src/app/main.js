@@ -15,6 +15,7 @@ const loaders = {
   integrity: () => import('../modules/integrity/view.js'),
   repro: () => import('../modules/repro/view.js'),
   behavior: () => import('../modules/behavior/view.js'),
+  school: () => import('../modules/school/view.js'),
   dynamics: () => import('../modules/dynamics/view.js'),
 };
 const root = document.getElementById('root');

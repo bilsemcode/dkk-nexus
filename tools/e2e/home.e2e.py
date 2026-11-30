@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.wait_for_timeout(500)
     check('iki senaryo da oynadı', len(seen) == 2, seen); check('dağılmış başlangıç ≥40/50 savunucuya ulaştı', bool(full))
     # modüller ve durum etiketleri
-    check('7 etkin modül etiketi (Deney, Araştırma, Dinamikler, Eşik analizi, Bütünlük, ReproLab, Davranış)', pg.locator('.mtag.active').count() == 7, pg.locator('.mtag.active').count()); check('2 geliştirmede etiketi (SchoolLab, Showcase)', pg.locator('.mtag.planned').count() == 2, pg.locator('.mtag.planned').count())
+    check('8 etkin modül etiketi (Deney, Araştırma, Dinamikler, Eşik analizi, Bütünlük, ReproLab, Davranış, SchoolLab)', pg.locator('.mtag.active').count() == 8, pg.locator('.mtag.active').count()); check('1 geliştirmede etiketi (Showcase)', pg.locator('.mtag.planned').count() == 1, pg.locator('.mtag.planned').count())
     check('Deney bağlantısı /deney/', pg.get_attribute('.mlist a >> nth=0', 'href') == 'deney/')
     # CTA → araştırma merkezi boş durum
     pg.click('.hero .cta a:has-text("Verinizi yükleyin")'); pg.wait_for_selector('.status'); pg.wait_for_timeout(500); check('CTA araştırma merkezine götürür, sayaçlar 0', [x.strip() for x in pg.locator('.stat-v').all_inner_texts()] == ['0', '0', '0'])

@@ -1,4 +1,34 @@
-# CHECKPOINT (2026-11-30 — Davranış (Behavior) tamamlandı)
+# CHECKPOINT (2026-11-30 — SchoolLab tamamlandı)
+
+## Durum
+Geliştirme sırasının 1–9. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, Eşik Analizi, Bütünlük, ReproLab, Davranış ve **SchoolLab** (`#/school`, durum 'active'). Birim testleri **144/144**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · **SchoolLab 104** denetim.
+
+## SchoolLab (özet)
+- Akıllı tahtaya uygun sınıf etkinliği; **araştırma deposunu (store) hiç kullanmaz**: veri okumaz/yazmaz, veriyle birleştirilemez. Beş adım: Senaryo → Sınıf nabzı → Adımlar → Sessizlikten eyleme (model) → Güvenli adım planı. Tam ekran/sunum modu, 3 yazı boyutu (A−/A+), ←/→ ile adım, dokunma hedefleri ≥ 36 px (tahta boyutunda ≥ 45 px), TR/EN, mobil, yazdırma görünümü (yalnızca plan kartı).
+- İçerik (`src/core/school/content.js`): 6 KURGUSAL senaryo (yalnızca "Kişi A–F"; gerçek kişi/olay/kullanıcı adı/bağlantı yok), 7 güvenli strateji (büyütme, özel destek, kanıtı sakla, platformda bildir, yetişkine anlat, birlikte hareket, güvenliyse açıktan sakin destek) + "hiçbir şey yapmam" (yalnızca sayımda), 6 "hemen yetişkin" kırmızı çizgisi, 5 kaçınılacak tepki, güvenlik kontrolü, öğretmen yönergesi. Kişi etiketi ("zorba/kurban/mağdur") ve risk puanı kavramı yoktur (birim testi alan adlarını ve metni tarar).
+- Sınıf nabzı: her kişi TEK ilk adım seçer; öğretmen +/− ile sayar; yalnızca seçenek başına toplam tutulur (kimseyle eşleşmez), yalnızca oturum belleğinde (yenilemede silinir; localStorage/cookie/ağ yok). "Gizli sayım" (sonuç sonra açılır) ve tahmin–sayım karşılaştırması (yorum eklemez: "kim haklıydı" değil, sınıfın birbirini nasıl gördüğü).
+- Model (`src/core/school/model.js`): Dynamics eşik modeli, 30 isimsiz düğüm, ayarlar: başlangıç destekçi sayısı (0–8), katılma eşiği (3 düzey), kim kimi görüyor (3 ağ). Tuvalde düğüm ipucu/bireysel bilgi YOK. Etiketli "model; gerçek sınıfı tahmin etmez; ayarlar varsayımdır, hiçbir veri setinden gelmez". Eşik yayılımı dar tutulur (ort − 3,5·sd > 0): ilk sürümde geniş yayılım 0 destekçide bile kendiliğinden yayılma yaratıyordu (yapaylık, düzeltildi ve testlendi). 100 rastgele düzende yarıya ulaşma sayısı ve destekçi sayısına göre 9 çubuk gösterilir.
+- Plan: seçilen adımlar her zaman strateji sırasında; "güvendiğim yetişkin" yalnızca elle yazılacak boş çizgi (kaydedilmez); yardım hatları 112 / 155 / 156 / 183 (magdur.adalet.gov.tr ve aile.gov.tr) ve 141 (BTK İnternet Yardım Merkezi; AA/NTV/CNN Türk haberleri) kaynak ve kontrol tarihiyle, "resmî siteden doğrulayın" notuyla. Dışa aktarma: plan metni (.md), etkinlik özeti `dkk-nexus-school/1` (yalnızca toplamlar, `not_research_data: true`); Araştırma Merkezi bu JSON'u veri seti olarak REDDEDER (e2e'de doğrulandı).
+
+## Bağımsız doğrulama (e2e)
+`tools/e2e/school.e2e.py`: sayım/pay/tahmin farkı tıklama senaryosundan ayrı Python hesabı; içerik kaynak dosyadan Node ile okunup ekranla birebir; model ekranı Node'da çalıştırılan motorla (25 adım × 5 ayar, 100 düzende ulaşma, 9 çubuk) + bağımsız değişmezlerle (başlangıç = kaydırıcı, monotonluk, 0 destekçi → 0 piksel, tuval ekran görüntüsünden parlak piksel sayısı) karşılaştırılır. Ayrıca: **test verisi yüklüyken beş adımın metni veri yokken ile birebir aynı**, veri setinin SchoolLab kullanımından etkilenmediği, gizli sayım, senaryolar arası bağımsız sayım, modül değişiminde kalıcılık / yenilemede silinme, plan .md = `planText`, JSON içeriği, yazdırma görünümü, EN (Türkçe sızıntı yok), 390/1920 px, yazı boyutu/tam ekran/klavye, depolama yalnızca dil tercihi, GET dışı ağ isteği YOK, konsol temiz.
+
+## SİZİN ONAYINIZ GEREKEN / DOĞRULANMAMIŞ
+- **İçerik (senaryolar, strateji metinleri, kırmızı çizgiler, yönerge) bir okul rehberlik uzmanı/çocuk güvenliği uzmanı tarafından İNCELENMEMİŞTİR**; sınıfta kullanılmadan önce incelenmelidir. Modül hiçbir stratejinin işe yaradığını iddia etmez.
+- Yardım hatları: 112/155/156/183 resmî kaynaklara dayanır; **141 için BTK sitesi açılamadı** (robots), yalnızca haber kaynakları var. Numaralar değişebilir; arayüz "resmî siteden doğrulayın" der.
+- Model ekranı motorun Node'daki koşusuyla ve değişmezlerle sınandı; motorun kendisi bağımsız bir yeniden uygulamayla (R/Python) doğrulanmadı.
+- 390 px'te sınıf nabzı grafiğinin x etiketleri kısaltılır (tablo görünümü tam adı verir). Erişilebilirlik denetimi (axe benzeri) henüz yok (adım 13).
+
+## Çalışan
+`node tools/serve.js 8080` → `#/` · `#/research` · `#/dynamics` · `#/threshold` · `#/integrity` · `#/repro` · `#/behavior` · `#/school`. Showcase hâlâ "Geliştirmede".
+
+## Sıradaki iş (sıra)
+10) Showcase · 11) PWA/çevrimdışı · 12) algoritma doğrulamaları (R yok → "doğrulanmadı") · 13) erişilebilirlik + n=200 performans · 14) son belgeler · 15) GitHub sürüm hazırlığı.
+
+## Engeller
+GitHub `bilsemcode/dkk-nexus` erişimi bekleniyor (yerel geliştirme sürüyor; yalnızca yeni depoya push edilecek). R yok → GLMM/lme4 ve `verify_threshold.R` doğrulaması ertelendi.
+
+# (önceki durum — Davranış)
 
 ## Durum
 Geliştirme sırasının 1–8. adımları tamam: Dynamics, marka ana sayfası, Araştırma Merkezi, bağımsız veri yükleme, Eşik Analizi, Bütünlük, ReproLab ve **Davranış** (`#/behavior`, durum 'active'). Birim testleri **130/130**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · **Davranış 197** denetim.

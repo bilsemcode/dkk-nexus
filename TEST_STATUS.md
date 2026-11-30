@@ -1,4 +1,17 @@
-# TEST_STATUS (2026-11-30, yedinci bölüm)
+# TEST_STATUS (2026-11-30, sekizinci bölüm)
+Çalıştırma: `node --test tests/*.test.js` → **144 test, 144 geçti, 0 başarısız** (önceki 130 + SchoolLab 14).
+Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · **SchoolLab 104** denetim; hepsi geçti (`npm run e2e:school` vb.).
+## SchoolLab kapsamı
+- Birim (14): içerik şeması (TR/EN, benzersiz kimlik, odak adımları var), kurgusallık (yalnızca "Kişi A–F"; bağlantı/kullanıcı adı/sayı yok), kişi etiketi/risk puanı alan adı ve sözcüğü yok, yardım hatları kaynaklı (112/141/155/156/183), sayım mantığı (alt/üst sınır, girdiyi değiştirmeme, paylar toplamı 1, destekleyici pay, tahmin farkı), plan sırası ve metni, dışa aktarma (yalnızca toplamlar), model (parametre doğrulama, eşik yayılımı dar ⇒ 0 destekçide yayılma yok — 9 ayar kombinasyonu, belirlenimcilik, destekçi artışı/eşik düşüşü yönü, süpürme tutarlılığı).
+- E2E: yukarıda CHECKPOINT'te. Sayım beklenenleri tıklama senaryosundan Python ile; içerik ve model beklenenleri Node'da kaynak/motor koşusundan (ekran↔kaynak bağlantısı) — motorun bağımsız yeniden uygulaması YOKTUR.
+### Düzeltmeler (şeffaflık)
+- Uygulama bulgusu: eşik yayılımı geniş olunca 0 başlangıç destekçisinde bile yayılma görülüyordu (eşik 0'a kırpılıyor) → yayılım daraltıldı, birim testi eklendi.
+- Uygulama bulguları (e2e): grafik araç düğmesi < 36 px → tahta için 40 px; ortak bileşenlerin rem ölçüleri yazı boyutuyla ölçeklenmiyordu → em.
+- Test hataları: odak rozeti eşlemesi ters kurulmuştu; ekranda gösterilen varsayılan planın dışa aktarıldığı unutulmuştu; boş geçen bir denetim gerçek denetime çevrildi; piksel okuma uygulamanın canvas'ına dokunmadan ekran görüntüsüyle yapıldı (konsol uyarısını tetikliyordu).
+### ÇalıştırılMAMIŞ / eksik
+**R**: `verify_threshold.R` çalıştırılmadı (R yok). GLMM/lme4 uygulanmadı. Çevrimdışı/PWA, erişilebilirlik denetimi (axe benzeri), n=200 tarayıcı performansı, Showcase arayüzü, CI. **SchoolLab içeriğinin uzman incelemesi yapılmadı.**
+
+# (önceki — yedinci bölüm)
 Çalıştırma: `node --test tests/*.test.js` → **130 test, 130 geçti, 0 başarısız** (önceki 107 + Davranış çekirdeği 22 + TR/EN dize paritesi 1).
 Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · **Davranış 197** denetim; hepsi geçti (`npm run e2e:behavior` vb.). Grafik kütüphanesi değişikliklerinden (çubuk etiket sarma, orman/kutu `tableFormat`, ısı haritası) sonra tüm eski takımlar yeniden çalıştırıldı: gerileme yok.
 ## Davranış kapsamı
