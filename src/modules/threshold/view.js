@@ -8,6 +8,7 @@ import { t, getLang } from '../../app/i18n.js';
 import './strings.js';
 import { lineChart, barChart, ticksFor } from '../../ui/charts.js';
 import { fittedCurve, slopeOddsRatio, modelRows, deltaBand, MODEL_ORDER } from '../../core/threshold/present.js';
+import { fewClustersCaution } from '../../core/threshold/caution.js';
 import { buildThresholdExport } from '../../core/io/pipeline.js';
 import { filterList } from '../../core/io/summary.js';
 
@@ -36,6 +37,14 @@ export function mount(host, { store }) {
     h('a', { class: 'btn primary', href: '#/research' }, icon('research', 16), t('thr.empty.cta')));
   const message = (key, cls = '') => h('div', { class: ['banner', cls], role: cls === 'err' ? 'alert' : 'status' }, icon('info', 17), h('div', null, key));
 
+  // Az katılımcı uyarısı: ölçülmüş kalibrasyon tablosundan (core/threshold/caution.js); motor sonucunu değiştirmez
+  function fewBanner(th) {
+    const f = fewClustersCaution(th.clusters); if (!f) return null;
+    const P = { G: int(f.G), R: f.design.repeatsPerLevel, sd: num(f.design.personSd, 1), refG: int(f.ref.G), fc: pct(f.ref.falseCritical, 1), nom: pct(f.nominal, 0), cov: pct(f.ref.coverage95, 1) };
+    const text = t('thr.few', P) + (f.belowRange ? t('thr.few.below', P) : '') + (th.kind === 'nonlinear_supported' ? t('thr.few.verdict') : '') + t('thr.few.src');
+    return h('div', { class: 'banner', role: 'note', 'data-field': 'few-clusters', 'data-level': f.level, 'data-g': String(f.G) }, icon('info', 17), h('div', null, h('b', null, t('thr.few.title') + '. '), text));
+  }
+
   // ——— Sonuç ekranı ———
   function results(ds, an) {
     let dead = false; const sc = an.scoped, th = sc.threshold, charts = [];
@@ -47,7 +56,8 @@ export function mount(host, { store }) {
 
     // Banner'lar
     const banners = [ds.testMode ? h('div', { class: 'banner test', role: 'note' }, icon('experiment', 17), h('div', null, t('thr.test'))) : null,
-      !ds.testMode && ds.channel !== 'real_field' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('thr.unverified'))) : null].filter(Boolean);
+      !ds.testMode && ds.channel !== 'real_field' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('thr.unverified'))) : null,
+      fewBanner(th)].filter(Boolean);
 
     // Kapsam şeridi
     const flt = filterList(an.filters || sc.filters || {}), running = an.status === 'running';

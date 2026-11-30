@@ -1,4 +1,16 @@
-# TEST_STATUS (2026-11-30 gece, onuncu bölüm — PWA/çevrimdışı)
+# TEST_STATUS (2026-12-01, on birinci bölüm — Adım 12 doğrulamalar)
+Çalıştırma: `node --test tests/*.test.js` → **183 test, 183 geçti, 0 başarısız** (önceki 174 + kalibrasyon 9).
+Tarayıcı e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik **83** (+7 az-küme uyarısı) · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58.
+## Kapsam (yeni)
+- `tests/calibration.test.js` (9): `calibration-data.js` ↔ sonuç dosyası üretim güncelliği; sonuç dosyası protokolle tutarlı (3×5 hücre, ≥400 tekrar, başarısız yok); **bulgu** (az kümede yanlış "sapma" nominalin ≥3 MCSE üstünde, 120+ kümede <%8,5, küme arttıkça azalır, eğilim her zaman yakalanır, güç ve kapsama bantları); motor yeniden koşulunca kayıtlı sonuçla uyum (G=60, 4 MCSE tolerans); simülasyon belirlenimciliği; `fewClustersCaution` eşikleri ve referans satırı (aşağıdan en yakın simüle küme); `analyzeThreshold().clusters`; görünüm/dizgiler (TR/EN yer tutucu eşitliği, sabit rakam yok); bağımsızlık (veri/ağ yok).
+- E2E (Eşik +7): 25 katılımcıda uyarı + rakamlar `verify/calibration-results.json`'dan birebir; karar yine motorun kararı; 45 katılımcıda "orta" düzey ve referans 30; 120 katılımcıda uyarı yok; EN çeviri.
+### Dürüstlük notları
+- Birim testlerinin "bulgu" testi, kayıtlı sonuç dosyasının içeriğini sınar (statik) — motoru sınayan kısım ayrı test (yeniden koşu, 4 MCSE). Sonuç dosyası yeniden üretildiğinde bulgular değişirse testler başarısız olur ve belge güncellenmelidir.
+- Simülasyon rakamları Monte Carlo hatası içerir (±%0,8–1,2); belgede gösterilmiştir.
+### ÇalıştırılMAMIŞ / eksik
+R (`verify_threshold.R`), GLMM, küçük-örneklem düzeltmeleri, Safari/Firefox, erişilebilirlik denetimi, n=200 tarayıcı performansı, CI.
+
+# (önceki — onuncu bölüm)
 Çalıştırma: `node --test tests/*.test.js` → **174 test, 174 geçti, 0 başarısız** (önceki 156 + PWA 18).
 Tarayıcı uçtan uca (gerçek Chrome; `node tools/serve.js 8080` açıkken): Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 76 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · **PWA 58** (`npm run e2e:pwa`).
 ## PWA kapsamı

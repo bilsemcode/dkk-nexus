@@ -1,7 +1,7 @@
 // Otomatik üretildi: node tools/build-precache.js — elle düzenlemeyin.
 // Sürüm = dosya içeriklerinin SHA-256 özeti (ilk 12 hane); herhangi bir dosya değişince service worker güncellenir.
 self.NEXUS_PRECACHE = {
- "version": "2f4a91b43d47",
+ "version": "e714acaaba21",
  "files": [
   "assets/favicon.svg",
   "assets/fonts/OFL-Bitter.txt",
@@ -50,6 +50,8 @@ self.NEXUS_PRECACHE = {
   "src/core/stats/linalg.js",
   "src/core/stats/logistic.js",
   "src/core/threshold/analyze.js",
+  "src/core/threshold/calibration-data.js",
+  "src/core/threshold/caution.js",
   "src/core/threshold/present.js",
   "src/modules/behavior/behavior.css",
   "src/modules/behavior/controller.js",

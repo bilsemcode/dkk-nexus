@@ -1,0 +1,405 @@
+{
+ "protocol": {
+  "version": "nexus-calibration/1",
+  "alpha": 0.05,
+  "repeatsPerLevel": 6,
+  "personSd": 0.8,
+  "seed": 20261130,
+  "scenarios": {
+   "null": {
+    "label": "Etki yok",
+    "logits": [
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5,
+     -0.5
+    ]
+   },
+   "linear": {
+    "label": "Logit-doğrusal artış (eşik yok)",
+    "logits": [
+     -1,
+     -0.6,
+     -0.2,
+     0.2,
+     0.6
+    ]
+   },
+   "jump": {
+    "label": "Sıçrama (2/4→3/4 arasında +1,0 logit)",
+    "logits": [
+     -1.2,
+     -1,
+     -0.8,
+     0.4,
+     0.6
+    ]
+   }
+  },
+  "clusters": [
+   20,
+   30,
+   60,
+   120,
+   240
+  ],
+  "repsFull": {
+   "20": 1000,
+   "30": 1000,
+   "60": 1000,
+   "120": 500,
+   "240": 400
+  },
+  "popClusters": 4000,
+  "quick": false
+ },
+ "cells": [
+  {
+   "scenario": "null",
+   "G": 20,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.0015,
+   "verdicts": {
+    "reverse_effect": 34,
+    "monotone_logit_linear": 32,
+    "no_effect": 837,
+    "nonlinear_supported": 97
+   },
+   "trendReject": 0.067,
+   "nonlinReject": 0.099,
+   "criticalVerdict": 0.097,
+   "slopeCoverage95": 0.931,
+   "mcse": {
+    "trendReject": 0.007906389820898032,
+    "nonlinReject": 0.009444522221901964,
+    "criticalVerdict": 0.00935900635751467,
+    "slopeCoverage95": 0.008014923580421711
+   }
+  },
+  {
+   "scenario": "null",
+   "G": 30,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.0015,
+   "verdicts": {
+    "reverse_effect": 30,
+    "monotone_logit_linear": 23,
+    "no_effect": 853,
+    "nonlinear_supported": 94
+   },
+   "trendReject": 0.056,
+   "nonlinReject": 0.099,
+   "criticalVerdict": 0.094,
+   "slopeCoverage95": 0.944,
+   "mcse": {
+    "trendReject": 0.007270763371201128,
+    "nonlinReject": 0.009444522221901964,
+    "criticalVerdict": 0.009228434320078352,
+    "slopeCoverage95": 0.007270763371201131
+   }
+  },
+  {
+   "scenario": "null",
+   "G": 60,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.0015,
+   "verdicts": {
+    "reverse_effect": 19,
+    "monotone_logit_linear": 27,
+    "no_effect": 890,
+    "nonlinear_supported": 64
+   },
+   "trendReject": 0.049,
+   "nonlinReject": 0.065,
+   "criticalVerdict": 0.064,
+   "slopeCoverage95": 0.956,
+   "mcse": {
+    "trendReject": 0.006826346021115542,
+    "nonlinReject": 0.007795832219846705,
+    "criticalVerdict": 0.007739767438366608,
+    "slopeCoverage95": 0.006485676526007139
+   }
+  },
+  {
+   "scenario": "null",
+   "G": 120,
+   "reps": 500,
+   "failed": 0,
+   "populationSlope": 0.0015,
+   "verdicts": {
+    "reverse_effect": 14,
+    "monotone_logit_linear": 9,
+    "no_effect": 446,
+    "nonlinear_supported": 31
+   },
+   "trendReject": 0.052,
+   "nonlinReject": 0.064,
+   "criticalVerdict": 0.062,
+   "slopeCoverage95": 0.942,
+   "mcse": {
+    "trendReject": 0.00992935043192655,
+    "nonlinReject": 0.010945684080951725,
+    "criticalVerdict": 0.010784804124322332,
+    "slopeCoverage95": 0.010453324829928518
+   }
+  },
+  {
+   "scenario": "null",
+   "G": 240,
+   "reps": 400,
+   "failed": 0,
+   "populationSlope": 0.0015,
+   "verdicts": {
+    "reverse_effect": 15,
+    "monotone_logit_linear": 12,
+    "no_effect": 351,
+    "nonlinear_supported": 22
+   },
+   "trendReject": 0.07,
+   "nonlinReject": 0.0575,
+   "criticalVerdict": 0.055,
+   "slopeCoverage95": 0.935,
+   "mcse": {
+    "trendReject": 0.012757350822173075,
+    "nonlinReject": 0.011639775556255371,
+    "criticalVerdict": 0.011399013115177999,
+    "slopeCoverage95": 0.012326293035621046
+   }
+  },
+  {
+   "scenario": "linear",
+   "G": 20,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.3471,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 897,
+    "no_effect": 0,
+    "nonlinear_supported": 103
+   },
+   "trendReject": 1,
+   "nonlinReject": 0.103,
+   "criticalVerdict": 0.103,
+   "slopeCoverage95": 0.94,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0.009612023720320296,
+    "criticalVerdict": 0.009612023720320296,
+    "slopeCoverage95": 0.007509993342207438
+   }
+  },
+  {
+   "scenario": "linear",
+   "G": 30,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.3471,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 923,
+    "no_effect": 0,
+    "nonlinear_supported": 77
+   },
+   "trendReject": 1,
+   "nonlinReject": 0.077,
+   "criticalVerdict": 0.077,
+   "slopeCoverage95": 0.922,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0.00843036179532053,
+    "criticalVerdict": 0.00843036179532053,
+    "slopeCoverage95": 0.008480330182251158
+   }
+  },
+  {
+   "scenario": "linear",
+   "G": 60,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.3471,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 937,
+    "no_effect": 0,
+    "nonlinear_supported": 63
+   },
+   "trendReject": 1,
+   "nonlinReject": 0.063,
+   "criticalVerdict": 0.063,
+   "slopeCoverage95": 0.956,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0.007683163410991596,
+    "criticalVerdict": 0.007683163410991596,
+    "slopeCoverage95": 0.006485676526007139
+   }
+  },
+  {
+   "scenario": "linear",
+   "G": 120,
+   "reps": 500,
+   "failed": 0,
+   "populationSlope": 0.3471,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 474,
+    "no_effect": 0,
+    "nonlinear_supported": 26
+   },
+   "trendReject": 1,
+   "nonlinReject": 0.052,
+   "criticalVerdict": 0.052,
+   "slopeCoverage95": 0.936,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0.00992935043192655,
+    "criticalVerdict": 0.00992935043192655,
+    "slopeCoverage95": 0.01094568408095172
+   }
+  },
+  {
+   "scenario": "linear",
+   "G": 240,
+   "reps": 400,
+   "failed": 0,
+   "populationSlope": 0.3471,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 376,
+    "no_effect": 0,
+    "nonlinear_supported": 24
+   },
+   "trendReject": 1,
+   "nonlinReject": 0.06,
+   "criticalVerdict": 0.06,
+   "slopeCoverage95": 0.955,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0.011874342087037916,
+    "criticalVerdict": 0.011874342087037916,
+    "slopeCoverage95": 0.010365206220813944
+   }
+  },
+  {
+   "scenario": "jump",
+   "G": 20,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.4429,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 349,
+    "no_effect": 0,
+    "nonlinear_supported": 651
+   },
+   "trendReject": 1,
+   "nonlinReject": 0.651,
+   "criticalVerdict": 0.651,
+   "slopeCoverage95": 0.935,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0.01507312177354114,
+    "criticalVerdict": 0.01507312177354114,
+    "slopeCoverage95": 0.0077958322198467015
+   }
+  },
+  {
+   "scenario": "jump",
+   "G": 30,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.4429,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 192,
+    "no_effect": 0,
+    "nonlinear_supported": 808
+   },
+   "trendReject": 1,
+   "nonlinReject": 0.808,
+   "criticalVerdict": 0.808,
+   "slopeCoverage95": 0.941,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0.01245536029185828,
+    "criticalVerdict": 0.01245536029185828,
+    "slopeCoverage95": 0.007451107300260817
+   }
+  },
+  {
+   "scenario": "jump",
+   "G": 60,
+   "reps": 1000,
+   "failed": 0,
+   "populationSlope": 0.4429,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 18,
+    "no_effect": 0,
+    "nonlinear_supported": 982
+   },
+   "trendReject": 1,
+   "nonlinReject": 0.982,
+   "criticalVerdict": 0.982,
+   "slopeCoverage95": 0.94,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0.004204283529925166,
+    "criticalVerdict": 0.004204283529925166,
+    "slopeCoverage95": 0.007509993342207438
+   }
+  },
+  {
+   "scenario": "jump",
+   "G": 120,
+   "reps": 500,
+   "failed": 0,
+   "populationSlope": 0.4429,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 0,
+    "no_effect": 0,
+    "nonlinear_supported": 500
+   },
+   "trendReject": 1,
+   "nonlinReject": 1,
+   "criticalVerdict": 1,
+   "slopeCoverage95": 0.924,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0,
+    "criticalVerdict": 0,
+    "slopeCoverage95": 0.01185107590052481
+   }
+  },
+  {
+   "scenario": "jump",
+   "G": 240,
+   "reps": 400,
+   "failed": 0,
+   "populationSlope": 0.4429,
+   "verdicts": {
+    "reverse_effect": 0,
+    "monotone_logit_linear": 0,
+    "no_effect": 0,
+    "nonlinear_supported": 400
+   },
+   "trendReject": 1,
+   "nonlinReject": 1,
+   "criticalVerdict": 1,
+   "slopeCoverage95": 0.945,
+   "mcse": {
+    "trendReject": 0,
+    "nonlinReject": 0,
+    "criticalVerdict": 0,
+    "slopeCoverage95": 0.011399013115178002
+   }
+  }
+ ],
+ "elapsedSec": 26
+}

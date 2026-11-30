@@ -1,4 +1,8 @@
 # CHANGELOG
+## [0.1.0-dev] — 2026-12-01 (on birinci bölüm)
+- Eklendi: **simülasyonla kalibrasyon** `verify/calibration.js` (+ `calibration-results.json`), `docs/DOGRULAMA.md` (doğrulama katmanları, ölçülmüş sınırlar, doğrulanmayanlar).
+- Eklendi: Eşik ekranında **az katılımcı uyarısı** (`src/core/threshold/caution.js`, `calibration-data.js` — otomatik üretilir); `analyzeThreshold` sonucuna `clusters` alanı (additif; sonuçlar değişmedi).
+- Eklendi: `tests/calibration.test.js` (9), Eşik e2e +7; `npm run calibrate`.
 ## [0.1.0-dev] — 2026-11-30 (onuncu bölüm)
 - Eklendi: **PWA/çevrimdışı**: `manifest.webmanifest`, simgeler, `sw.js` + `sw-precache.js` (üretici: `tools/build-precache.js`, `npm run precache`), `src/app/pwa.js` (durum bloğu, çevrimdışı rozeti, güncelleme/kurulum/temizleme), `docs/CEVRIMDISI.md`.
 - Eklendi: `tests/pwa.test.js` (18), `tools/e2e/pwa.e2e.py` (58), `npm run e2e:pwa`.

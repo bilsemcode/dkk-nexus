@@ -210,6 +210,26 @@ with sync_playwright() as p:
     pg.click('.nav-item[href="#/research"]'); pg.click('[data-fid=a-remove]'); pg.click('[data-fid=cf-yes]'); pg.wait_for_selector('.drop'); pg.click('.nav-item[href="#/threshold"]'); pg.wait_for_selector('.thr-empty')
     check('veri kaldırılınca Eşik analizi boş duruma döner', pg.locator('.thr table').count() == 0 and pg.locator('.thr .verdict').count() == 0)
 
+    # 7d) az katılımcı uyarısı: rakamlar kalibrasyon sonuç dosyasından (simülasyon çıktısı) bağımsız okunur; sabit yazılmaz
+    CAL = json.load(open(__file__.rsplit('/tools/', 1)[0] + '/verify/calibration-results.json', encoding='utf-8')); cal = {(c['scenario'], c['G']): c for c in CAL['cells']}
+    def tr_pct(x, d=1): return f"{x * 100:.{d}f}".replace('.', ',') + '%'
+    text, recs = make({0: .10, 1: .12, 2: .15, 3: .70, 4: .75}, n_p=25); upload('az-katilimci.csv', text)
+    few = pg.locator('[data-field=few-clusters]'); ft = few.inner_text() if few.count() else ''
+    ref = 20; fc = max(cal[('linear', ref)]['criticalVerdict'], cal[('null', ref)]['criticalVerdict'])
+    check('25 katılımcı: "Az katılımcı" uyarısı görünür ve katılımcı sayısı doğru (25)', few.count() == 1 and 'Az katılımcı' in ft and 'Yalnızca 25 katılımcı' in ft and pg.get_attribute('[data-field=few-clusters]', 'data-g') == '25', ft[:200])
+    check('uyarıdaki rakamlar kalibrasyon sonuç dosyasıyla birebir (referans 20 katılımcı; yanlış sapma oranı, kapsama)', f'{ref} katılımcıda' in ft and tr_pct(fc) in ft and tr_pct(cal[('linear', ref)]['slopeCoverage95']) in ft, (ft, tr_pct(fc)))
+    check('uyarı yalnızca bağlam verir: karar yine motorun kararı (sıçrama → sapma desteklenmektedir) ve uyarıda "yanlış-pozitif olabilir" notu', pg.get_attribute('.thr .verdict', 'data-kind') == 'nonlinear_supported' and 'yanlış-pozitif olabilir' in ft)
+    check('uyarı kaynağı ve tasarım sınırı belirtilir', 'verify/calibration.js' in ft and 'başka tasarımlarda değişebilir' in ft)
+    text, recs = make({0: .10, 1: .12, 2: .15, 3: .70, 4: .75}, n_p=45); upload('orta-katilimci.csv', text); ft = pg.inner_text('[data-field=few-clusters]'); ref = 30
+    check('45 katılımcı: uyarı "orta" düzeyde, referans 30 katılımcı (aşağıdan en yakın)', pg.get_attribute('[data-field=few-clusters]', 'data-level') == 'moderate' and '30 katılımcıda' in ft and tr_pct(max(cal[('linear', ref)]['criticalVerdict'], cal[('null', ref)]['criticalVerdict'])) in ft, ft[:240])
+    text, recs = make({0: .10, 1: .12, 2: .15, 3: .70, 4: .75}, n_p=120); upload('cok-katilimci.csv', text)
+    check('120 katılımcı: az-küme uyarısı yok', pg.locator('[data-field=few-clusters]').count() == 0)
+    pg.click('.seg button:has-text("EN")'); pg.wait_for_selector('.thr h1:has-text("Threshold Analysis")')
+    text, recs = make({0: .10, 1: .12, 2: .15, 3: .70, 4: .75}, n_p=25); pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('input[type=file]', state='attached'); pg.set_input_files('input[type=file]', files=[{'name': 'few-en.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
+    pg.wait_for_function("document.querySelector('.st-done') !== null && !document.querySelector('.st-running')", timeout=30000); pg.wait_for_timeout(700); pg.click('.nav-item[href="#/threshold"]'); pg.wait_for_selector('[data-field=few-clusters]', timeout=15000); ft = pg.inner_text('[data-field=few-clusters]')
+    check('EN: uyarı İngilizce, ondalık nokta, Türkçe kalıntı yok', 'There are only 25 participants' in ft and f"{fc * 100:.1f}%" in ft and re.search(r'[çğıöşüÇĞİÖŞÜ]|katılımcı', ft) is None, ft[:240])
+    pg.click('.seg button:has-text("TR")'); pg.wait_for_selector('.thr h1:has-text("Eşik Analizi")'); pg.wait_for_timeout(300)
+
     # 8) mobil ve akıllı tahta genişlikleri
     mp = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2).new_page(); mp.goto(BASE + '/#/research'); mp.wait_for_selector('.drop'); mp.click('[data-fid=test]'); mp.wait_for_selector('.st-done', timeout=30000)
     mp.evaluate("location.hash = '#/threshold'"); mp.wait_for_selector('.thr-grid .verdict'); mp.wait_for_selector('.thr .chart svg'); mp.wait_for_timeout(1000)

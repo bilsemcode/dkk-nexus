@@ -18,7 +18,8 @@
     "e2e:school": "python3 -I tools/e2e/school.e2e.py",
     "e2e:showcase": "python3 -I tools/e2e/showcase.e2e.py",
     "precache": "node tools/build-precache.js",
-    "e2e:pwa": "python3 -I tools/e2e/pwa.e2e.py"
+    "e2e:pwa": "python3 -I tools/e2e/pwa.e2e.py",
+    "calibrate": "node verify/calibration.js"
   },
   "license": "UNLICENSED"
 }

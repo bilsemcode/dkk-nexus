@@ -1,4 +1,28 @@
-# CHECKPOINT (2026-11-30 gece — PWA/çevrimdışı tamamlandı, Adım 11)
+# CHECKPOINT (2026-12-01 — Adım 12 algoritma doğrulamaları: kalibrasyon + az-küme uyarısı)
+
+## Durum
+1–11 tamam ve push'landı (son push'lanan: 6134f93 PWA). Adım 12 (algoritma doğrulamaları) yerelde tamam, commit/push bekliyor. Sırada 13 (erişilebilirlik + n=200 performans), 14 (son belgeler), 15 (v1.0.0 hazırlığı). GitHub: `bilsemcode/dkk-nexus` (private), force yok, eski depoya dokunulmaz.
+Birim **183/183**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik **83** · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58.
+
+## Adım 12 (özet) — ayrıntı: docs/DOGRULAMA.md
+- Mevcut doğrulama katmanları envanterlendi (tekrar yapılmadı): K1 bilinen-cevaplı birim testleri, K2 bağımsız uygulamalar (scipy BFGS, ReproLab Python paketi 62 nicelik, e2e'lerde numpy/scipy/hashlib karşılaştırmaları).
+- **Yeni (K3): simülasyonla kalibrasyon** — `verify/calibration.js` (belirlenimci, ~30 sn; araştırma verisi YOK): karar kuralı bilinen gerçekle sınandı (etki yok / logit-doğrusal / sıçrama × 20–240 katılımcı). **Bulgu:** az kümede (20–30 katılımcı) yanlış "doğrusallıktan sapma/kritik geçiş" oranı ≈%8–10 (nominal %5); 60'ta ≈%6; 120+ ≈%5–6. Güç: 20 katılımcıda ≈%65, 60'ta ≈%98. Eğim aralığı kapsaması %92–96.
+- **Eşik ekranı az-küme uyarısı** (küme < 100): rakamlar `src/core/threshold/calibration-data.js` içinde sonuç dosyasından ÜRETİLİR (elle yazılmaz; testle güncelliği denetlenir); motor sonucu DEĞİŞMEZ. `analyzeThreshold` sonucuna `clusters` alanı eklendi (additif).
+- Doğrulanmayanlar belgede açıkça: R/lme4/GLMM, R ile bootstrap, gerçek veri, Dynamics validasyonu, Chrome dışı tarayıcılar, okul metni uzman incelemesi.
+- Küçük örneklem düzeltmesi (t/F referansı, CR2) UYGULANMADI ve denenmedi — gelecek iş (motorun çıktısını değiştireceğinden onay/regresyon gerektirir).
+
+## DOĞRULANMAMIŞ / SINIRLAR
+- Kalibrasyon yalnızca ölçülen tasarım için geçerlidir (koşul başına 6 tekrar, katılımcı SD 0,8, belirli efekt boyutları). Uyarıdaki rakamlar o tasarımın rakamlarıdır ve uyarı metni bunu söyler.
+- Az-küme uyarısının nedeni (CR1'in az kümedeki davranışı) bu çalışmada ayrıca sınanmadı; yalnızca davranış ölçüldü.
+- R ortamı yok → `verify_threshold.R` çalıştırılmadı; GLMM yok.
+
+## Çalışan
+`node tools/serve.js 8080`; `npm run calibrate` (kalibrasyonu yeniden üretir ve `calibration-data.js`'i yazar → ardından `npm run precache`); `npm run precache` (src/assets/sw değişince).
+
+## Sıradaki iş
+13) erişilebilirlik denetimi (klavye/odak/aria/kontrast, axe benzeri elle+otomatik) + n=200 tarayıcı performansı · 14) son belgeler · 15) v1.0.0 hazırlığı.
+
+# (önceki durum — PWA/çevrimdışı tamamlandı, Adım 11)
 
 ## Durum
 1–11. adımlar tamam; sırada 12 (algoritma doğrulamaları), 13 (erişilebilirlik + n=200 performans), 14 (son belgeler), 15 (v1.0.0 hazırlığı). GitHub: `bilsemcode/dkk-nexus` (private) `origin/main`; son push'lanan commit 30df65e (Vitrin). PWA değişiklikleri commit edilir/push'lanır (force yok; eski depoya dokunulmaz).

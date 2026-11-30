@@ -125,9 +125,9 @@ export function verdictKind(slope, nonlin, alpha = 0.05) {
 // Karar kuralı: logit ölçeğinde doğrusallıktan sapma (küme-sağlam Wald, α=0,05) desteklenmedikçe kritik geçiş raporlanmaz.
 export function analyzeThreshold(rows, { B = 1000, seed = 12345, alpha = 0.05 } = {}) {
   const problems = validateRows(rows);
-  const cells = cellSummary(rows);
+  const cells = cellSummary(rows), clusters = new Set(rows.map(r => r.participant_code)).size; // katılımcı (küme) sayısı: az kümede Wald sınaması fazla sık reddeder (caution.js)
   if (cells.some(c => c.n === 0)) { // en az bir koşulda hiç gözlem yok: model kurulamaz
-    return { kind: 'insufficient_data', verdict: 'Analiz için yeterli veri yok: ' + (problems.join('; ') || 'koşul hücresi boş'), problems, cells, observedIncrements: [], models: null, slope: null, nonlinearity: null, transitions: [], bootstrap: null, limitations: LIMITATIONS, alpha };
+    return { kind: 'insufficient_data', verdict: 'Analiz için yeterli veri yok: ' + (problems.join('; ') || 'koşul hücresi boş'), problems, cells, observedIncrements: [], models: null, slope: null, nonlinearity: null, transitions: [], bootstrap: null, limitations: LIMITATIONS, alpha, clusters };
   }
   const cmp = compareModels(rows);
   const boot = problems.some(p => p.startsWith('yetersiz')) ? null : clusterBootstrap(rows, { B, seed });
@@ -142,5 +142,5 @@ export function analyzeThreshold(rows, { B = 1000, seed = 12345, alpha = 0.05 } 
     verdict = 'Logit ölçeğinde doğrusallıktan sapma desteklenmektedir (küme-sağlam Wald p=' + cmp.nonlinearity.p.toExponential(2) + '). En büyük gözlenen artış ' + observedIncrements.reduce((a, b) => (b.diff > a.diff ? b : a)).from + '/4→' + (observedIncrements.reduce((a, b) => (b.diff > a.diff ? b : a)).to) + '/4 aralığındadır'
       + (top ? ` ve bootstrap tekrarlarının %${(100 * top[0].frequency).toFixed(0)}’inde en büyük artış ${top[0].from}/4→${top[0].to}/4 olmuştur.` : '.') + ' Bu, tek başına bir kritik kütle mekanizmasını veya belirli bir eşik değerini kanıtlamaz.';
   }
-  return { kind, verdict, problems, cells, observedIncrements, ...cmp, bootstrap: boot, limitations: LIMITATIONS, alpha };
+  return { kind, verdict, problems, cells, observedIncrements, ...cmp, bootstrap: boot, limitations: LIMITATIONS, alpha, clusters };
 }
