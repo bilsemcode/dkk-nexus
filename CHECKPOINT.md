@@ -1,7 +1,7 @@
 # CHECKPOINT (2026-12-01 — Adım 14–15: son belgeler + 1.0.0-rc.1 aday sürümü)
 
 ## Durum
-1–13 tamam ve push'landı (13: 792b402). **Adım 14 (son belgeler) ve 15 (v1.0.0 hazırlığı) yerelde tamam → `1.0.0-rc.1` aday sürümü** (commit + etiket `v1.0.0-rc.1` bu bölümün sonunda). **Kararlı `v1.0.0` OLUŞTURULMADI:** `docs/SURUM_KONTROL_LISTESI.md`'deki zorunlu maddeler açık (R ile bağımsız doğrulama/GLMM yok; proje ekibi işleri; okul rehberlik uzmanı incelemesi; lisans kararı). GitHub: `bilsemcode/dkk-nexus` (private), force yok, eski depoya dokunulmaz.
+1–13 tamam ve push'landı (13: 792b402). **Adım 14 (son belgeler) ve 15 (v1.0.0 hazırlığı) yerelde tamam → `1.0.0-rc.1` aday sürümü** (commit 1de940d push'landı). Etiket `v1.0.0-rc.1` **yalnızca yerelde** var: etiket push'u HTTP 403 verdi (oturumun GitHub izni etiket oluşturmuyor olabilir; dolanılmadı). GitHub'da Releases → rc.1 etiketini 1de940d üzerinde elle oluşturmak ya da etiket iznini açmak gerekir. **Kararlı `v1.0.0` OLUŞTURULMADI:** `docs/SURUM_KONTROL_LISTESI.md`'deki zorunlu maddeler açık (R ile bağımsız doğrulama/GLMM yok; proje ekibi işleri; okul rehberlik uzmanı incelemesi; lisans kararı). GitHub: `bilsemcode/dkk-nexus` (private), force yok, eski depoya dokunulmaz.
 Birim **183/183**; Chrome e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 83 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58 · Erişilebilirlik 135; performans 54 ölçüm.
 
 ## Adım 14–15 (özet)
