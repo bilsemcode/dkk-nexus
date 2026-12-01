@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..');
 const DIRS = ['src', 'assets'];
-const FILES = ['index.html', 'manifest.webmanifest'];
+const FILES = ['index.html', 'manifest.webmanifest', 'deney/index.html']; // deney: katılımcı ekranı (yayında önizleme/test kopyası, tools/build-site.mjs)
 export const OUT = 'sw-precache.js';
 
 function walk(dir, out) {
@@ -25,7 +25,8 @@ function walk(dir, out) {
 export function buildPrecache(root = ROOT) {
   const files = [...FILES, ...DIRS.flatMap(d => walk(d, []))].filter(f => fs.existsSync(path.join(root, f))).sort();
   const hash = crypto.createHash('sha256');
-  hash.update('sw.js\0'); hash.update(fs.readFileSync(path.join(root, 'sw.js'))); hash.update('\0'); // service worker mantığı değişince de sürüm değişir (sw.js listede değildir)
+  hash.update('sw.js\0'); hash.update(fs.readFileSync(path.join(root, 'sw.js'))); hash.update('\0');
+  const site = path.join(root, 'tools/build-site.mjs'); if (fs.existsSync(site)) { hash.update('build-site\0'); hash.update(fs.readFileSync(site)); hash.update('\0'); } // yayın dönüşümü (deney önizlemesi) değişince de sürüm değişir // service worker mantığı değişince de sürüm değişir (sw.js listede değildir)
   for (const f of files) { hash.update(f + '\0'); hash.update(fs.readFileSync(path.join(root, f))); hash.update('\0'); }
   const version = hash.digest('hex').slice(0, 12);
   const body = `// Otomatik üretildi: node tools/build-precache.js — elle düzenlemeyin.\n// Sürüm = dosya içeriklerinin SHA-256 özeti (ilk 12 hane); herhangi bir dosya değişince service worker güncellenir.\nself.NEXUS_PRECACHE = ${JSON.stringify({ version, files }, null, 1)};\n`;

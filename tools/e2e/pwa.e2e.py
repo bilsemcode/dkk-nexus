@@ -42,7 +42,7 @@ with sync_playwright() as p:
     check('tek sürümlü önbellek var: dkk-nexus-<sürüm>', list(cs.keys()) == ['dkk-nexus-' + VER], list(cs.keys()))
     got = sorted(u.replace(BASE + '/', '') for u in cs['dkk-nexus-' + VER])
     check('önbellek = liste (eksik/fazla dosya yok)', got == sorted(FILES), (set(got) ^ set(FILES)))
-    check('önbellekte test verisi/.xlsx/.csv/eski sayfa yok', not any(re.search(r'test-data|\.xlsx|\.csv|deney/|arastirmaci|mobil|docs/', u) for u in got))
+    check('önbellekte test verisi/.xlsx/.csv/eski sayfa yok', not any(re.search(r'test-data|\.xlsx|\.csv|arastirmaci|mobil|docs/', u) for u in got))
     check('sürüm özetleri: listedeki sürüm 12 haneli onaltılık', re.fullmatch(r'[0-9a-f]{12}', VER) is not None)
     check('service worker kapsamı kök; sayfa service worker tarafından denetleniyor', pg.evaluate("(async()=>{const r=await navigator.serviceWorker.getRegistration();return !!navigator.serviceWorker.controller && r.scope === location.origin + '/'})()"))
     check('çevrimiçi iken "Çevrimdışı" rozeti gizli', not pg.locator('[data-field=offline-chip]').is_visible())
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     upload(pg); H_ONLINE = integrity_hash(pg)
     check('çevrimiçi SHA-256 (64 onaltılık)', re.fullmatch(r'[0-9a-f]{64}', H_ONLINE) is not None, H_ONLINE)
     L0 = len(reqs)
-    r = pg.goto(BASE + '/deney/'); check('eski sayfa (deney/) service worker tarafından sunulmaz', r is not None and not r.from_service_worker)
+    r = pg.goto(BASE + '/deney/'); check('deney/ önbellek listesinde: service worker sunar', r is not None and r.from_service_worker)
     r = pg.goto(BASE + '/arastirmaci/'); check('eski sayfa (arastirmaci/) service worker tarafından sunulmaz', r is not None and not r.from_service_worker); pg.wait_for_timeout(500); L1 = len(reqs)
     pg.goto(BASE + '/'); ready(pg)
 
@@ -96,11 +96,12 @@ with sync_playwright() as p:
     check('çevrimdışı test veri seti: "okunamadı" iletisi, veri seti yüklenmedi', 'okunamadı' in pg.inner_text('.banner.err') and 'Yok' in pg.inner_text('.chip.dataset'), pg.inner_text('.banner.err'))
     new = [l for l in logs[k0:] if 'ERR_INTERNET_DISCONNECTED' in l or 'Failed to fetch' in l]; rest = [l for l in logs[n_logs:] if l not in new and 'ERR_INTERNET_DISCONNECTED' not in l]
     check('çevrimdışı oturumda beklenen dışı konsol hatası yok', rest == [], rest[:3])
-    # eski sayfalar çevrimdışı önbellekten gelmez (ağ yok → açılamaz)
-    try: pg.goto(BASE + '/deney/', timeout=8000); served = True
+    # deney/ önbellek listesinde: çevrimdışı açılır (depodaki kaynak yerel sahte uç noktayı dener; o istekler bu denetimin dışında)
+    L2 = len(reqs)
+    try: pg.goto(BASE + '/deney/', timeout=8000); pg.wait_for_selector('#start', timeout=5000); served = True
     except Exception as e: served = False
-    check('çevrimdışı eski sayfa (deney/) önbellekten sunulmaz (açılamaz)', not served)
-    ctx.set_offline(False); pg.goto(BASE + '/'); ready(pg)
+    check('çevrimdışı deney/ önbellekten açılır', served)
+    ctx.set_offline(False); pg.goto(BASE + '/'); ready(pg); L3 = len(reqs)
 
     # 5) yerelleştirme
     pg.click('.seg button:has-text("EN")'); pg.wait_for_selector('.pwa-label:has-text("Ready offline")')
@@ -119,7 +120,7 @@ with sync_playwright() as p:
     pg.goto(BASE + '/'); pg.reload(); ready(pg)
 
     # 7) ağ ve konsol
-    reqs_app = reqs[:L0] + reqs[L1:]   # eski sayfaların kendi (sahte uç nokta) istekleri bu denetimin dışında
+    reqs_app = reqs[:L0] + reqs[L1:L2] + reqs[L3:]   # eski sayfaların / deney kaynağının kendi (sahte uç nokta) istekleri bu denetimin dışında
     ext = [u for m_, u in reqs_app if not u.startswith(BASE + '/') and not u.startswith('data:') and not u.startswith('blob:')]
     check('dış adrese istek yok (yalnızca 127.0.0.1:8080)', ext == [], ext[:5])
     nong = [(m_, u) for m_, u in reqs_app if m_ != 'GET']
@@ -139,7 +140,7 @@ with sync_playwright() as p:
     # 9) güncelleme akışı — geçici kopya sunucuda (8091)
     tmp = tempfile.mkdtemp(prefix='pwa-e2e-'); app = os.path.join(tmp, 'app'); os.makedirs(os.path.join(app, 'tools'))
     for f in ['index.html', 'manifest.webmanifest', 'sw.js', 'sw-precache.js', 'package.json']: shutil.copy(os.path.join(ROOT, f), app)
-    for d in ['src', 'assets']: shutil.copytree(os.path.join(ROOT, d), os.path.join(app, d))
+    for d in ['src', 'assets', 'deney']: shutil.copytree(os.path.join(ROOT, d), os.path.join(app, d))
     for f in ['serve.js', 'build-precache.js']: shutil.copy(os.path.join(ROOT, 'tools', f), os.path.join(app, 'tools'))
     srv = subprocess.Popen(['node', os.path.join(app, 'tools', 'serve.js'), '8091'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1.2)
     def bump(tag):

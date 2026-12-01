@@ -1,4 +1,7 @@
 # CHANGELOG
+## [1.0.0-rc.2-dev] — 2026-12-01 (yayın: deney ekranı)
+- Canlı yayında `deney/` 404 veriyordu: deney ekranı yayın paketine test modunda (kayıt gönderilmez) eklendi; çevrimdışı önbelleğe alındı; canlı teste deney kontrolleri eklendi. CI'daki üretim-izolasyon taraması çakışması giderildi.
+
 ## [1.0.0-rc.2-dev] — 2026-12-01 (UI/UX turu)
 - Arayüz: Araştırma Merkezi gösterge paneli; Eşik ilk ekranda sonuç+grafik, ayrıntılar sekmelerde; Davranış sekmeleri; Dinamikler jüri karşılaştırma düğmesi + strateji karşılaştırma şeridi; Bütünlük/ReproLab tıklanabilir denetim hattı; SchoolLab renkli kartlar ve büyük hedefler; Vitrin'de jüri yerleşim seçimi; mobil başlık/uzun açıklama iyileştirmeleri. Ortak bileşenler: `src/ui/tabs.js`, `src/ui/track.js`.
 - PWA: SW engellenen ortamlarda (claude.ai önizlemesi, 403) anlaşılır bilgi; altyapı değişmedi.

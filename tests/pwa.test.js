@@ -25,7 +25,7 @@ test('önbellek listesi: uygulama kabuğu var; eski sayfalar, test verisi, belge
     assert.ok(SET.has(f), f + ' listede yok');
   for (const m of ['home', 'research', 'threshold', 'integrity', 'repro', 'behavior', 'school', 'showcase', 'dynamics']) assert.ok(SET.has(`src/modules/${m}/view.js`), m + ' görünümü listede yok');
   for (const w of ['research/worker.js', 'repro/worker.js', 'dynamics/worker.js']) assert.ok(SET.has('src/modules/' + w), w);
-  const bad = files.filter(f => !/^(src|assets)\//.test(f) && !['index.html', 'manifest.webmanifest'].includes(f));
+  const bad = files.filter(f => !/^(src|assets)\//.test(f) && !['index.html', 'manifest.webmanifest', 'deney/index.html'].includes(f));
   assert.deepEqual(bad, [], 'listede beklenmeyen dosya');
   assert.ok(!files.some(f => /test-data|fixtures|\.xlsx$/i.test(f)), 'önbellekte test verisi/veri dosyası yok');
   for (const f of files) assert.ok(exists(f), f + ' diskte yok');
@@ -134,11 +134,11 @@ test('SW fetch: listedeki GET önbellekten gelir (ağ yok); gezinme `/` ve `/ind
   assert.equal(sw.net.length, 0, 'çevrimdışı iken ağa gidilmez');
 });
 
-test('SW fetch: listede olmayan, POST, çapraz-kaynak ve eski sayfalar ELE ALINMAZ (araya girilmez)', async () => {
+test('SW fetch: listede olmayan, POST, çapraz-kaynak ve eski sayfalar ELE ALINMAZ; deney/ (listede) dizin adresinden index.html sunulur', async () => {
   const sw = makeSw(ORIGIN); await sw.install();
-  for (const u of ['arastirmaci/index.html', 'deney/', 'mobil.html', 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx', 'sw.js', 'sw-precache.js', 'docs/BILIMSEL_DENETIM.md', 'api/kaydet', 'src/yok.js'])
+  for (const u of ['arastirmaci/index.html', 'mobil.html', 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx', 'sw.js', 'sw-precache.js', 'docs/BILIMSEL_DENETIM.md', 'api/kaydet', 'src/yok.js'])
     assert.equal((await sw.fetch(ORIGIN + u)).handled, false, u);
-  assert.equal((await sw.fetch(ORIGIN + 'deney/', { mode: 'navigate' })).handled, false, 'eski sayfa gezintisi');
+  const dn = await sw.fetch(ORIGIN + 'deney/', { mode: 'navigate' }); assert.equal(dn.handled, true, 'deney gezintisi önbellekten'); assert.equal((await sw.fetch(ORIGIN + 'deney/index.html')).handled, true);
   assert.equal((await sw.fetch(ORIGIN + 'arastirmaci/', { mode: 'navigate' })).handled, false);
   assert.equal((await sw.fetch(ORIGIN + 'src/app/main.js', { method: 'POST' })).handled, false);
   assert.equal((await sw.fetch(ORIGIN, { method: 'PUT', mode: 'navigate' })).handled, false);

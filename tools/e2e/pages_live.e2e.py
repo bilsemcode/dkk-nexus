@@ -1,6 +1,7 @@
 # Yayın adresinde PWA doğrulaması (gerçek Chrome). Kullanım: python3 -I tools/e2e/pages_live.e2e.py https://<kullanıcı>.github.io/dkk-nexus/
 # Sınanan: HTTPS, sw.js 200 + JavaScript MIME, manifest MIME, alt dizin (base path) uyumu, kayıt kapsamı = yayın kökü, sayfanın SW tarafından
 # denetlenmesi, önbellek = liste, Chrome kurulabilirlik denetimi, çevrimdışı yeniden yükleme ve modüllerin çevrimdışı açılması, dış istek yok;
+# deney ekranı (test modu: kayıt gönderilmez; masaüstü + mobil, akış alıştırmadan ilk senaryoya kadar);
 # sentetik test Excel'inin sunucudan okunması ve dosya olarak yüklenmesi, şablon/sonuç dosyası indirme, tüm modüllerin veriyle açılması.
 import sys, json, time, os, tempfile
 from urllib.request import urlopen, Request
@@ -59,14 +60,32 @@ with sync_playwright() as p:
     check('dosya indirme: Eşik analizi dışa aktarımı', d.value.suggested_filename.endswith('.json'))
     for route, sel in [('integrity', '.igr code.hash'), ('repro', '.rpl-status [data-state=done]'), ('behavior', '.beh-stack'), ('dynamics', '.net-panel canvas'), ('school', '.sl'), ('showcase', '.sh')]:
         pg.goto(URL + '#/' + route); pg.wait_for_selector(sel, timeout=120000, state='attached'); check(f'veriyle açılır: #/{route}', pg.locator(sel).count() > 0)
+    # Deney ekranı (test modu): sunucuya/veri tabanına istek yok; akış çalışır; mobil düzen taşmaz
+    st, ct, dbody = head('deney/'); dtext = dbody.decode('utf-8', 'replace')
+    check('deney/: 200, test bandı var, üretim/mock uç noktası yok', st == 200 and 'data-preview="test"' in dtext and '127.0.0.1' not in dtext and 'script.google' not in dtext and 'supabase.co' not in dtext, (st, ct))
+    def run_deney(page, label):
+        before = len(reqs); page.goto(URL + 'deney/'); page.wait_for_selector('#start.active'); page.wait_for_selector('[data-preview=test]')
+        page.select_option('#grade', '9'); page.check('#consent'); page.click('#startBtn')
+        for i in range(2):
+            page.wait_for_selector('#practice.active #practiceChoices button', timeout=30000); page.locator('#practiceChoices button').first.click(); page.wait_for_timeout(900)
+        page.wait_for_selector('#study.active #choices button', timeout=45000); page.locator('#choices button').first.click()
+        page.wait_for_function("document.querySelector('#progressText').textContent.trim().startsWith('2')", timeout=30000)
+        new = reqs[before:]; bad = [u for u in new if not u.startswith(origin + '/') and not u.startswith('data:') and not u.startswith('blob:')]
+        check(f'deney ({label}): alıştırma → katılımcı kodu → 1. senaryo yanıtlandı (2/30); ağa/sunucuya istek yok', not bad, bad[:3])
+        return page
+    origin = '/'.join(URL.split('/')[:3])
+    run_deney(pg, 'masaüstü')
+    mctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); mp = mctx.new_page(); mctx.on('request', lambda r: reqs.append(r.url)); mp.on('pageerror', lambda e: errs.append('deney-mobil: ' + str(e)))
+    run_deney(mp, 'mobil 390 px')
+    ov = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); check(f'deney mobil: yatay taşma yok ({ov})', ov <= 1, ov); mctx.close()
     pg.goto(URL); pg.wait_for_selector('.pwa[data-pwa=ready]', timeout=30000)
     ctx.set_offline(True)
     try: pg.wait_for_selector('[data-field=offline-chip]', state='visible', timeout=8000); vis = True
     except Exception: vis = False
     check('bağlantı kesilince "Çevrimdışı" rozeti görünür', vis)
-    for route, sel in [('', '.nav-item'), ('research', '.drop, .status'), ('threshold', '.thr h1'), ('dynamics', '.net-panel canvas'), ('school', '.sl, .view h1'), ('showcase', '.sh')]:
-        pg.goto('about:blank'); pg.goto(URL + '#/' + route); pg.wait_for_selector(sel, timeout=20000)
-        check(f'çevrimdışı: #/{route} açılır', pg.locator(sel).count() > 0)
+    for route, sel in [('', '.nav-item'), ('research', '.drop, .status'), ('threshold', '.thr h1'), ('dynamics', '.net-panel canvas'), ('school', '.sl, .view h1'), ('showcase', '.sh'), ('@deney/', '#start')]:
+        pg.goto('about:blank'); pg.goto(URL + (route[1:] if route.startswith('@') else '#/' + route)); pg.wait_for_selector(sel, timeout=20000)
+        check(f'çevrimdışı: {route} açılır', pg.locator(sel).count() > 0)
     ctx.set_offline(False)
     origin = '/'.join(URL.split('/')[:3]); ext = [u for u in reqs if not (u.startswith(origin + '/') or u.startswith('blob:') or u.startswith('data:'))]
     check('dış adrese istek yok', not ext, ext[:5]); check('sayfa hatası yok', not errs, errs[:3])

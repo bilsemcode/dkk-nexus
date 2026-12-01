@@ -1,6 +1,6 @@
 /* DKK NEXUS service worker — yalnızca uygulama dosyalarını (sw-precache.js listesi) çevrimdışı önbelleğe alır.
  * Veri, kullanıcı girdisi, POST, çapraz-kaynak ve listede olmayan hiçbir istek önbelleğe alınmaz ya da araya girilmez
- * (eski sayfalar — deney/, arastirmaci/, mobil… — etkilenmez). Ağ'a hiçbir şey gönderilmez.
+ * (eski sayfalar — arastirmaci/, mobil… — etkilenmez; deney/ listede, dizin adresi deney/index.html'e eşlenir). Ağ'a hiçbir şey gönderilmez.
  * Güncelleme kullanıcı onayıyla uygulanır: yeni sürüm "bekliyor" durumuna geçer; skipWaiting yalnızca SKIP_WAITING iletisiyle çalışır
  * (yüklü veri seti bellekte olduğundan sessiz yeniden yükleme yapılmaz). */
 'use strict';
@@ -34,8 +34,9 @@ self.addEventListener('fetch', e => {
   if (url.origin !== new URL(SCOPE).origin) return;
   const bare = url.origin + url.pathname;
   const isShell = req.mode === 'navigate' && SHELL.has(bare);
-  if (!isShell && !KEYS.has(bare)) return;
-  const key = isShell ? new URL('index.html', SCOPE).href : bare;
+  const dirIndex = req.mode === 'navigate' && !isShell && url.pathname.endsWith('/') && KEYS.has(bare + 'index.html') ? bare + 'index.html' : null; // ör. deney/ → deney/index.html
+  if (!isShell && !dirIndex && !KEYS.has(bare)) return;
+  const key = isShell ? new URL('index.html', SCOPE).href : dirIndex || bare;
   // Önce caches.has: önbellek silinmişse (temizle) hiçbir şey açılmaz/yaratılmaz, istek doğrudan ağa gider.
   e.respondWith(caches.has(CACHE).then(has => (has && !disabled ? caches.match(key, { cacheName: CACHE }) : undefined)).then(hit => hit || fetch(req)));
 });

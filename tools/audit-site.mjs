@@ -10,13 +10,13 @@ import { readTabularFile } from '../src/core/io/tabular.js';
 import { autoMap, applyMapping } from '../src/core/io/schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIR = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
-const ALLOWED_TOP = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'sw-precache.js', '.nojekyll', 'src', 'assets', 'test-data']);
+const ALLOWED_TOP = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'sw-precache.js', '.nojekyll', 'src', 'assets', 'test-data', 'deney']);
 const ALLOWED_EXT = new Set(['.html', '.js', '.css', '.svg', '.png', '.woff', '.webmanifest', '.txt', '.xlsx', '']);
 const TEST_XLSX = 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx';
 const FORBIDDEN = [
   [/script\.google(usercontent)?\.com/i, 'Google Apps Script adresi'], [/docs\.google\.com\/spreadsheets/i, 'Google E-Tablo bağlantısı'],
   [/drive\.google\.com/i, 'Google Drive bağlantısı'], [/\b1[A-Za-z0-9_-]{32,}\b/, 'Google kimliğine benzeyen dizi'], [/AKfy[0-9A-Za-z_-]{8,}/, 'Apps Script dağıtım kimliği'],
-  [/supabase\.(co|in)/i, 'Supabase adresi'], [/sb_(publishable|secret)_/i, 'Supabase anahtarı'], [/service_role/i, 'service_role'],
+  [/supabase\.(co|in)/i, 'Supabase adresi'], [/sb_(publishable|secret)_/i, 'Supabase anahtarı'], [/service[_]role/i, 'service role anahtarı'],
   [/AIza[0-9A-Za-z_-]{20,}/, 'Google API anahtarı'], [/gh[pousr]_[0-9A-Za-z]{20,}|github_pat_/, 'GitHub token'], [/sk-[A-Za-z0-9]{20,}/, 'API anahtarı'],
   [/-----BEGIN [A-Z ]*PRIVATE KEY/, 'özel anahtar'], [/eyJhbGciOi[0-9A-Za-z_-]{10,}/, 'JWT'], [/(password|passwd|secret|api[_-]?key)\s*[:=]\s*['"][^'"]{6,}['"]/i, 'şifre/anahtar ataması'],
   [/[A-Za-z0-9._%+-]+@(?!example\.)[A-Za-z0-9.-]+\.(com|net|org|edu|gov|tr|io)\b/i, 'e-posta adresi'], [/\b[1-9][0-9]{10}\b/, 'TC kimlik benzeri 11 haneli sayı'],
@@ -44,6 +44,8 @@ if (files.includes(TEST_XLSX)) {
   const bad = res.valid.filter(r => r.data_origin !== 'test_fixture').length + res.invalid.length;
   if (!res.valid.length || bad) problems.push(`test Excel'inde sentetik olmayan/geçersiz satır: ${bad}`);
 }
-for (const must of ['index.html', 'sw.js', 'sw-precache.js', 'manifest.webmanifest']) if (!files.includes(must)) problems.push('eksik zorunlu dosya: ' + must);
+// Deney önizlemesi: sunucu adresi yok, test bandı ve istek karşılayıcı var
+if (files.includes('deney/index.html')) { const d = fs.readFileSync(path.join(DIR, 'deney/index.html'), 'utf8'); if (!d.includes('data-preview="test"') || !d.includes('kayit-gonderilmez.invalid') || /const SHEETS_ENDPOINT="[^"]+"/.test(d)) problems.push('deney önizlemesi test modunda değil'); }
+for (const must of ['index.html', 'sw.js', 'sw-precache.js', 'manifest.webmanifest', 'deney/index.html']) if (!files.includes(must)) problems.push('eksik zorunlu dosya: ' + must);
 if (problems.length) { console.error('YAYIN PAKETİ DENETİMİ BAŞARISIZ:\n - ' + problems.join('\n - ')); process.exit(1); }
 console.log(`yayın paketi denetimi geçti: ${files.length} dosya; belge/araştırma verisi/üretim bağlantısı/kimlik/anahtar yok; test Excel'i yalnızca sentetik satır.`);
