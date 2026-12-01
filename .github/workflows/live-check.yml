@@ -1,14 +1,12 @@
 # Canlı yayın doğrulaması: public https://bilsemcode.github.io/dkk-nexus/ adresinde gerçek Chrome ile
 # HTTPS, MIME, service worker kapsamı, önbellek, kurulabilirlik, Excel okuma/yükleme, dosya indirme, tüm modüller ve çevrimdışı çalışma.
-# Yayın deposu yalnızca derlenmiş uygulama dosyalarını içerir (tools/build-site.mjs); kaynak depo private kalır.
+# Yayın paketi yalnızca uygulama dosyalarını içerir (tools/build-site.mjs). Her yayından sonra aynı test pages.yml içinde zaten koşar;
+# bu iş akışı yalnızca elle çalıştırılır (push'ta koşsa yeni sürüm yayına çıkmadan eski sürümü sınardı).
 name: Live check
 on:
   workflow_dispatch:
     inputs:
       url: { description: 'Yayın adresi', required: false, default: 'https://bilsemcode.github.io/dkk-nexus/' }
-  push:
-    branches: [main]
-    paths: ['.github/workflows/live-check.yml', 'tools/e2e/pages_live.e2e.py', 'LIVE_VERSION']
 permissions:
   contents: read
 jobs:
