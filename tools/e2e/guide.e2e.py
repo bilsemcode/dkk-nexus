@@ -62,7 +62,7 @@ with sync_playwright() as p:
         if pg.get_attribute('.top .help-link', 'href') != '#/guide/' + sec: check(f'yardım bağlantısı {r}', False)
     check('yardım bağlantıları diğer modüllerde doğru bölüme', not any(f.startswith('yardım bağlantısı ') for f in fails))
     pg.goto(BASE + '/?sw=off#/guide/experiment'); pg.wait_for_selector('.gsec-go'); check('Deney bölümü deney/ ekranına bağlanır', pg.get_attribute('.gsec-go', 'href') == 'deney/')
-    check('Deney bölümü test modunu açıkça belirtir', 'test modunda' in pg.inner_text('.gsec') and 'veri tabanına gönderilmez' in pg.inner_text('.gsec'))
+    check('Deney bölümü gerçek kaydı ve ?test=1 deneme modunu açıkça belirtir', 'gizli Google E-Tablosuna' in pg.inner_text('.gsec') and '?test=1' in pg.inner_text('.gsec') and 'Test sekmelerine' in pg.inner_text('.gsec'))
     # 6) içerik doğruluğu: veri sözlüğü kaynak şemayla birebir, şablon indirme, kavramlar, SSS
     pg.goto(BASE + '/?sw=off#/guide/data'); pg.wait_for_selector('.gdict')
     fields = pg.evaluate("import('/src/core/io/schema.js').then(m => m.FIELDS.map(f => f.key))")
