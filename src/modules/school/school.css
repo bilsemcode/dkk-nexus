@@ -1,3 +1,5 @@
+.sl .res-head .rule { display: flex; gap: 9px; align-items: flex-start; margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--brand-2); background: var(--paper); border-radius: 0 8px 8px 0; color: var(--text-2); font-size: .9rem; line-height: 1.5; max-width: 82ch; }
+.sl .res-head .rule .ico { flex: none; margin-top: 2px; color: var(--brand); }
 /* SchoolLab — akıllı tahtaya uygun sınıf etkinliği. Tüm ölçüler em: yazı boyutu .sl üzerinde ayarlanır (A−/A+ ve tam ekran). */
 .sl { font-size: 1rem; }
 .sl[data-size='1'] { font-size: 1.18rem; }

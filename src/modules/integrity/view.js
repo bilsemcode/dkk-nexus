@@ -41,7 +41,7 @@ export function mount(host, { store }) {
     const chartHost = build => { const el = h('div', { class: 'chart-host' }); queueMicrotask(() => { if (!dead) charts.push(build(el)); }); return el; };
     const card = (title, children, id, cls = '') => h('section', { class: ['card rc', cls], 'aria-labelledby': id }, h('h2', { id }, title), ...[].concat(children));
     const table = (head, rows, cap, cls = '') => h('div', { class: 'table-wrap' }, h('table', { class: ['data', cls] }, h('caption', { class: 'sr-only' }, cap),
-      h('thead', null, h('tr', null, ...head.map(x => h('th', { scope: 'col', class: 'left' }, x)))), h('tbody', null, ...rows)));
+      h('thead', null, h('tr', null, ...head.map((x, i) => h('th', { scope: 'col', class: (i === 0 || !rows[0] || rows[0].children[i]?.classList.contains('left')) ? 'left' : null }, x)))), h('tbody', null, ...rows))); // başlık, sütunun ilk hücresiyle aynı hizada (sayılar sağda)
     const chName = c => t('res.ch.' + c), gate = fieldGate(origin), flags = sortedFlags(q.flags), sevC = severityCounts(q.flags);
     const channelKey = origin.mixed ? 'mixed' : (origin.channel || 'unverified');
     const sres = S.res, stats = sres?.stats || ds.stats || {}, aside = stats.invalid ?? 0;

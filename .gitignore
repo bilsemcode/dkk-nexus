@@ -4,3 +4,4 @@ node_modules/
 !tests/**/*.csv
 data/private/
 __pycache__/
+verify/r/out/

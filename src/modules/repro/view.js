@@ -230,7 +230,7 @@ export function mount(host, { store }) {
     ctl.ensure();
     if (R.status === 'done' && R.result) { const key = 'done:' + R.key + ':' + getLang(); if (cur.key === key) { cur.refresh?.(); return; } put(key, () => results(ds, an)); return; }
     if (R.status === 'error') { put('rerr:' + R.error, () => ({ node: message(t('rpl.run.error', { msg: R.error }), 'err') })); return; }
-    put('running:' + R.key, () => ({ node: message(t('rpl.run.running', { stage: t('rpl.stage.' + (R.stage || STAGES[0])), k: 1, m: STAGES.length })) }));
+    put('running:' + R.key + ':' + getLang(), () => ({ node: message(t('rpl.run.wait')) })); // ilerleme yalnızca durum şeridinde (çift ve donmuş gösterge olmasın)
   }
   ctl.setListener(render); const un = store.subscribe(render); render();
   return { destroy() { destroyed = true; ctl.setListener(null); un(); cur.destroy?.(); } };
