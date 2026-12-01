@@ -71,6 +71,7 @@ export const TR = {
   'beh.pat.domTitle': 'En sık verilen karar', 'beh.pat.domNote': 'Her katılımcının en sık verdiği karar; eşitlik varsa “Karışık”. Betimleyicidir; kişi tipi ya da risk puanı değildir.', 'beh.pat.domAria': 'Katılımcıların en sık verdiği karara göre dağılımı', 'beh.pat.domY': 'Katılımcı sayısı', 'beh.pat.mixed': 'Karışık',
   'beh.pat.entTitle': 'Karar çeşitliliği', 'beh.pat.entNote': 'Her katılımcının karar dağılımının Shannon entropisi (bit; 0 = hep aynı karar, {m} = beş karar eşit sıklıkta). Ortanca {med}; Q1–Q3: {a}–{b}.', 'beh.pat.entAria': 'Karar çeşitliliği dağılımı', 'beh.pat.entX': 'Entropi (bit)',
   // sınırlılıklar, nasıl çalışır, dışa aktarma
+  'beh.tabs': 'Davranış analizleri', 'beh.tab.vis': 'Görünürlük farkı', 'beh.tab.cat': 'Karar kategorileri', 'beh.tab.rt': 'Karar süreleri', 'beh.tab.sc': 'Senaryolar', 'beh.tab.all': 'Tümü',
   'beh.lim.title': 'Sınırlılıklar ve okuma notları',
   'beh.lim.1': 'Aralıklar normal yaklaşımlıdır ve katılımcı kümelerine göre sağlamdır; uçlardaki oranlarda (%0–%5, %95–%100) yaklaşık olabilir.',
   'beh.lim.2': 'Görünürlük farkı ve görünmez destek payı yazılım tanımlarıdır; araştırma ekibi kendi operasyonel tanımını kullanıyorsa ekranlardaki adlandırma ona göre güncellenmelidir.',
@@ -148,6 +149,7 @@ export const EN = {
   'beh.pat.title': 'Behavior patterns', 'beh.pat.none': 'Without decision categories participant-level patterns cannot be computed.',
   'beh.pat.domTitle': 'Most frequent decision', 'beh.pat.domNote': 'Each participant’s most frequent decision; “Mixed” if tied. Descriptive; not a person type or a risk score.', 'beh.pat.domAria': 'Participants by their most frequent decision', 'beh.pat.domY': 'Participants', 'beh.pat.mixed': 'Mixed',
   'beh.pat.entTitle': 'Decision diversity', 'beh.pat.entNote': 'Shannon entropy of each participant’s decision distribution (bits; 0 = always the same decision, {m} = five decisions equally often). Median {med}; Q1–Q3: {a}–{b}.', 'beh.pat.entAria': 'Distribution of decision diversity', 'beh.pat.entX': 'Entropy (bits)',
+  'beh.tabs': 'Behaviour analyses', 'beh.tab.vis': 'Visibility gap', 'beh.tab.cat': 'Decision categories', 'beh.tab.rt': 'Decision times', 'beh.tab.sc': 'Scenarios', 'beh.tab.all': 'All',
   'beh.lim.title': 'Limitations and reading notes',
   'beh.lim.1': 'Intervals are normal-approximation and cluster-robust by participant; they can be approximate for rates near the ends (0–5%, 95–100%).',
   'beh.lim.2': 'The visibility gap and the hidden support share are software definitions; if the research team uses its own operational definition, the labels here should be updated accordingly.',

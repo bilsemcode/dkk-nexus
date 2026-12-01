@@ -25,6 +25,18 @@ let current = null, navEl, viewHost, titleEl, chipSlot, token = 0;
 
 const routeId = () => { const r = location.hash.replace(/^#\/?/, '').split(/[?/]/)[0]; return MODULES.find(m => m.route === r && !m.href) || MODULES[0]; };
 
+// Dar ekranda uzun giriş paragrafları 3 satıra kısaltılır (yalnızca görsel; metnin tamamı DOM'da ve ekran okuyucuda kalır) + "Devamını oku"
+function enhanceLeads(root) {
+  if (!matchMedia('(max-width: 600px)').matches) return;
+  for (const p of root.querySelectorAll('.res-head .lead')) {
+    if (p.dataset.clamp) continue; p.dataset.clamp = '1'; p.classList.add('clamp');
+    requestAnimationFrame(() => {
+      if (p.scrollHeight <= p.clientHeight + 2) { p.classList.remove('clamp'); return; }
+      const b = h('button', { type: 'button', class: 'more-btn', 'aria-expanded': 'false', onClick: () => { const open = p.classList.toggle('clamp') === false; b.setAttribute('aria-expanded', String(open)); b.textContent = t(open ? 'app.less' : 'app.more'); } }, t('app.more'));
+      p.after(b);
+    });
+  }
+}
 function datasetChip() {
   const ds = store.get().dataset;
   if (!ds) return h('a', { class: 'chip dataset', href: '#/research', title: t('ds.label') }, h('span', { class: 'dot' }), h('span', null, h('span', { class: 'lbl-long' }, t('ds.label') + ': '), h('b', null, t('ds.none'))));
@@ -64,7 +76,7 @@ async function render() {
   titleEl.textContent = t('mod.' + mod.id); document.title = `${t('mod.' + mod.id)} — DKK NEXUS`;
   clear(viewHost);
   try {
-    if (loaders[mod.id]) { const m = await loaders[mod.id](); if (my !== token) return; current = await m.mount(viewHost, { t, store, module: mod }) || null; }
+    if (loaders[mod.id]) { const m = await loaders[mod.id](); if (my !== token) return; current = await m.mount(viewHost, { t, store, module: mod }) || null; enhanceLeads(viewHost); }
     else mountPlaceholder(viewHost, mod);
   } catch (e) {
     console.error(e); clear(viewHost).append(h('div', { class: 'view' }, h('div', { class: 'banner' }, icon('info', 18), h('div', null, h('b', null, 'Hata / Error: '), String(e.message || e)))));

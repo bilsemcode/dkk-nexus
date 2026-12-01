@@ -33,7 +33,9 @@ with sync_playwright() as p:
     pg.on('request', lambda r: reqs.append(r.url)); tmp = tempfile.mkdtemp(prefix='beh-e2e-')
     def goto(route, sel): pg.evaluate(f"location.hash = '#/{route}'"); pg.wait_for_selector(sel, timeout=15000)
     def ready(timeout=30000):
-        pg.wait_for_selector('.beh-stack', timeout=timeout); pg.wait_for_selector('[data-card=pat] .chart svg, [data-card=pat] [data-state=none]', timeout=timeout); pg.wait_for_function("!document.querySelector('.beh-status [data-state=updating]')", timeout=timeout); pg.wait_for_timeout(350)
+        pg.wait_for_selector('.beh-stack', timeout=timeout)
+        if pg.locator('[data-tab=all][aria-selected=false]').count(): pg.click('[data-tab=all]')  # sekmeli düzen: denetimler tüm kartlar görünürken yapılır (sekme davranışı ayrıca sınanır)
+        pg.wait_for_selector('[data-card=pat] .chart svg, [data-card=pat] [data-state=none]', timeout=timeout); pg.wait_for_function("!document.querySelector('.beh-status [data-state=updating]')", timeout=timeout); pg.wait_for_timeout(350)
     def tbl(card, nth=0):
         ch = pg.locator(f'[data-card={card}] .chart').nth(nth); btn = ch.locator('.chart-tools button'); btn.click(); pg.wait_for_selector(f'[data-card={card}] .chart:nth-of-type(1) table, [data-card={card}] table.data', timeout=5000)
         rows = [[c.strip() for c in r.locator('th,td').all_inner_texts()] for r in ch.locator('tbody tr').all()]; ch.locator('.chart-tools button').click(); pg.wait_for_timeout(120); return rows
@@ -49,7 +51,11 @@ with sync_playwright() as p:
 
     # ——— 2) veriyi yükle ———
     pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('[data-fid=test]'); pg.click('[data-fid=test]'); pg.wait_for_selector('.st-done', timeout=40000)
-    goto('behavior', '.beh'); ready()
+    goto('behavior', '.beh'); pg.wait_for_selector('.beh-stack .tabs', timeout=30000)
+    check('sekmeler: varsayılan "Görünürlük farkı"; yalnızca o kart görünür, diğer analizler kaybolmadı (DOM\'da)', pg.get_attribute('[data-tab=vis]', 'aria-selected') == 'true' and pg.is_visible('[data-card=vis]') and not pg.is_visible('[data-card=rt]') and pg.locator('[data-card]').count() == 6)
+    pg.click('[data-tab=rt]'); check('sekme: "Karar süreleri" yalnızca karar süresi kartını gösterir', pg.is_visible('[data-card=rt]') and not pg.is_visible('[data-card=vis]'))
+    pg.focus('[data-tab=rt]'); pg.keyboard.press('ArrowRight'); check('sekme: → ile "Senaryolar" (senaryo + ısı haritası)', pg.get_attribute('[data-tab=sc]', 'aria-selected') == 'true' and pg.is_visible('[data-card=sc]') and pg.is_visible('[data-card=heat]'))
+    ready()
     RUN1 = pg.get_attribute('.beh-stack', 'data-run')
 
     def verify_all(E, label, full=False):
@@ -197,7 +203,7 @@ with sync_playwright() as p:
     # ——— 9) mobil + geniş ekran ———
     for w, hgt in [(390, 800), (1920, 1080)]:
         pg.set_viewport_size({'width': w, 'height': hgt}); pg.wait_for_timeout(900)
-        ov = pg.evaluate("document.documentElement.scrollWidth - window.innerWidth"); wide = pg.evaluate("[...document.querySelectorAll('.beh *')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1 && !e.closest('.table-wrap') && !e.closest('svg') && getComputedStyle(e).position !== 'fixed').map(e => e.tagName + '.' + e.className).slice(0, 5)")
+        ov = pg.evaluate("document.documentElement.scrollWidth - window.innerWidth"); wide = pg.evaluate("[...document.querySelectorAll('.beh *')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1 && !e.closest('.table-wrap') && !e.closest('.tabs') && !e.closest('svg') && getComputedStyle(e).position !== 'fixed').map(e => e.tagName + '.' + e.className).slice(0, 5)")
         check(f'{w} px: yatay taşma yok', ov <= 0 and not wide, (ov, wide))
         small = pg.evaluate("[...document.querySelectorAll('.beh button, .beh a.btn, .beh summary')].filter(e => e.offsetParent && e.getBoundingClientRect().height < 30).map(e => e.textContent.trim().slice(0, 30)).slice(0, 6)")
         check(f'{w} px: dokunma hedefleri ≥ 30 px', not small, small)

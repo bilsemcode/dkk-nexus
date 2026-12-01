@@ -1,6 +1,7 @@
 import { addStrings } from '../../app/i18n.js';
 import '../research/strings.js';   // res.ch.*, res.flag.*, res.field.*, res.req.*, res.dp.conf.* yeniden kullanılır
 export const TR = {
+  'igr.track': 'Veri denetim hattı', 'igr.st.read': 'Dosyadan okunan satır', 'igr.st.gateOk': 'Saha analizi kapısı: geçer', 'igr.st.gateNo': 'Saha analizi kapısı: geçmez', 'igr.st.sha': 'Dosya künyesi (SHA-256)', 'igr.st.shaHint': 'Yalnızca dosya bütünlüğünü gösterir',
   'igr.title': 'Bütünlük',
   'igr.lead': 'Verinizin nereden geldiği, şemaya uyup uymadığı, bütünlüğünün korunup korunmadığı ve kalite göstergeleri. Hiçbir kayıt silinmez; kayıtlar yalnızca inceleme için işaretlenir.',
   'igr.rule': 'Kalite bayrakları bir katılımcının geçersiz ya da dürüst olmadığını kanıtlamaz; yalnızca incelenmesini önerir. SHA-256 yalnızca dosya bütünlüğünü gösterir; verinin gerçek kişilerden toplandığını kanıtlamaz.',
@@ -43,6 +44,7 @@ export const TR = {
   'igr.lim.4': 'Yinelenen ve geçersiz satırlar şema doğrulamasında ayrılır; davranışsal kalite bayrakları yalnızca geçerli satırlar üzerinde değerlendirilir.',
 };
 export const EN = {
+  'igr.track': 'Data audit pipeline', 'igr.st.read': 'Rows read from the file', 'igr.st.gateOk': 'Field-analysis gate: passes', 'igr.st.gateNo': 'Field-analysis gate: does not pass', 'igr.st.sha': 'File fingerprint (SHA-256)', 'igr.st.shaHint': 'Shows file integrity only',
   'igr.title': 'Integrity',
   'igr.lead': 'Where your data came from, whether it fits the schema, whether its integrity is preserved, and quality indicators. No record is ever deleted; records are only flagged for review.',
   'igr.rule': 'Quality flags do not prove that a participant is invalid or dishonest; they only suggest a review. SHA-256 shows file integrity only; it does not prove the data was collected from real people.',

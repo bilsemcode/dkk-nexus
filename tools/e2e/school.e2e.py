@@ -210,7 +210,7 @@ with sync_playwright() as p:
     # ——— I) boyut, tam ekran, klavye, mobil + geniş ekran ———
     pg.click('[data-act=larger]'); pg.click('[data-act=larger]'); fs2 = pg.evaluate("getComputedStyle(document.querySelector('.sl')).fontSize")
     check('yazı boyutu: A+ iki kez → 21 px; A+ pasif; A− ile geri', fs2 == '21px' and pg.is_disabled('[data-act=larger]') and pg.get_attribute('.sl', 'data-size') == '2')
-    pg.click('[data-act=smaller]'); pg.click('[data-act=smaller]'); check('A− iki kez → 15 px; A− pasif', pg.evaluate("getComputedStyle(document.querySelector('.sl')).fontSize") == '15px' and pg.is_disabled('[data-act=smaller]'))
+    pg.click('[data-act=smaller]'); pg.click('[data-act=smaller]'); check('A− iki kez → taban boyut (akıllı tahta için 1,06 rem ≈ 15,9 px); A− pasif', pg.evaluate("getComputedStyle(document.querySelector('.sl')).fontSize") == '15.9px' and pg.is_disabled('[data-act=smaller]'))
     pg.click('[data-act=fs]'); pg.wait_for_timeout(500); check('Tam ekran: sunum modu açılır (üst açıklamalar gizlenir), düğme "Tam ekrandan çık"', pg.evaluate("document.querySelector('.sl').classList.contains('presenting')") and not pg.is_visible('.sl-head .lead') and 'Tam ekrandan çık' in pg.inner_text('[data-act=fs]'))
     pg.click('[data-act=fs]'); pg.wait_for_timeout(500); check('Tam ekrandan çıkınca açıklamalar geri gelir', not pg.evaluate("document.querySelector('.sl').classList.contains('presenting')") and pg.is_visible('.sl-head .lead'))
     pg.click('[data-step=story]'); pg.evaluate("document.activeElement && document.activeElement.blur()"); pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(200)

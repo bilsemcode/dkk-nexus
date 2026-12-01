@@ -3,6 +3,7 @@
 // Veri yoksa hiçbir örnek sonuç gösterilmez. Kararlılık, sonucun doğru olduğunu kanıtlamaz; R ile doğrulama yapılmadıkça "R ile doğrulandı" denmez.
 import { h, download, clear } from '../../ui/dom.js';
 import { icon } from '../../ui/icons.js';
+import { stepTile } from '../../ui/track.js';
 import { int, pct, num, signed } from '../../ui/format.js';
 import { t, getLang } from '../../app/i18n.js';
 import './strings.js';
@@ -78,13 +79,15 @@ export function mount(host, { store }) {
 
     // Özet kutucukları (yer tutucu: dış doğrulama durumu içe aktarmada yenilenir)
     const chk = r.checks.filter(c => c.ok !== null), chkOk = chk.filter(c => c.ok).length, cc = r.crosscheck, ss = r.scenarios?.summary || null, jk = r.jackknife && !r.jackknife.skipped ? r.jackknife : null;
-    const tile = (cls, label, value, hint) => h('div', { class: ['stat', cls] }, h('div', { class: 'stat-v sm' }, value), h('div', { class: 'stat-l' }, label), hint ? h('div', { class: 'stat-h' }, hint) : null);
-    const tiles = h('section', { class: 'rpl-tiles', 'aria-label': t('rpl.title') },
+    // Doğrulama hattı: her adım ilgili bölüme götürür (değerler değişmedi; yalnızca sunum)
+    let stepN = 0; const TGT = [ 'rpl-chk', 'rpl-ver', 'rpl-sc', 'rpl-jk', 'rpl-ver' ];
+    const tile = (cls, label, value, hint) => { const i = stepN++; return stepTile({ n: i + 1, label, value, hint, state: cls === 'ok' ? 'ok' : cls === 'bad' ? 'fail' : 'none', target: TGT[i] || 'rpl-ver', cls }); };
+    const tiles = h('section', { class: 'rpl-tiles track', 'aria-label': t('rpl.track') },
       tile(chkOk === chk.length ? 'ok' : 'bad', t('rpl.t.repro'), t('rpl.t.reproV', { a: chkOk, b: chk.length }), t('rpl.t.reproH')),
       cc.applicable ? tile(cc.ok ? 'ok' : 'bad', t('rpl.t.cross'), t('rpl.t.crossV', { a: cc.compared - cc.mismatches.length, b: cc.compared }), t('rpl.t.crossH', { d: sci(cc.maxRel) })) : tile('', t('rpl.t.cross'), t('rpl.t.crossNA'), t('rpl.ver.l1.' + cc.reason)),
       tile('', t('rpl.t.sens'), ss && ss.usable ? t('rpl.t.sensV', { a: ss.sameKind, b: ss.usable }) : '—', t('rpl.t.sensH')),
       tile(jk && jk.flips.length ? 'bad' : jk ? 'ok' : '', t('rpl.t.jk'), jk ? t('rpl.t.jkV', { a: jk.flips.length }) : '—', t('rpl.t.jkH')), extTileNode());
-    function extTileNode() { const nx = tile(extState('python') === 'pass' ? 'ok' : extState('python') === 'fail' ? 'bad' : '', t('rpl.t.ext'), t('rpl.t.extV', { p: t('rpl.st.' + extState('python')) }), t('rpl.t.extH', { r: t('rpl.st.' + extState('R')) })); nx.dataset.tile = 'ext'; return nx; }
+    function extTileNode() { stepN = 4; const nx = tile(extState('python') === 'pass' ? 'ok' : extState('python') === 'fail' ? 'bad' : '', t('rpl.t.ext'), t('rpl.t.extV', { p: t('rpl.st.' + extState('python')) }), t('rpl.t.extH', { r: t('rpl.st.' + extState('R')) })); nx.dataset.tile = 'ext'; return nx; }
     const paintExt = () => tiles.lastChild.replaceWith(extTileNode());
 
     // ——— Yeniden üretim kontrolleri ———

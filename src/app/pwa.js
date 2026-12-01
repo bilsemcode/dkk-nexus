@@ -35,7 +35,13 @@ async function refresh() {
 async function register() {
   set({ phase: 'registering' });
   try { reg = await navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }); }
-  catch (e) { set({ phase: 'error', error: String(e && e.message || e) }); return; }
+  catch (e) {
+    // Gömülü önizleyiciler (ör. claude.ai artifact görüntüleyicisi) ve bazı barındırıcılar service worker'ı engeller (403/SecurityError).
+    // Bu bir uygulama hatası değildir: kullanıcıya ham ileti yerine anlaşılır açıklama gösterilir; ham ileti "Teknik ayrıntı"da kalır.
+    const msg = String(e && e.message || e);
+    let embedded = false; try { embedded = window.top !== window; } catch { embedded = true; }
+    set({ phase: embedded || /\b40\d\b|SecurityError|not allowed|denied|disallowed/i.test(msg) ? 'blocked' : 'error', error: msg }); return;
+  }
   const watch = w => w && w.addEventListener('statechange', refresh);
   watch(reg.installing); watch(reg.waiting);
   reg.addEventListener('updatefound', () => { watch(reg.installing); refresh(); });
@@ -82,7 +88,7 @@ export function pwaWidget() {
     const s = S, hasData = !!store.get().dataset;
     box.dataset.pwa = s.phase; box.dataset.online = String(s.online); box.dataset.version = s.version || ''; box.dataset.cached = String(s.cached); box.dataset.total = String(s.total);
     const label = t('pwa.' + (s.phase === 'checking' ? 'registering' : s.phase));
-    const sub = s.phase === 'ready' || s.phase === 'update' ? t('pwa.sub', { n: s.total, v: s.version || '—' }) : s.phase === 'registering' && s.total ? t('pwa.subProgress', { c: s.cached, n: s.total }) : s.phase === 'unsupported' ? t('pwa.unsupportedHint') : s.phase === 'cleared' ? t('pwa.clearedHint') : s.phase === 'error' ? (s.error || '') : '';
+    const sub = s.phase === 'ready' || s.phase === 'update' ? t('pwa.sub', { n: s.total, v: s.version || '—' }) : s.phase === 'registering' && s.total ? t('pwa.subProgress', { c: s.cached, n: s.total }) : s.phase === 'unsupported' ? t('pwa.unsupportedHint') : s.phase === 'blocked' ? t('pwa.blockedHint') : s.phase === 'error' ? t('pwa.errorHint') : s.phase === 'cleared' ? t('pwa.clearedHint') : s.phase === 'error' ? (s.error || '') : '';
     const kids = [h('div', { class: 'pwa-line' }, h('span', { class: 'pwa-dot', 'aria-hidden': 'true' }), h('span', { class: 'pwa-label', 'data-field': 'pwa-label' }, label))];
     if (sub) kids.push(h('div', { class: 'pwa-sub', 'data-field': 'pwa-sub' }, sub));
     if (s.canInstall) kids.push(h('button', { class: 'btn pwa-btn', 'data-act': 'pwa-install', onClick: () => installApp() }, t('pwa.install')));
@@ -90,6 +96,7 @@ export function pwaWidget() {
       if (!confirming) kids.push(h('button', { class: 'btn pwa-btn primary', 'data-act': 'pwa-apply', onClick: () => { if (hasData) { confirming = true; draw(); } else applyUpdate(); } }, t('pwa.apply')), h('div', { class: 'pwa-sub' }, hasData ? '' : t('pwa.applyHint')));
       else kids.push(h('div', { class: 'pwa-warn', role: 'alert', 'data-field': 'pwa-warn' }, t('pwa.applyWarn')), h('div', { class: 'pwa-row' }, h('button', { class: 'btn pwa-btn primary', 'data-act': 'pwa-apply-now', onClick: () => applyUpdate() }, t('pwa.applyNow')), h('button', { class: 'btn pwa-btn ghost', 'data-act': 'pwa-cancel', onClick: () => { confirming = false; draw(); } }, t('pwa.cancel'))));
     }
+    if ((s.phase === 'blocked' || s.phase === 'error') && s.error) kids.push(h('details', { class: 'pwa-more', 'data-field': 'pwa-tech' }, h('summary', null, t('pwa.tech')), h('p', { class: 'pwa-raw' }, s.error)));
     if (s.phase === 'ready' || s.phase === 'update' || s.phase === 'registering' || s.phase === 'error')
       kids.push(h('details', { class: 'pwa-more' }, h('summary', null, t('pwa.more')), h('p', null, t('pwa.privacy')), h('button', { class: 'btn pwa-btn ghost', 'data-act': 'pwa-clear', onClick: () => clearOffline() }, t('pwa.clear'))));
     box.replaceChildren(...kids);

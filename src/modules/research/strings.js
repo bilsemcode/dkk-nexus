@@ -1,5 +1,7 @@
 import { addStrings } from '../../app/i18n.js';
 export const TR = {
+  'res.k.title': 'Gösterge paneli', 'res.k.testTag': 'Test modu · sentetik veri', 'res.k.rate': 'Kamusal karşı çıkma', 'res.k.rateSub': '{n} kararın içinde', 'res.k.gap': 'Görünürlük farkı (4/4 − 0/4)', 'res.k.pp': 'puan', 'res.k.gapSub': 'Betimsel fark; aralık ve tanım Davranış sayfasında', 'res.k.crit': 'Kritik geçiş durumu', 'res.k.critSub': 'Doğrusallıktan sapma p {p}', 'res.k.qual': 'Veri kalitesi', 'res.k.flags': 'bayrak', 'res.k.qualSub': '{e} hata · {w} uyarı · {set} kayıt ayrı tutuldu · 0 silindi', 'res.k.rt': 'Ortanca karar süresi', 'res.k.sec': 'sn', 'res.k.rtSub': '{n} kararın süresi', 'res.k.mix': 'Karar kategorileri (tüm koşullar)', 'res.k.note': 'Her gösterge yalnızca yüklenen ve filtrelenen veriden hesaplanır; ayrıntı için karta tıklayın. Kritik geçiş kararı Eşik analizindeki önceden tanımlı sınamaya dayanır.',
+  'res.k.kind.monotone_logit_linear': 'Doğrusal eğilim', 'res.k.kind.no_effect': 'Belirgin etki yok', 'res.k.kind.nonlinear_supported': 'Sapma destekleniyor', 'res.k.kind.reverse_effect': 'Ters yönlü etki', 'res.k.kind.insufficient_data': 'Yetersiz veri',
   'res.title': 'Araştırma Merkezi',
   'res.lead': 'Verinizi yükleyin; bütünlük denetimi ve kritik geçiş analizi otomatik çalışır. Tüm işlemler bu tarayıcıda yapılır, hiçbir veri dışarı gönderilmez.',
   'res.s.participants': 'Katılımcı sayısı', 'res.s.decisions': 'Karar sayısı', 'res.s.completed': 'Tamamlanan oturum',
@@ -79,6 +81,8 @@ export const TR = {
   'res.rs.invalid': 'Geçersiz değer', 'res.rs.empty': 'Boş alan',
 };
 export const EN = {
+  'res.k.title': 'Dashboard', 'res.k.testTag': 'Test mode · synthetic data', 'res.k.rate': 'Public defending', 'res.k.rateSub': 'of {n} decisions', 'res.k.gap': 'Visibility gap (4/4 − 0/4)', 'res.k.pp': 'pts', 'res.k.gapSub': 'Descriptive difference; interval and definition on the Behaviour page', 'res.k.crit': 'Critical transition', 'res.k.critSub': 'Departure from linearity p {p}', 'res.k.qual': 'Data quality', 'res.k.flags': 'flags', 'res.k.qualSub': '{e} errors · {w} warnings · {set} records set aside · 0 deleted', 'res.k.rt': 'Median decision time', 'res.k.sec': 's', 'res.k.rtSub': 'from {n} timed decisions', 'res.k.mix': 'Decision categories (all conditions)', 'res.k.note': 'Every indicator is computed only from the uploaded, filtered data; click a card for detail. The critical-transition verdict rests on the pre-specified test in the Threshold analysis.',
+  'res.k.kind.monotone_logit_linear': 'Linear trend', 'res.k.kind.no_effect': 'No clear effect', 'res.k.kind.nonlinear_supported': 'Departure supported', 'res.k.kind.reverse_effect': 'Reverse effect', 'res.k.kind.insufficient_data': 'Insufficient data',
   'res.title': 'Research Center',
   'res.lead': 'Upload your data; integrity checks and critical-transition analysis run automatically. Everything happens in this browser — no data is sent anywhere.',
   'res.s.participants': 'Participants', 'res.s.decisions': 'Decisions', 'res.s.completed': 'Completed sessions',

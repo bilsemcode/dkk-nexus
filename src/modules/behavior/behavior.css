@@ -47,3 +47,7 @@
 /* ısı haritası ve grafik tabloları */
 .beh .chart.heat svg text { font-variant-numeric: tabular-nums; }
 .beh .chart-host { min-width: 0; }
+
+/* Sekmeli düzen: kartlar tam genişlik (grafikler okunur kalsın) */
+.beh-tabgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.beh-tabgrid > [hidden] { display: none; }

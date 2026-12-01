@@ -127,3 +127,29 @@ table.maptab tr.miss th { box-shadow: inset 3px 0 0 var(--crit); }
   .card { padding: 14px; } .sum-r { display: none; } .drop { padding: 24px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } }
+
+/* Gösterge paneli: marka kimliği (koyu petrol + altın), düz zeminler (kontrast denetlenebilir) */
+.kpi-band { margin: -14px 0 6px; padding: 18px 20px 16px; border-radius: 16px; background: #0d2a2c; color: #e8f1f0; display: grid; gap: 14px; box-shadow: 0 10px 30px rgba(6, 24, 26, .18); }
+.kpi-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kpi-head h2 { margin: 0; font-size: 1.05rem; color: #fff; }
+.kpi-tag { font-size: .78rem; padding: 3px 10px; border-radius: 99px; border: 1px solid #3d6466; color: #cfe1df; }
+.kpi-tag.test { border-color: #f5a623; color: #fde7b3; }
+.kpi-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.kpi { position: relative; display: grid; align-content: start; gap: 4px; padding: 14px 14px 12px; border-radius: 12px; background: #143b3d; color: inherit; text-decoration: none; border: 1px solid #24504f; border-top: 4px solid var(--kc, #f5a623); min-height: 116px; transition: transform .15s var(--ease), border-color .15s; }
+.kpi:hover { transform: translateY(-2px); border-color: #3d6f6d; }
+.kpi:focus-visible { outline: 2px solid #f5a623; outline-offset: 2px; }
+.kpi.k-rate { --kc: #f5a623; } .kpi.k-gap { --kc: #2dd4bf; } .kpi.k-crit { --kc: #60a5fa; } .kpi.k-qual { --kc: #a78bfa; } .kpi.k-rt { --kc: #f472b6; }
+.kpi-l { font-size: .8rem; color: #b5ccca; }
+.kpi-v { font-size: 1.6rem; line-height: 1.15; color: #fff; font-variant-numeric: tabular-nums; font-weight: 700; }
+.kpi.k-crit .kpi-v { font-size: 1.22rem; }
+.kpi-s { font-size: .78rem; color: #b5ccca; font-variant-numeric: tabular-nums; }
+.kpi-spark { order: 9; margin-top: 6px; width: 100%; max-width: 160px; height: 28px; display: flex; align-items: flex-end; gap: 3px; }
+.kpi-spark i { flex: 1; background: #60a5fa; border-radius: 2px 2px 0 0; min-height: 3px; }
+.kpi-mix { display: grid; gap: 8px; }
+.mix-bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: #24504f; gap: 2px; }
+.mix-bar i { display: block; height: 100%; }
+.mix-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: .82rem; color: #cfe1df; }
+.mix-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.mix-legend b { color: #fff; font-variant-numeric: tabular-nums; }
+.kpi-note { margin: 0; font-size: .8rem; color: #b5ccca; max-width: 110ch; }
+@media (prefers-reduced-motion: reduce) { .kpi { transition: none; } .kpi:hover { transform: none; } }

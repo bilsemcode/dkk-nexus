@@ -56,7 +56,9 @@ with sync_playwright() as p:
     pg.click('[data-fid=test]'); pg.wait_for_selector('.st-done', timeout=30000); pg.wait_for_selector('.rgrid svg', timeout=10000); pg.wait_for_timeout(800)
     nums = [x.replace('.', '').strip() for x in pg.locator('.stat-v').all_inner_texts()]
     check('sayaçlar xlsx ile aynı (katılımcı/karar/oturum)', nums == [str(EXP_P), str(EXP_N), str(EXP_P)], nums)
-    check('Test modu rozeti', pg.locator('.status .badge.test').count() == 1); check('test banner', 'gerçek saha verisi değildir' in pg.inner_text('.banner.test').lower())
+    check('Test modu rozeti', pg.locator('.status .badge.test').count() == 1)
+    pg.wait_for_selector('.kpi-band'); kp = pg.inner_text('.kpi-band')
+    check('gösterge paneli: 5 kart, test etiketi, kritik geçiş durumu ve veri kalitesi ilk ekranda', pg.locator('[data-kpi]').count() == 5 and pg.locator('.kpi-tag.test').count() == 1 and 'Kritik geçiş durumu' in kp and '0 silindi' in kp and pg.evaluate("document.querySelector('.kpi-band').getBoundingClientRect().top < 900")); check('test banner', 'gerçek saha verisi değildir' in pg.inner_text('.banner.test').lower())
     check('üst çip Test modu', 'Test modu' in pg.inner_text('.chip.dataset'))
     check('grafik SVG sayısı ≥ 4', pg.locator('.rgrid .chart svg').count() >= 4, pg.locator('.rgrid .chart svg').count())
     # 4) doz–yanıt tablo görünümü, bağımsız oranlarla karşılaştır

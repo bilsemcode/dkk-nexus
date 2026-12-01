@@ -92,7 +92,7 @@ def run_rate(b, rate):
     route('Eşik', 'threshold', '.thr-grid .verdict', B['route_data']); pg.wait_for_selector('.thr .chart svg', timeout=60000)
     route('Bütünlük', 'integrity', '.igr code.hash', B['route_data'])
     route('ReproLab', 'repro', '.rpl-status [data-state=done]', B['repro']); pg.wait_for_selector('.rpl-stack', timeout=60000)
-    route('Davranış', 'behavior', '.beh-stack', B['route_data']); pg.wait_for_selector('[data-card=pat] .chart svg, [data-card=pat] [data-state=none]', timeout=120000)
+    route('Davranış', 'behavior', '.beh-stack', B['route_data']); pg.wait_for_selector('[data-card=pat] .chart svg, [data-card=pat] [data-state=none]', timeout=120000, state='attached')
     heap = pg.evaluate("performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null"); R['jsHeapMB'] = r0(heap) if heap is not None else None
     check(f'{tag} JS yığını tüm rotalardan sonra {heap and round(heap)} MB (bütçe ≤ {B["heap_mb"]} MB)', heap is not None and heap <= B['heap_mb'])
     check(f'{tag} 200 katılımcı: sayfa/konsol hatası yok', not errs, errs[:3]); ctx.close()

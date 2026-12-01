@@ -175,6 +175,15 @@ with sync_playwright() as p:
         check('güncelleme oturumunda konsol hatası yok', [l for l in ulogs if 'ERR_INTERNET' not in l] == [], ulogs[:3]); uctx.close()
     finally:
         srv.terminate(); shutil.rmtree(tmp, ignore_errors=True)
+    # service worker'ı engelleyen ortam (claude.ai önizlemesindeki gibi sw.js → 403): ham hata değil, anlaşılır bilgi; uygulama çalışır
+    bctx = b.new_context(viewport={'width': 1440, 'height': 900}); bp = bctx.new_page(); berr = []
+    bp.on('pageerror', lambda e: berr.append(str(e)))
+    bctx.route('**/sw.js', lambda route: route.fulfill(status=403, body='forbidden'))
+    bp.goto(BASE + '/#/research'); bp.wait_for_selector('.pwa[data-pwa=blocked]', timeout=15000)
+    lbl, sub = bp.inner_text('[data-field=pwa-label]'), bp.inner_text('[data-field=pwa-sub]')
+    check('SW engellenince (403): "Bu önizlemede çevrimdışı kurulum yok" + https açıklaması; ham ileti yalnızca "Teknik ayrıntı" içinde', 'Bu önizlemede çevrimdışı kurulum yok' in lbl and 'https' in sub and 'Failed to register' not in sub and bp.locator('[data-field=pwa-tech] .pwa-raw').count() == 1, (lbl, sub))
+    bp.click('[data-fid=test]'); bp.wait_for_selector('.st-done', timeout=60000)
+    check('SW engelliyken uygulama çalışır (test verisi yüklenir, sayfa hatası yok)', bp.locator('.stat-v').first.inner_text().strip() == '240' and not berr, berr[:2]); bctx.close()
     b.close()
 print(f'\n{NCHK[0]} denetim, {len(fails)} başarısız')
 print('SONUÇ: ' + ('HEPSİ GEÇTİ' if not fails else 'BAŞARISIZ: ' + '; '.join(fails)))

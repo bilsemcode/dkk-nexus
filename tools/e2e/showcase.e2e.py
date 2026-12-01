@@ -18,8 +18,8 @@ def node(js):
     return json.loads(r.stdout)
 O = node("""import * as S from './src/core/showcase/show.js'; import * as C from './src/core/school/content.js'; import { analyzeThreshold } from './src/core/threshold/analyze.js';
 const ex = {}; for (const e of S.EXAMPLES) { const a = S.analyzeExample(e.id); ex[e.id] = { expect: e.expect, kind: a.result.kind, rows: a.rows, nlp: a.result.nonlinearity.p, slp: a.result.slope.p, seed: e.seed, dist: S.verdictDistribution(e.id).counts }; }
-const model = {}; for (let k = 0; k <= 10; k++) { const r = S.runModel(k); model[k] = r.counts; }
-console.log(JSON.stringify({ scenes: S.SCENES, total: S.TOTAL_MS, ex, model, sweep: S.sweepModel().map(x => x.reached), tamper: S.TAMPER_INDEX, N: S.MODEL.n, strat: C.STRATEGIES, boot: S.SAMPLE.bootSeed }))""")
+const model = {}; for (let k = 0; k <= 10; k++) { const r = S.runModel(k); model[k] = r.counts; } const central8 = S.runModel(8, 'central').counts;
+console.log(JSON.stringify({ scenes: S.SCENES, total: S.TOTAL_MS, ex, model, sweep: S.sweepModel().map(x => x.reached), tamper: S.TAMPER_INDEX, central8, N: S.MODEL.n, strat: C.STRATEGIES, boot: S.SAMPLE.bootSeed }))""")
 SC = O['scenes']; IDS = [s['id'] for s in SC]; EX = O['ex']; MODEL = {int(k): v for k, v in O['model'].items()}; STRAT = O['strat']; N = O['N']
 def fmt_t(ms): s = int(ms // 1000); return f'{s // 60}:{s % 60:02d}'
 def canon(rows): return 'participant_code,defender_count,public_defend\n' + '\n'.join(f"{r['participant_code']},{r['defender_count']},{r['public_defend']}" for r in rows) + '\n'
@@ -216,6 +216,9 @@ with sync_playwright() as p:
     # dokununca duraklama: kaydırıcıyı oynat → durur, adımlar kullanıcının ayarını ezmez
     pg.evaluate("(k) => { const s = document.querySelector('#sh-seeds'); s.value = String(k); s.dispatchEvent(new Event('input', { bubbles: true })); }", 8); pg.clock.run_for(100)
     check('sahne ayarına dokununca duraklar ("sahne ayarına dokundunuz") ve kullanıcının değeri (8) uygulanır', pg.get_attribute('.sh', 'data-playing') == 'false' and 'sahne ayarına dokundunuz' in txt('[data-field=status]') and pg.get_attribute('.sh-model', 'data-seeds') == '8')
+    pg.click('button[data-place=central]'); pg.clock.run_for(100)
+    check('jüri kararı: yerleşim "En bağlantılı kişiler" seçilince model aynı motorla yeniden koşar (Node ile aynı son sayı)', pg.get_attribute('.sh-model', 'data-placement') == 'central' and pg.get_attribute('button[data-place=central]', 'aria-pressed') == 'true' and pg.get_attribute('.sh-model', 'data-final') == str(O['central8'][-1]), (pg.get_attribute('.sh-model', 'data-final'), O['central8'][-1]))
+    pg.click('button[data-place=random]'); pg.clock.run_for(100)
     m2 = ms(); run(3000); check('dokununca durunca saat ilerlemez', ms() == m2); pg.click('[data-act=play]'); run(2000); check('sürdürünce kullanıcının ayarı bozulmaz (otomatik adım yok)', pg.get_attribute('.sh-model', 'data-seeds') == '8' and ms() > m2)
     # 30 sn → örnek analiz; sahne içi 0/8/16 sn: linear/jump/none
     to = lambda t_: pg.clock.run_for(0) or run(max(0, t_ - ms()))

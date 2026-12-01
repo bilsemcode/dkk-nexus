@@ -1,5 +1,6 @@
 import { addStrings } from '../../app/i18n.js';
 export const TR = {
+  'rpl.track': 'Doğrulama hattı',
   'rpl.title': 'NEXUS ReproLab',
   'rpl.lead': 'Bu analiz başka bir gün, başka bir bilgisayarda ve makul başka tercihlerle de aynı sonuca varır mı? ReproLab bunu yalnızca yüklediğiniz veri üzerinde sınar: sonucu yeniden üretir, ikinci bir hesapla çapraz kontrol eder ve analiz tercihlerini değiştirerek sonucun ne kadar kararlı olduğunu gösterir.',
   'rpl.rule': 'Kararlılık ve yeniden üretilebilirlik, sonucun doğru olduğunu kanıtlamaz; yalnızca hesabın ve analiz tercihlerinin sonucu ne kadar etkilediğini gösterir. R ile doğrulama yapılmadıkça “R ile doğrulandı” denmez.',
@@ -95,6 +96,7 @@ export const TR = {
   'rpl.aria.b': 'Bootstrap sayısına göre aralık genişliği', 'rpl.aria.seedTop': 'En büyük artışın tohumlara göre dağılımı', 'rpl.seed.topY': 'Tohum sayısı',
 };
 export const EN = {
+  'rpl.track': 'Verification pipeline',
   'rpl.title': 'NEXUS ReproLab',
   'rpl.lead': 'Would this analysis reach the same result on another day, on another computer, and with other reasonable choices? ReproLab tests this only on the data you uploaded: it reproduces the result, cross-checks it with a second computation and shows how stable it is when analysis choices change.',
   'rpl.rule': 'Stability and reproducibility do not prove that a result is correct; they only show how much the computation and analysis choices affect it. “Verified with R” is never claimed unless an R verification has been done.',

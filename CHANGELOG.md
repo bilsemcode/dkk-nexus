@@ -1,4 +1,8 @@
 # CHANGELOG
+## [1.0.0-rc.2-dev] — 2026-12-01 (UI/UX turu)
+- Arayüz: Araştırma Merkezi gösterge paneli; Eşik ilk ekranda sonuç+grafik, ayrıntılar sekmelerde; Davranış sekmeleri; Dinamikler jüri karşılaştırma düğmesi + strateji karşılaştırma şeridi; Bütünlük/ReproLab tıklanabilir denetim hattı; SchoolLab renkli kartlar ve büyük hedefler; Vitrin'de jüri yerleşim seçimi; mobil başlık/uzun açıklama iyileştirmeleri. Ortak bileşenler: `src/ui/tabs.js`, `src/ui/track.js`.
+- PWA: SW engellenen ortamlarda (claude.ai önizlemesi, 403) anlaşılır bilgi; altyapı değişmedi.
+- Yayın: GitHub Pages iş akışı (`.github/workflows/pages.yml`, `tools/build-site.mjs`) ve yayın adresi PWA testi (`tools/e2e/pages_live.e2e.py`); kullanıcı onayıyla, yalnızca uygulama dosyaları.
 ## [1.0.0-rc.2-dev] — 2026-12-01
 - Eklendi: **GLMM** (rastgele kesişimli lojistik, uyarlamalı Gauss–Hermite) — Eşik ekranında duyarlılık kartı; `tests/glmm.test.js` (7), `verify/glmm_reference.py`; ReproLab paketine `expected_glmm.json` + `glmm_lme4.R`.
 - Eklendi: **GitHub Actions CI** (birim, R doğrulaması: `verify_threshold.R` 62/62 + lme4 9/9, 12 tarayıcı paketi); `verify/r/export.mjs`; `docs/R_DOGRULAMA.md`.

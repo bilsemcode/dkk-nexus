@@ -24,3 +24,8 @@ Chrome/Edge/Android: adres çubuğundaki "Yükle" simgesi ya da gezinme çubuğu
 - Önbelleğe alınmayan tek bilinçli bağımlılık: Araştırma Merkezi'ndeki isteğe bağlı **sentetik test veri seti** (`test-data/…xlsx`). Çevrimdışıyken "Test verisini yükle" anlaşılır bir ileti verir ve dosyanın elle seçilmesini önerir. Önbellekte test verisi bulunmaz (test ile sabitlenmiştir).
 - Alt dizinde yayın (ör. GitHub Pages `/dkk-nexus/`) desteklenir: tüm adresler göreli, service worker adresleri kapsama göre çözer (birim testle sınanır).
 - Sınır: Chrome'un kurulabilirlik denetimi ve çevrimdışı akışlar otomatik testlidir (`npm run e2e:pwa`); Safari/Firefox'ta elle denenmemiştir.
+
+## Yayın ve önizleme ortamları (2026-12-01)
+- **claude.ai artifact önizlemesi:** görüntüleyici service worker'a izin vermez (`sw.js` → 403). Uygulama burada da tam çalışır; yalnızca çevrimdışı önbellek ve kurulum yoktur. Arayüz ham hata yerine "Bu önizlemede çevrimdışı kurulum yok…" bilgisini gösterir (ham ileti "Teknik ayrıntı" altında).
+- **GitHub Pages:** `.github/workflows/pages.yml` yalnızca uygulama dosyalarını (önbellek listesi + `sw.js` + `sw-precache.js` + sentetik test Excel'i) yayımlar ve ardından `tools/e2e/pages_live.e2e.py` ile yayın adresinde HTTPS, MIME (`sw.js` JavaScript), kayıt kapsamı (= yayın kökü, alt dizin `/dkk-nexus/`), önbellek, Chrome kurulabilirliği ve çevrimdışı açılışı sınar. Ön koşul: Settings → Pages → Source: GitHub Actions. Kişisel hesapta private depodan Pages yayını herkese açıktır; depo private kalır.
+

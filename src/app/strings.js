@@ -1,7 +1,7 @@
 import { addStrings } from './i18n.js';
 const TR = {
   'app.name': 'DKK NEXUS', 'app.subtitle': 'Hesaplamalı Sosyoloji Araştırma Laboratuvarı', 'app.slogan': 'Dijital sessizlikten kolektif harekete.',
-  'nav.main': 'Merkez', 'nav.lab': 'Laboratuvar', 'nav.edu': 'Eğitim ve sunum', 'nav.skip': 'İçeriğe geç', 'nav.open': 'Menüyü aç', 'nav.close': 'Menüyü kapat',
+  'nav.main': 'Merkez', 'nav.lab': 'Laboratuvar', 'nav.edu': 'Eğitim ve sunum', 'app.more': 'Devamını oku', 'app.less': 'Daha az göster', 'nav.skip': 'İçeriğe geç', 'nav.open': 'Menüyü aç', 'nav.close': 'Menüyü kapat',
   'mod.home': 'Ana sayfa', 'mod.experiment': 'Deney', 'mod.research': 'Araştırma merkezi', 'mod.dynamics': 'Dinamikler', 'mod.threshold': 'Eşik analizi', 'mod.behavior': 'Davranış', 'mod.integrity': 'Bütünlük', 'mod.repro': 'Tekrarlanabilirlik', 'mod.school': 'Okul laboratuvarı', 'mod.showcase': 'Vitrin',
   'desc.experiment': 'Katılımcı uygulaması. Bu sürümde yalnızca yerel sahte uç noktaya yazar; gerçek veri toplamaz.',
   'desc.research': 'Veri yükleme, sütun eşleştirme ve tüm analizlerin tek merkezden yönetimi.',
@@ -21,7 +21,7 @@ const TR = {
 };
 const EN = {
   'app.name': 'DKK NEXUS', 'app.subtitle': 'Computational Sociology Research Laboratory', 'app.slogan': 'From digital silence to collective action.',
-  'nav.main': 'Hub', 'nav.lab': 'Laboratory', 'nav.edu': 'Education and showcase', 'nav.skip': 'Skip to content', 'nav.open': 'Open menu', 'nav.close': 'Close menu',
+  'nav.main': 'Hub', 'nav.lab': 'Laboratory', 'nav.edu': 'Education and showcase', 'app.more': 'Read more', 'app.less': 'Show less', 'nav.skip': 'Skip to content', 'nav.open': 'Open menu', 'nav.close': 'Close menu',
   'mod.home': 'Home', 'mod.experiment': 'Experiment', 'mod.research': 'Research hub', 'mod.dynamics': 'Dynamics', 'mod.threshold': 'Threshold analysis', 'mod.behavior': 'Behavior', 'mod.integrity': 'Integrity', 'mod.repro': 'Reproducibility', 'mod.school': 'School lab', 'mod.showcase': 'Showcase',
   'desc.experiment': 'Participant app. In this build it only writes to a local mock endpoint; it collects no real data.',
   'desc.research': 'Data upload, column mapping and all analyses managed from one hub.',

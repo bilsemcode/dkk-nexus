@@ -1,10 +1,6 @@
 /* Bütünlük — Eşik/Araştırma yüzeyleriyle aynı açık palet. Durumlar renk + ikon + METİN ile verilir (renk tek başına anlam taşımaz). */
 .igr .muted { color: var(--text-3); }
-.igr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border-top: 3px solid var(--brand); padding-top: 14px; }
-.igr-tiles .stat { padding: 2px 18px 2px 0; }
-.igr-tiles .stat + .stat { padding-left: 18px; border-left: 1px solid var(--hair); }
-.igr-tiles .stat-v.sm { font-size: clamp(1.25rem, 2.6vw, 1.7rem); line-height: 1.15; }
-@media (max-width: 760px) { .igr-tiles { grid-template-columns: 1fr 1fr; gap: 16px 14px; } .igr-tiles .stat, .igr-tiles .stat + .stat { padding: 0; border: 0; } .igr-tiles .stat:first-child { grid-column: 1 / -1; } }
+/* .igr-tiles: denetim hattı (styles.css .track) */
 
 /* kanal çubuğu */
 .chbar { display: flex; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid var(--hair-2); gap: 2px; background: var(--chalk); }

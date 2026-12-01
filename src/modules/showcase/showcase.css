@@ -146,3 +146,8 @@
   .sh-status { margin-left: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .sh * { transition: none !important; animation: none !important; } }
+
+.sh-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sh-flabel { display: block; font-weight: 600; margin-bottom: 6px; }
+.sh-you { display: flex; gap: 6px; align-items: flex-start; }
+.sh-you .ico { flex: none; margin-top: 3px; color: var(--glow); }

@@ -37,10 +37,13 @@ export function mount(host, { store }) {
   // ——— DOM iskeleti ———
   const root = h('div', { class: ['dyn stage', state.mode === 'compare' && 'compare'] }), live = h('div', { class: 'sr-only', 'aria-live': 'polite' });
   const badge = h('span', { class: 'src-badge' }), fsBtn = h('button', { class: 'btn', type: 'button', onClick: toggleFs });
-  const top = h('div', { class: 'dyn-top' }, h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('dyn.banner'))), badge, fsBtn);
+  // Jüri için öne çıkarılmış karşılaştırma düğmesi (mevcut "Yan yana karşılaştır" moduna geçer; yeni hesap yok)
+  const duelBtn = h('button', { class: 'btn duel-btn', type: 'button', 'data-act': 'duel', onClick: () => setMode(state.mode === 'compare' ? 'single' : 'compare') });
+  const top = h('div', { class: 'dyn-top' }, h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('dyn.banner'))), badge, duelBtn, fsBtn);
   const rail = h('aside', { class: 'dyn-rail', 'aria-label': t('dyn.title') });
   const panelsEl = h('div', { class: 'net-panels' }), transportEl = h('div', { class: 'transport' }), resultsEl = h('div', { class: 'results' });
-  const main = h('section', { class: 'dyn-main' }, h('p', { class: 'note' }, t('dyn.lead')), panelsEl, transportEl, resultsEl, helpEl(), live);
+  const duelEl = h('section', { class: 'duel', 'aria-label': t('dyn.duel.title'), 'aria-live': 'polite' });
+  const main = h('section', { class: 'dyn-main' }, h('p', { class: 'note' }, t('dyn.lead')), panelsEl, duelEl, transportEl, resultsEl, helpEl(), live);
   root.append(h('h1', { class: 'sr-only' }, t('dyn.title')), top, h('div', { class: 'dyn-body' }, rail, main)); host.append(root);
 
   // ——— Yardımcılar ———
@@ -159,7 +162,7 @@ export function mount(host, { store }) {
   }
   function markCustom() { if (state.mode === 'compare' && state.preset !== 'custom') { state.preset = 'custom'; const sel = rail.querySelector('#preset'); if (sel) sel.value = 'custom'; } }
   function setMode(m) {
-    if (m === state.mode) return; state.mode = m; root.classList.toggle('compare', m === 'compare'); if (m === 'compare') { if (!state.B) applyPreset(state.preset); } else state.editing = 'A';
+    if (m === state.mode) return; state.mode = m; drawDuelBtn(); root.classList.toggle('compare', m === 'compare'); if (m === 'compare') { if (!state.B) applyPreset(state.preset); } else state.editing = 'A';
     buildPanels(); renderRail(); rebuild(); scheduleMc();
   }
 
@@ -263,7 +266,25 @@ export function mount(host, { store }) {
     const table = h('table', { class: 'out-table' }, h('caption', { class: 'sr-only' }, t('dyn.mc.outcomes')), h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('dyn.mc.outcomes')), ...ks.map(k => h('th', { scope: 'col' }, cmp ? k : t('dyn.c.reps'))))),
       h('tbody', null, ...cls.map(c => h('tr', null, h('td', null, t('dyn.o.' + c)), ...ks.map(k => { const r = mc[k], v = r.outcomes[c] / r.reps; return h('td', null, h('span', { class: 'bar', style: { width: Math.round(v * 90) + 'px', background: color(k) } }), pct(v, 0)); })))));
     const diff = cmp && mc.diff ? h('p', { class: 'note', style: { marginTop: '10px' } }, h('b', null, t('dyn.mc.diff') + ': '), t('dyn.mc.diffText', { mean: signed(mc.diff.mean, 2), lo: signed(mc.diff.p5, 2), hi: signed(mc.diff.p95, 2), a: Math.round(mc.diff.shareAGreater * 100), e: Math.round(mc.diff.shareEqual * 100), b: Math.round(mc.diff.shareBGreater * 100) })) : null;
+    drawDuel();
     sumHost.replaceChildren(...[tiles, table, diff, h('p', { class: 'note', style: { marginTop: '10px', fontSize: '.88rem' } }, t('dyn.mc.note'))].filter(Boolean));
+  }
+  function drawDuelBtn() { duelBtn.replaceChildren(icon(state.mode === 'compare' ? 'dynamics' : 'chart', 16), t(state.mode === 'compare' ? 'dyn.duel.single' : 'dyn.duel.btn')); duelBtn.setAttribute('aria-pressed', String(state.mode === 'compare')); }
+  // Karşılaştırma şeridi: iki ağın Monte Carlo sonuçları ve farkı ağların hemen altında (değerler çalışan motorun mc sonucundan)
+  function drawDuel() {
+    if (state.mode !== 'compare') { duelEl.hidden = true; duelEl.replaceChildren(); return; }
+    duelEl.hidden = false;
+    const chips = h('div', { class: 'duel-presets', role: 'group', 'aria-label': t('dyn.preset') }, h('span', { class: 'flabel' }, t('dyn.duel.pick')),
+      ...PRESETS.map(p => h('button', { type: 'button', class: 'duel-chip', 'data-preset': p.id, 'aria-pressed': String(state.preset === p.id), onClick: () => { if (state.preset === p.id) return; applyPreset(p.id); buildPanels(); renderRail(); rebuild(); scheduleMc(); } }, t('dyn.preset.' + p.id))));
+    const ready = mc && mc.kind === 'compare' && mc.A && mc.B, stale = !ready || mc.stale;
+    const side = k => { const r = ready ? mc[k] : null; return h('div', { class: ['duel-side', 'd-' + k] }, h('div', { class: 'duel-k' }, h('b', null, k), h('span', null, describe(k))),
+      h('div', { class: 'duel-v' }, r ? pct(r.reachedTargetRate, 0) : '—'), h('div', { class: 'duel-l' }, t('dyn.duel.reach', { tg: pct(state.global.target, 0), n: r ? r.reps : state.reps })),
+      h('div', { class: 'duel-m' }, t('dyn.duel.med', { f: r ? pct(r.final.median, 0) : '—', s: r && r.timeToTarget.medianAmongReached !== null ? String(r.timeToTarget.medianAmongReached) : '—' }))); };
+    const d = ready ? (mc.A.reachedTargetRate - mc.B.reachedTargetRate) * 100 : NaN;
+    const mid = h('div', { class: 'duel-mid' }, h('div', { class: 'duel-l' }, t('dyn.duel.diff')), h('div', { class: 'duel-dv' }, Number.isFinite(d) ? signed(d, 0) + ' ' + t('dyn.duel.pp') : '—'),
+      ready && mc.diff ? h('div', { class: 'duel-m' }, t('dyn.duel.paired', { a: Math.round(mc.diff.shareAGreater * 100), e: Math.round(mc.diff.shareEqual * 100), b: Math.round(mc.diff.shareBGreater * 100) })) : null);
+    duelEl.replaceChildren(h('div', { class: 'duel-head' }, h('h2', null, t('dyn.duel.title')), stale ? h('span', { class: 'busy' }, h('i', { class: 'spin', 'aria-hidden': 'true' }), t('dyn.duel.wait')) : null), chips,
+      h('div', { class: 'duel-row', style: stale ? { opacity: 0.55 } : null }, side('A'), mid, side('B')), h('p', { class: 'duel-note' }, t('dyn.duel.note')));
   }
   function drawExports() {
     const ok = !!mc && !mc.stale && !errMsg, dis = !ok;
@@ -309,6 +330,7 @@ export function mount(host, { store }) {
   const unsub = store.subscribe(() => { if (state.calibrate && !activeDs()) state.calibrate = false; renderRail(); rebuild(); scheduleMc(); });
 
   // ——— Başlat ———
+  drawDuelBtn(); drawDuel();
   buildPanels(); renderRail(); renderTransport(); rebuild(); scheduleMc(); updateBadge();
   return { destroy() {
     destroyed = true; clearTimeout(timer); clearTimeout(mcTimer); clearTimeout(simTimer); client.cancel(); unsub(); document.removeEventListener('fullscreenchange', onFs); window.removeEventListener('keydown', onKey);

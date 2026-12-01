@@ -37,7 +37,7 @@
 .net-panel { position: relative; margin: 0; border: 1px solid var(--hair); border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 42%, rgba(23, 57, 58, .85) 0%, rgba(11, 31, 32, .9) 70%); }
 .net-panel.active { border-color: rgba(245, 166, 35, .45); }
 .net-wrap { position: relative; height: clamp(360px, 54vh, 620px); }
-.compare .net-wrap { height: clamp(340px, 46vh, 560px); }
+.compare .net-wrap { height: clamp(260px, 34vh, 440px); } /* karşılaştırmada iki ağ + strateji şeridi ilk ekranda */
 .net-wrap canvas { position: absolute; inset: 0; display: block; touch-action: none; }
 .net-head { position: absolute; left: 12px; top: 10px; right: 12px; display: flex; pointer-events: none; }
 .net-tag { display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px 4px 5px; border-radius: 99px; background: rgba(7, 22, 23, .65); border: 1px solid var(--hair-2); font-size: .8rem; color: var(--text-2); backdrop-filter: blur(4px); min-width: 0; max-width: 100%; }
@@ -98,3 +98,25 @@
 
 .dyn .hint { font-size: .8rem; color: var(--text-3); line-height: 1.4; }
 .dyn .seg button { font-size: .86rem; line-height: 1.2; }
+
+/* Jüri karşılaştırma şeridi (yalnızca karşılaştırma modunda) */
+.duel-btn { background: #f5a623; color: #1b1300; border-color: #f5a623; font-weight: 700; }
+.duel-btn[aria-pressed='true'] { background: transparent; color: #fde7b3; border-color: #f5a623; }
+.duel[hidden] { display: none; }
+.duel { display: grid; gap: 12px; padding: 16px 18px; border-radius: 14px; background: #0f3335; border: 1px solid #24504f; }
+.duel-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .duel-head h2 { margin: 0; font-size: 1.05rem; color: #fff; }
+.duel-presets { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; gap: 6px; align-items: center; }
+.duel-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, .7fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.duel-side, .duel-mid { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border-radius: 12px; background: #143b3d; border: 1px solid #24504f; }
+.duel-side.d-A { border-top: 4px solid #60a5fa; } .duel-side.d-B { border-top: 4px solid #f5a623; }
+.duel-mid { text-align: center; justify-items: center; border-top: 4px solid #2dd4bf; }
+.duel-k { display: flex; gap: 8px; align-items: baseline; font-size: .82rem; color: #cfe1df; } .duel-k b { font-size: 1rem; color: #fff; }
+.duel-v, .duel-dv { font-size: 2.1rem; line-height: 1.1; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.duel-l, .duel-m { font-size: .8rem; color: #b5ccca; font-variant-numeric: tabular-nums; }
+.duel-note { margin: 0; font-size: .8rem; color: #b5ccca; }
+@media (max-width: 760px) { .duel-row { grid-template-columns: 1fr; } .duel-mid { order: 3; } }
+.duel-chip { flex: none; min-height: 32px; padding: 4px 12px; border-radius: 99px; border: 1px solid #3d6466; background: transparent; color: #cfe1df; font: inherit; font-size: .84rem; font-weight: 580; cursor: pointer; }
+.duel-chip:hover { border-color: #f5a623; color: #fff; }
+.duel-chip[aria-pressed='true'] { background: #f5a623; border-color: #f5a623; color: #1b1300; }
+.duel-presets .flabel { font-size: .8rem; color: #b5ccca; margin-right: 4px; }
+.compare .dyn-main > .note:first-child { display: none; } /* karşılaştırmada iki ağ + strateji şeridi ilk ekrana sığsın diye giriş cümlesi gizlenir (tek ağ modunda görünür) */

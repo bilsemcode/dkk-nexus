@@ -115,3 +115,10 @@ test('metinler: her sh.* anahtar TR ve EN\'de var; arayüzün kullandığı tüm
   const thr = readFileSync(new URL('../src/modules/threshold/strings.js', import.meta.url), 'utf8');
   for (const e of EXAMPLES) assert.ok(thr.includes(`'thr.v.${e.expect}'`), e.expect);
 });
+test('Vitrin modeli: yerleşim stratejisi (jüri seçimi) aynı ağ ve kişilerle çalışır, belirlenimcidir; varsayılan önceki davranış', () => {
+  assert.deepEqual(runModel(3).counts, runModel(3, 'random').counts);
+  assert.deepEqual(runModel(3, 'central').counts, runModel(3, 'central').counts);
+  assert.deepEqual(runModel(3, 'central').sim.net.edges, runModel(3, 'peripheral').sim.net.edges);
+  assert.equal(modelConfig(3, { strategy: 'bilinmeyen' }).seeds.strategy, 'random');
+  const sw = sweepModel({ reps: 20, strategy: 'central' }); assert.equal(sw.length, MODEL.maxSeeds + 1); assert.equal(sw[0].reached, 0);
+});

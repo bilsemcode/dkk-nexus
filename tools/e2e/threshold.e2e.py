@@ -118,6 +118,11 @@ with sync_playwright() as p:
     E = expected(LV, Y, CL); print('beklenen (tam veri): χ²=%.3f p=%.3f eğim=%.4f' % (E['nl']['chi2'], E['nl']['p'], E['slope']['est']))
     pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('[data-fid=test]'); pg.click('[data-fid=test]'); pg.wait_for_selector('.st-done', timeout=30000)
     pg.click('.nav-item[href="#/threshold"]'); pg.wait_for_selector('.thr-grid .verdict', timeout=15000); pg.wait_for_selector('.thr .chart svg', timeout=10000); pg.wait_for_timeout(600)
+    # ilk ekran: sonuç ve grafik birlikte, ayrıntılar sekmede; ardından "Tümü" ile bütün tablolar denetlenir
+    check('ilk ekran: sonuç kartı ve doz–yanıt grafiği 900 px yüksekliğin içinde', pg.evaluate("(() => { const v = document.querySelector('#thr-v').closest('section').getBoundingClientRect(), c = document.querySelector('section[aria-labelledby=thr-d] .chart svg').getBoundingClientRect(); return v.top < 900 && c.bottom <= 900 + 40; })()"))
+    check('ayrıntı sekmeleri: varsayılan Sınamalar; model tablosu gizli', pg.get_attribute('[data-tab=tests]', 'aria-selected') == 'true' and not pg.is_visible('section[aria-labelledby=thr-m]'))
+    pg.focus('[data-tab=tests]'); pg.keyboard.press('ArrowRight'); check('sekmeler: → ile sonraki sekme (Model karşılaştırması) açılır', pg.get_attribute('[data-tab=models]', 'aria-selected') == 'true' and pg.is_visible('section[aria-labelledby=thr-m]'))
+    pg.click('[data-tab=all]'); pg.wait_for_timeout(300)
     sc = pg.inner_text('.thr .scope'); check('kapsam: 7.200 karar · 240 katılımcı', '7.200 karar' in sc and '240 katılımcı' in sc and 'Tüm veri kullanılıyor' in sc and 'Bootstrap 1.000' in sc, sc)
     check('test modu uyarısı görünür, bilimsel bulgu değil denir', 'bilimsel bulgu değildir' in pg.inner_text('.thr .banner.test'))
     kind = pg.get_attribute('.thr .verdict', 'data-kind'); vt = pg.inner_text('.thr .verdict')
@@ -248,7 +253,7 @@ with sync_playwright() as p:
     mp = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2).new_page(); mp.goto(BASE + '/#/research'); mp.wait_for_selector('.drop'); mp.click('[data-fid=test]'); mp.wait_for_selector('.st-done', timeout=30000)
     mp.evaluate("location.hash = '#/threshold'"); mp.wait_for_selector('.thr-grid .verdict'); mp.wait_for_selector('.thr .chart svg'); mp.wait_for_timeout(1000)
     ov = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); check('mobil: sayfada yatay taşma yok (tablolar kendi içinde kayar)', ov <= 1, ov); mp.screenshot(path='/tmp/shots/thr-mobile.png', full_page=True)
-    bw = mp.evaluate("[...document.querySelectorAll('.thr .btn, .thr .fchip')].filter(e => e.getBoundingClientRect().height < 30).length"); check('mobil: dokunma hedefleri ≥ 30 px', bw == 0, bw)
+    bw = mp.evaluate("[...document.querySelectorAll('.thr .btn, .thr .fchip')].filter(e => e.offsetParent !== null && e.getBoundingClientRect().height < 30).length  /* gizli sekmedeki öğeler sayılmaz */"); check('mobil: dokunma hedefleri ≥ 30 px', bw == 0, bw)
     tb = b.new_context(viewport={'width': 1920, 'height': 1080}).new_page(); tb.goto(BASE + '/#/research'); tb.click('[data-fid=test]'); tb.wait_for_selector('.st-done', timeout=30000); tb.evaluate("location.hash = '#/threshold'"); tb.wait_for_selector('.thr .chart svg'); tb.wait_for_timeout(900); tb.screenshot(path='/tmp/shots/thr-1920.png', full_page=False)
     ov = tb.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); check('1920 px (akıllı tahta): yatay taşma yok', ov <= 1, ov)
 

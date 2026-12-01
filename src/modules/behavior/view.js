@@ -13,6 +13,7 @@ import { buildBehaviorExport, scenarioCsv, LEVELS, RT_BINS, CONTRASTS } from '..
 import { getController } from '../research/controller.js';
 import { S } from '../research/state.js';
 import { BV, UI, ensure, keyOf, setListener } from './controller.js';
+import { tabs } from '../../ui/tabs.js';
 
 const pc = (v, d = 1) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : getLang() === 'tr' ? '%' + num(v * 100, d) : num(v * 100, d) + '%');
 const pp = (v, d = 1) => signed(v * 100, d);
@@ -210,7 +211,11 @@ export function mount(host, { store }) {
       h('button', { class: 'btn', type: 'button', 'data-act': 'export', onClick: () => { const st = store.get(); download('dkk-nexus-davranis.json', JSON.stringify(buildBehaviorExport({ dataset: st.dataset, integrity: st.analysis.integrity, scoped: st.analysis.scoped, manifest: st.analysis.manifest, settings: st.analysis.settings, filters: st.analysis.filters, behavior: r }), null, 2), 'application/json'); } }, icon('download', 16), t('beh.act.json')),
       sc.available ? h('button', { class: 'btn', type: 'button', 'data-act': 'export-csv', onClick: () => download('dkk-nexus-senaryo-tablosu.csv', scenarioCsv(sc), 'text/csv;charset=utf-8') }, icon('table', 16), t('beh.act.csv')) : null);
 
-    const node = h('div', { class: 'beh-stack', 'data-run': resultKey }, ...banners, filtersHost(), tilesEl, h('div', { class: 'beh-split' }, h('div', { class: 'beh-col' }, visCard), h('div', { class: 'beh-col' }, catCard, patCard)), h('div', { class: 'beh-grid' }, rtCard, scCard, heatCard), lim, how, exp);
+    // Alt sekmeler: uzun sayfa yerine konu başına bir görünüm; "Tümü" eski tam sayfayı verir (hiçbir analiz kaldırılmadı)
+    const tb = tabs({ state: UI, key: 'tab', label: t('beh.tabs'), items: [
+      { id: 'vis', label: t('beh.tab.vis'), icon: 'chart', panels: [visCard] }, { id: 'cat', label: t('beh.tab.cat'), icon: 'table', panels: [catCard, patCard] },
+      { id: 'rt', label: t('beh.tab.rt'), icon: 'info', panels: [rtCard] }, { id: 'sc', label: t('beh.tab.sc'), icon: 'filter', panels: [scCard, heatCard] }, { id: 'all', label: t('beh.tab.all'), panels: [] }] });
+    const node = h('div', { class: 'beh-stack', 'data-run': resultKey }, ...banners, filtersHost(), tilesEl, tb.bar, h('div', { class: 'beh-tabgrid' }, visCard, catCard, patCard, rtCard, scCard, heatCard), lim, how, exp);
     function filtersHost() { const f = h('div', { class: 'beh-filters' }); f.append(filtersCard(ds, an)); fHost = f; return f; }
     paintTiles(); Object.keys(paints).forEach(k => paints[k]());
     return { node, refresh() { fHost.replaceChildren(filtersCard(ds, store.get().analysis)); }, destroy() { dead = true; Object.values(cardCharts).flat().forEach(c => c?.destroy?.()); } };

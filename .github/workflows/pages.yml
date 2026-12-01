@@ -1,0 +1,56 @@
+# DKK NEXUS — GitHub Pages yayını (kullanıcı onayı: 2026-12-01). Depo private kalır; YAYIN ADRESİ HERKESE AÇIKTIR.
+# Yayına yalnızca uygulama dosyaları ve sentetik test Excel'i girer (tools/build-site.mjs); araştırma verisi, eski sayfalar ve belgeler girmez.
+# Ön koşul: Settings → Pages → Build and deployment → Source: "GitHub Actions" (private depoda GitHub Pro gerekir).
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Yayın paketi
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Çevrimdışı önbellek listesi güncel mi
+        run: node tools/build-precache.js --check
+      - name: Paket (yalnızca uygulama dosyaları)
+        run: node tools/build-site.mjs _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+
+  deploy:
+    name: Yayınla
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+
+  verify:
+    name: Yayın adresinde PWA testi
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m pip install --quiet playwright
+      - name: HTTPS, MIME, kapsam, önbellek, kurulabilirlik, çevrimdışı
+        run: python -I tools/e2e/pages_live.e2e.py "${{ needs.deploy.outputs.page_url }}"

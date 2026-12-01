@@ -46,3 +46,19 @@
 .thr .glmm-val { display: flex; gap: 8px; align-items: flex-start; }
 .thr .glmm-val .ico { flex: none; margin-top: 3px; color: var(--brand); }
 .thr-grid > .card, .thr .glmm-body { min-width: 0; } /* dar ekranda tablo kartı genişletmesin; tablo kendi içinde kayar */
+
+/* İlk ekran: sonuç kartı + grafik yan yana; ayrıntılar sekmelerde */
+.thr:has(.thr-grid) .res-head .rule { display: none; } /* aynı metin sonuç kartının içinde (rule in-card) */
+.thr-lead { grid-column: 1 / -1; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 1080px) { .thr-lead { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+.thr-lead > .card { min-width: 0; }
+.thr .lead-card .verdict { font-size: 1.12rem; }
+.thr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 4px; }
+.thr-kpi { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--paper); border: 1px solid var(--hair); border-top: 3px solid var(--brand-2); }
+.thr-kpi:nth-child(2) { border-top-color: var(--glow); } .thr-kpi:nth-child(3) { border-top-color: var(--s1); }
+.thr-kpi .k-l { font-size: .78rem; color: var(--text-2); } .thr-kpi .k-v { font-size: 1.25rem; font-variant-numeric: tabular-nums; color: var(--text); } .thr-kpi .k-s { font-size: .78rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.thr .rule.in-card { margin-top: 2px; font-size: .84rem; }
+.thr-details { grid-column: 1 / -1; display: grid; gap: 8px; margin-top: 8px; }
+.thr-dh { font-size: 1.1rem; margin: 0; }
+.thr-grid > [hidden] { display: none; }
+.thr-grid > .how, .thr-grid > section.card:has(> .lim) { grid-column: 1 / -1; }

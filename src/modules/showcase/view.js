@@ -12,14 +12,14 @@ import { NetView } from '../dynamics/netview.js';
 import { createLayout } from '../dynamics/layout.js';
 import { STRATEGIES } from '../../core/school/content.js';
 import {
-  SCENES, TOTAL_MS, sceneStart, sceneIndexAt, advanceClock, fmtClock, MODEL, runModel, sweepModel, EXAMPLES, exampleById, analyzeExample, verdictDistribution,
+  SCENES, TOTAL_MS, sceneStart, sceneIndexAt, advanceClock, fmtClock, MODEL, PLACEMENTS, runModel, sweepModel, EXAMPLES, exampleById, analyzeExample, verdictDistribution,
   rowsHash, hashAvailable, tamperRow, TAMPER_INDEX, hashDiff, resultSignature, externalResourceCount, SAMPLE,
 } from '../../core/showcase/show.js';
 import { analyzeThreshold } from '../../core/threshold/analyze.js';
 
 const tx = o => o[getLang()] || o.tr;
 const TICK_MS = 100;
-let sweepCache = null; // belirlenimci hesap: modül yeniden açılınca tekrar hesaplanmaz
+const sweepCache = {}; // yerleşim stratejisi başına belirlenimci hesap: modül yeniden açılınca tekrar hesaplanmaz
 
 const pText = p => (!Number.isFinite(p) ? '—' : p < 0.001 ? t('sh.p.lt') : num(p, 3));
 const groups8 = hex => hex.match(/.{1,8}/g) || [];
@@ -140,7 +140,7 @@ export function mount(host) {
 
   // ——— 2 · Eşik modeli ———
   function modelScene() {
-    let dead2 = false, seeds = MODEL.defaultSeeds, userSet = false, run = null, T = 0, endT = 0, anim = 0, view = null, chart = null, pos = null;
+    let dead2 = false, seeds = MODEL.defaultSeeds, place = 'random', userSet = false, run = null, T = 0, endT = 0, anim = 0, view = null, chart = null, pos = null;
     const canvas = h('canvas', { 'aria-hidden': 'true' }), netWrap = h('div', { class: 'sh-net' }, canvas);
     const out = h('output', { class: 'sh-out', 'data-field': 'seeds-out', for: 'sh-seeds' }, String(seeds));
     const slider = h('input', { type: 'range', id: 'sh-seeds', min: 0, max: MODEL.maxSeeds, step: 1, value: seeds, 'data-act': 'seeds', onInput: () => apply(+slider.value, true) });
@@ -148,8 +148,11 @@ export function mount(host) {
     const replay = h('button', { class: 'btn', type: 'button', 'data-act': 'replay', onClick: () => { userSet = true; play(0); } }, icon('reset', 16), t('sh.model.replay'));
     const chartHost = h('div', { class: 'sh-chart', 'data-field': 'sweep' }), chartNote = h('p', { class: 'note-s', 'data-field': 'sweepnote' }, t('sh.model.sweepRunning'));
     const fig = h('figure', { class: 'sh-fig', role: 'img', 'aria-label': t('sh.model.aria') }, netWrap, legend(['silent', 'support', 'start']));
+    // Jüri kararı: başlangıç destekçilerinin yerleşimi (aynı model, aynı kişiler ve ağ; yalnızca kimlerin başladığı değişir)
+    const placeBtns = PLACEMENTS.map(id => h('button', { type: 'button', class: 'sh-chipbtn', 'data-place': id, 'aria-pressed': String(id === place), onClick: () => setPlace(id) }, t('sh.model.pl.' + id)));
+    const placeField = h('div', { class: 'sh-field' }, h('span', { class: 'sh-flabel', id: 'sh-place-l' }, t('sh.model.place')), h('div', { class: 'sh-chips', role: 'group', 'aria-labelledby': 'sh-place-l' }, ...placeBtns));
     const copy = [heading('model', 'sh.model.h'), h('p', { class: 'sh-lead' }, t('sh.model.p1')), h('p', { class: 'banner sh-label' }, icon('info', 16), h('span', null, t('sh.model.label'))),
-      h('div', { class: 'sh-field' }, h('label', { for: 'sh-seeds' }, t('sh.model.seeds')), h('div', { class: 'sh-row' }, slider, out, replay)), readEl, tipEl];
+      h('div', { class: 'sh-field' }, h('label', { for: 'sh-seeds' }, t('sh.model.seeds')), h('div', { class: 'sh-row' }, slider, out, replay)), placeField, h('p', { class: 'note-s sh-you' }, icon('info', 14), t('sh.model.you')), readEl, tipEl];
     const node = scene('model', copy, [fig, h('h3', null, t('sh.model.chart')), chartHost, chartNote]);
 
     function readout() { const n = MODEL.n, a = run.counts[Math.min(T, run.counts.length - 1)]; readEl.textContent = t('sh.model.read', { a, n }); readEl.dataset.count = String(a); readEl.dataset.step = String(T); }
@@ -162,19 +165,23 @@ export function mount(host) {
     function finalNote() { const reached = run.summary.outcome === 'spread'; tipEl.textContent = t(reached ? 'sh.model.read.tip' : 'sh.model.read.no'); tipEl.dataset.reached = String(reached); }
     function apply(k, byUser) {
       if (byUser) userSet = true; seeds = Math.max(0, Math.min(MODEL.maxSeeds, k)); slider.value = String(seeds); out.textContent = String(seeds); out.value = String(seeds);
-      run = runModel(seeds); endT = lastChange(); view?.setSimulation(run.sim, { follow: { pos } }); node.dataset.seeds = String(seeds); node.dataset.final = String(run.counts[run.counts.length - 1]);
+      run = runModel(seeds, place); endT = lastChange(); view?.setSimulation(run.sim, { follow: { pos } }); node.dataset.seeds = String(seeds); node.dataset.final = String(run.counts[run.counts.length - 1]);
       play(0); chart?.setCursor(seeds);
+    }
+    function setPlace(id) {
+      if (id === place) return; userSet = true; place = id; placeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.place === id))); node.dataset.placement = id; apply(seeds, true);
+      chartNote.textContent = t('sh.model.sweepRunning'); setTimeout(() => { if (dead2) return; sweepCache[place] = sweepCache[place] || sweepModel({ strategy: place }); drawChart(sweepCache[place]); }, 20);
     }
     function drawChart(sw) {
       const spec = { height: 170, endLabels: false, ariaLabel: t('sh.model.chartAria'), x: { min: 0, max: MODEL.maxSeeds, ticks: Array.from({ length: MODEL.maxSeeds + 1 }, (_, i) => i), title: t('sh.model.x') },
         y: { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], format: v => pct(v, 0), detailFormat: v => pct(v, 0) }, tooltipX: i => t('sh.model.x') + ': ' + i,
         series: [{ name: t('sh.model.y'), color: 'var(--s2)', values: sw.map(x => x.rate) }] };
-      chart = lineChart(chartHost, spec); chart.setCursor(seeds); chartNote.textContent = t('sh.model.note', { reps: MODEL.reps }); node.dataset.sweep = sw.map(x => x.reached).join(',');
+      if (chart) chart.update(spec); else chart = lineChart(chartHost, spec); chart.setCursor(seeds); chartNote.textContent = t('sh.model.note', { reps: MODEL.reps }); node.dataset.sweep = sw.map(x => x.reached).join(',');
     }
     const beats = [[4000, 5], [9000, 6]], fired = new Set();
     return { node,
       afterMount() { queueMicrotask(() => { if (dead2) return; const r0 = runModel(seeds); pos = settledPos(r0.sim.net); view = new NetView(canvas, { margins: { top: 20, bottom: 20, side: 26 } }); apply(seeds, false);
-        setTimeout(() => { if (dead2) return; sweepCache = sweepCache || sweepModel(); drawChart(sweepCache); }, 20); }); },
+        setTimeout(() => { if (dead2) return; sweepCache[place] = sweepCache[place] || sweepModel({ strategy: place }); drawChart(sweepCache[place]); }, 20); }); },
       beat(ms) { if (userSet || !run) return; for (const [at, k] of beats) if (ms >= at && !fired.has(at)) { fired.add(at); apply(k, false); } },
       destroy() { dead2 = true; clearInterval(anim); view?.destroy(); chart?.destroy(); } };
   }

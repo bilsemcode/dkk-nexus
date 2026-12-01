@@ -34,6 +34,10 @@ with sync_playwright() as p:
     # 5) yan yana karşılaştırma + ön ayar
     pg.click('button:has-text("Yan yana karşılaştır")'); pg.wait_for_selector('.net-panel >> nth=1'); pg.wait_for_selector('text=Eşleştirilmiş fark', timeout=30000)
     check('iki panel', pg.locator('.net-panel').count() == 2); pg.select_option('#preset', 'cluster_seeding'); pg.wait_for_timeout(1800); pg.wait_for_selector('text=Eşleştirilmiş fark', timeout=30000)
+    pg.wait_for_function("(() => { const v = document.querySelector('.duel-side.d-A .duel-v'); return v && v.textContent.trim() !== '—' && !document.querySelector('.duel .busy'); })()", timeout=60000)
+    check('strateji karşılaştırma şeridi: 6 ön ayar, A/B oranı ve fark motorun Monte Carlo özetiyle aynı', pg.locator('.duel-chip').count() == 6 and pg.get_attribute('[data-preset=cluster_seeding]', 'aria-pressed') == 'true' and pg.inner_text('.duel-side.d-A .duel-v').strip() in pg.inner_text('.tiles'))
+    pg.click('[data-act=duel]'); pg.wait_for_timeout(600); check('jüri düğmesi tek ağa döndürür (şerit gizlenir)', pg.locator('.net-panel').count() == 1 and not pg.is_visible('.duel'))
+    pg.click('[data-act=duel]'); pg.wait_for_selector('.net-panel >> nth=1'); check('jüri düğmesi karşılaştırmayı açar', pg.is_visible('.duel'))
     pg.screenshot(path='/tmp/shots/dyn_compare.png')
     # 6) dışa aktarma: JSON içeriği
     with pg.expect_download() as d: pg.click('button:has-text("JSON")')

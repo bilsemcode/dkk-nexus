@@ -8,7 +8,8 @@ import './strings.js';
 import { lineChart, barChart, ticksFor } from '../../ui/charts.js';
 import { MODULES } from '../../app/modules.js';
 import { FIELDS, templateCsv, templateJson } from '../../core/io/schema.js';
-import { filterOptions, DECISION_ORDER } from '../../core/io/summary.js';
+import { filterOptions, DECISION_ORDER, applyFilters } from '../../core/io/summary.js';
+import { sortedFlags, severityCounts } from '../../core/integrity/present.js';
 import { buildResultsExport, conditionTableCsv } from '../../core/io/pipeline.js';
 import { S, permitCodes } from './state.js';
 import { getController } from './controller.js';
@@ -105,6 +106,32 @@ export function mount(host, { store }) {
   // ——— Sonuç kartları ———
   const card = (title, body, cls = '', id) => h('section', { class: ['card rc', cls], 'aria-labelledby': id }, h('h2', { id }, title), body);
   const verdictOf = th => (getLang() === 'tr' ? th.verdict : t('res.v.' + th.kind, { p: th.nonlinearity && Number.isFinite(th.nonlinearity.p) ? th.nonlinearity.p.toExponential(2) : '—' }));
+  // ——— Gösterge paneli (ilk ekran): yalnızca bu veri setinin zaten hesaplanmış sonuçlarından; yeni istatistik üretmez ———
+  function kpiBand(ds, an) {
+    const sc = an.scoped, th = sc?.threshold, ig = an.integrity;
+    if (!sc || !sc.decisions || !th) return '';
+    const cells = th.cells, N = cells.reduce((a, c) => a + c.n, 0), K = cells.reduce((a, c) => a + c.k, 0), all = N ? K / N : NaN;
+    const gap = Number.isFinite(cells[4]?.p) && Number.isFinite(cells[0]?.p) ? (cells[4].p - cells[0].p) * 100 : NaN;
+    const decN = sc.table.reduce((a, c) => a + c.decisionN, 0), shares = DECISION_ORDER.map(d => ({ d, v: decN ? sc.table.reduce((a, c) => a + (c.shares[d] ?? 0) * c.decisionN, 0) / decN : 0 }));
+    const rt = applyFilters(ds.rows, an.filters || {}).map(r => r.rt_ms).filter(Number.isFinite).sort((a, b) => a - b), med = rt.length ? rt[Math.floor((rt.length - 1) / 2)] / 1000 : NaN;
+    const sev = ig ? severityCounts(sortedFlags(ig.quality?.flags || [])) : null, ch = ig?.origin?.mixed ? 'mixed' : (ig?.origin?.channel || ds.channel || 'unverified');
+    const maxP = Math.max(0.05, ...cells.map(c => c.p || 0));
+    const card = (cls, href, label, value, sub, extra) => h('a', { class: ['kpi', cls], href, 'data-kpi': cls }, h('span', { class: 'kpi-l' }, label), h('b', { class: 'kpi-v' }, value), sub ? h('span', { class: 'kpi-s' }, sub) : null, extra || null);
+    const spark = h('span', { class: 'kpi-spark', 'aria-hidden': 'true' }, ...cells.map(c => h('i', { style: `height:${Math.max(4, Math.round(((c.p || 0) / maxP) * 100))}%` })));
+    return h('section', { class: 'kpi-band', 'aria-labelledby': 'kpi-h' },
+      h('div', { class: 'kpi-head' }, h('h2', { id: 'kpi-h' }, t('res.k.title')), h('span', { class: ['kpi-tag', ds.testMode ? 'test' : ''] }, ds.testMode ? t('res.k.testTag') : t('res.ch.' + ch))),
+      h('div', { class: 'kpi-grid' },
+        card('k-rate', '#/behavior', t('res.k.rate'), Number.isFinite(all) ? pct(all, 1) : '—', t('res.k.rateSub', { n: int(N) })),
+        card('k-gap', '#/behavior', t('res.k.gap'), Number.isFinite(gap) ? signed(gap, 1) + ' ' + t('res.k.pp') : '—', t('res.k.gapSub')),
+        card('k-crit', '#/threshold', t('res.k.crit'), t('res.k.kind.' + th.kind), t('res.k.critSub', { p: Number.isFinite(th.nonlinearity?.p) ? (th.nonlinearity.p < 0.001 ? '< 0,001' : '= ' + num(th.nonlinearity.p, 3)) : '—' }), spark),
+        card('k-qual', '#/integrity', t('res.k.qual'), sev ? int(sev['hata'] + sev['uyarı'] + sev['inceleme']) + ' ' + t('res.k.flags') : '—', t('res.k.qualSub', { e: int(sev?.['hata'] || 0), w: int(sev?.['uyarı'] || 0), set: int(ds.stats?.invalid || 0) })),
+        card('k-rt', '#/behavior', t('res.k.rt'), Number.isFinite(med) ? num(med, 1) + ' ' + t('res.k.sec') : '—', t('res.k.rtSub', { n: int(rt.length) }))),
+      decN ? h('div', { class: 'kpi-mix' }, h('span', { class: 'kpi-l' }, t('res.k.mix')),
+        h('div', { class: 'mix-bar', role: 'img', 'aria-label': shares.map(x => t('res.dec.' + x.d) + ' ' + pct(x.v, 1)).join(', ') }, ...shares.filter(x => x.v > 0).map(x => h('i', { style: `width:${(x.v * 100).toFixed(2)}%;background:${DEC_COLOR[x.d]}`, title: t('res.dec.' + x.d) + ' ' + pct(x.v, 1) }))),
+        h('ul', { class: 'mix-legend' }, ...shares.map(x => h('li', null, h('i', { style: `background:${DEC_COLOR[x.d]}` }), t('res.dec.' + x.d) + ' ', h('b', null, pct(x.v, 1)))))) : null,
+      h('p', { class: 'kpi-note' }, t('res.k.note')));
+  }
+
   function resultsBlock(ds, an) {
     let dead = false; const sc = an.scoped, ig = an.integrity, charts = [], th = sc.threshold, cond = k => t('res.c.cond', { k });
     if (!sc.decisions) return { node: h('div', { class: 'empty' }, icon('filter', 30), h('p', null, t('res.flt.none'))), destroy() {} };
@@ -184,7 +211,7 @@ export function mount(host, { store }) {
   }
   function setMode(m) {
     if (mode === m) return; Object.values(sl).forEach(x => x.drop?.()); sl = {}; mode = m; bodyHost.replaceChildren();
-    if (m === 'dash') { sl = { toolbar: slot(), banners: slot(), filters: slot(), results: slot(h('div', { class: 'results-host' })), exp: slot(), dp: slot(), pv: slot() }; bodyHost.append(sl.toolbar.el, sl.banners.el, sl.filters.el, sl.results.el, sl.exp.el, sl.dp.el, sl.pv.el); }
+    if (m === 'dash') { sl = { kpi: slot(), toolbar: slot(), banners: slot(), filters: slot(), results: slot(h('div', { class: 'results-host' })), exp: slot(), dp: slot(), pv: slot() }; bodyHost.append(sl.kpi.el, sl.toolbar.el, sl.banners.el, sl.filters.el, sl.results.el, sl.exp.el, sl.dp.el, sl.pv.el); }
     else if (m === 'wizard') { sl = { dp: slot(), pick: slot() }; bodyHost.append(sl.pick.el, sl.dp.el); }
     else { sl = { empty: slot() }; bodyHost.append(sl.empty.el); }
   }
@@ -198,6 +225,7 @@ export function mount(host, { store }) {
       if (m === 'empty') sl.empty.put('e', () => h('div', { class: 'empty-grid' }, uploadCard(), h('section', { class: 'pre', 'aria-labelledby': 'pre-h' }, h('h2', { id: 'pre-h' }, t('res.pre.title')), h('div', { class: 'pre-grid' }, ...PRE.map(previewCard))), schemaDetails()));
       else if (m === 'wizard') { sl.pick.put(S.status, () => h('div', { class: 'wiz-bar' }, S.status === 'mapping' ? h('p', { class: 'note-s' }, t('res.an.mapping')) : '', h('button', { class: 'btn', type: 'button', 'data-fid': 'a-replace', onClick: pick }, icon('upload', 16), t('res.act.replace')), h('button', { class: 'btn ghost', type: 'button', 'data-fid': 'a-cancel', onClick: () => ctl.remove() }, icon('close', 15), t('res.act.no')))); sl.dp.put([oid(S.res), S.sheet].join('|'), () => dataPanel(ctl, { open: true })); }
       else {
+        sl.kpi.put([oid(ds), oid(an.scoped), oid(an.integrity), getLang()].join('|'), () => kpiBand(ds, an));
         sl.toolbar.put([oid(ds), confirm].join('|'), () => toolbar(ds)); sl.banners.put([oid(ds), ds.channel, ds.testMode].join('|'), () => banners(ds));
         if (an.scoped) sl.filters.put([oid(ds), JSON.stringify(S.filters), oid(an.scoped)].join('|'), () => filtersBlock(ds, an));
         else sl.filters.put('x', () => '');

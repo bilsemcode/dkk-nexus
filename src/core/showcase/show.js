@@ -34,21 +34,23 @@ export function fmtClock(ms) { const s = Math.floor(clampMs(ms) / 1000); return 
 // ——— Sahne 2: eşik modeli (Dynamics çekirdeği; tüm ayarlar VARSAYIMDIR) ———
 export const MODEL = { n: 60, steps: 24, target: 0.5, seed: 11, maxSeeds: 10, defaultSeeds: 3, reps: 100, thresholdMean: 0.3, sd: 0.05, meanDegree: 8 };
 // Eşiklerin pratikte 0'a düşmemesi için (ort − 3,5·sd > 0): 0 destekçide kendiliğinden yayılma yapaylığı oluşmaz.
-export function modelConfig(seeds, { seed = MODEL.seed } = {}) {
+// strategy: başlangıç destekçilerinin ağdaki yerleşimi (dynamics çekirdeğinin stratejileri); varsayılan 'random' (önceki davranış).
+export const PLACEMENTS = ['random', 'central', 'peripheral', 'spread'];
+export function modelConfig(seeds, { seed = MODEL.seed, strategy = 'random' } = {}) {
   const k = Math.max(0, Math.min(MODEL.maxSeeds, Math.round(Number.isFinite(seeds) ? seeds : MODEL.defaultSeeds)));
   return {
     n: MODEL.n, steps: MODEL.steps, target: MODEL.target, update: 'sync', seed,
-    network: { type: 'random', meanDegree: MODEL.meanDegree }, seeds: { count: k, strategy: 'random' },
+    network: { type: 'random', meanDegree: MODEL.meanDegree }, seeds: { count: k, strategy: PLACEMENTS.includes(strategy) ? strategy : 'random' },
     agents: { thresholdMean: MODEL.thresholdMean, heterogeneity: MODEL.sd, exposure: 'fraction', rule: 'threshold', seedsCommitted: true, reversion: 0, spontaneous: 0, calibration: null },
     mc: { resampleNetwork: true }, parameterSource: parameterSource('assumed'),
   };
 }
 // Tek kayıtlı koşu: aynı tohum ⇒ aynı kişiler ve aynı ağ; yalnızca başlangıç destekçi sayısı değişir (iç içe tohumlar).
-export function runModel(seeds) { const cfg = modelConfig(seeds), { sim, summary } = runOnce(cfg, cfg.seed, { record: true }); return { cfg, sim, summary, counts: sim.frac.map(f => Math.round(f * cfg.n)) }; }
+export function runModel(seeds, strategy = 'random') { const cfg = modelConfig(seeds, { strategy }), { sim, summary } = runOnce(cfg, cfg.seed, { record: true }); return { cfg, sim, summary, counts: sim.frac.map(f => Math.round(f * cfg.n)) }; }
 // 0..maxSeeds için "yarıya ulaşan rastgele düzen yüzdesi" (aynı ayarlar, her düzende yeni ağ ve eşikler).
-export function sweepModel({ reps = MODEL.reps } = {}) {
+export function sweepModel({ reps = MODEL.reps, strategy = 'random' } = {}) {
   const out = [];
-  for (let k = 0; k <= MODEL.maxSeeds; k++) { const mc = runMonteCarlo(modelConfig(k), { reps, baseSeed: MODEL.seed }); out.push({ seeds: k, reps: mc.reps, reached: mc.outcomes.spread, rate: mc.reps ? mc.outcomes.spread / mc.reps : null }); }
+  for (let k = 0; k <= MODEL.maxSeeds; k++) { const mc = runMonteCarlo(modelConfig(k, { strategy }), { reps, baseSeed: MODEL.seed }); out.push({ seeds: k, reps: mc.reps, reached: mc.outcomes.spread, rate: mc.reps ? mc.outcomes.spread / mc.reps : null }); }
   return out;
 }
 

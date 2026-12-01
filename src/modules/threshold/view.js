@@ -13,6 +13,9 @@ import { buildThresholdExport } from '../../core/io/pipeline.js';
 import { filterList } from '../../core/io/summary.js';
 import { glmmState, onGlmm } from './glmm-client.js';
 import { GLMM_VALIDATION } from '../../core/threshold/glmm.js';
+import { tabs } from '../../ui/tabs.js';
+
+export const THR_UI = { tab: 'tests' }; // ayrıntı sekmesi (sayfa değişince korunur)
 
 const niceCeil = (v, step) => Math.ceil(v / step - 1e-9) * step;
 const CURVES = ['quadratic', 'hinge1', 'hinge2', 'hinge3'];            // kategorik model gözlenen oranlara tam uyduğundan ayrıca çizilmez
@@ -79,7 +82,14 @@ export function mount(host, { store }) {
       h('tr', { 'data-row': 'slope' }, h('td', { class: 'left' }, t('thr.slope')), h('td', null, num(th.slope.est, 3)), h('td', null, num(th.slope.se, 3)), h('td', null, Number.isFinite(th.slope.z) ? t('thr.z') + ' = ' + num(th.slope.z, 2) : '—'), h('td', null, pCell(th.slope.p))),
       or ? h('tr', { 'data-row': 'or' }, h('td', { class: 'left' }, t('thr.or')), h('td', null, num(or.or, 2)), h('td', null, '[' + num(or.lo, 2) + '; ' + num(or.hi, 2) + ']'), h('td', null, '—'), h('td', null, '—')) : null].filter(Boolean), t('thr.tests')),
       h('p', { class: 'note-s' }, t('thr.or.note'))] : [];
-    const verdictCard = card(t('thr.verdict'), [...verdictBlock, ...testsBlock], 'thr-v', 'wide');
+    // İlk ekran: sonuç cümlesi + üç özet gösterge (ayrıntılı tablo "Sınamalar" sekmesinde) + karar kuralı
+    const kpi = (l, v, sub) => h('div', { class: 'thr-kpi' }, h('span', { class: 'k-l' }, l), h('b', { class: 'k-v' }, v), sub ? h('span', { class: 'k-s' }, sub) : null);
+    const kpis = enough ? h('div', { class: 'thr-kpis' },
+      kpi(t('thr.k.nl'), 'p ' + pText(nl?.p), Number.isFinite(nl?.chi2) ? t('thr.chi') + ' = ' + num(nl.chi2, 2) + ' · 3 sd' : null),
+      or ? kpi(t('thr.k.or'), num(or.or, 2), '[' + num(or.lo, 2) + '; ' + num(or.hi, 2) + ']') : null,
+      kpi(t('thr.k.n'), int(sc.participants), t('thr.k.dec', { n: int(sc.decisions) }))) : null;
+    const verdictCard = card(t('thr.verdict'), [...verdictBlock, kpis, h('p', { class: 'rule in-card' }, icon('threshold', 16), h('span', null, t('thr.rule')))], 'thr-v', 'lead-card');
+    const testsCard = testsBlock.length ? card(t('thr.tests'), testsBlock.slice(1), 'thr-tests', 'wide') : null;
 
     // Dozdan yanıta + model eğrileri
     let doseChart = null;
@@ -90,14 +100,14 @@ export function mount(host, { store }) {
       const series = [{ name: t('thr.obs'), color: 'var(--s1)', values: p }];
       if (lin) series.push({ name: t('thr.fit.linear'), color: 'var(--s2)', values: lin, dash: '7 5', endDot: false });
       if (sel) series.push({ name: t('thr.fit', { m: t('thr.model.' + curve) }), color: 'var(--s4)', values: sel, dash: '2 4', endDot: false });
-      return { height: 300, ariaLabel: t('thr.aria'), series, bands: boot ? [{ name: t('thr.band'), color: 'var(--s1)', lo, hi }] : [], endLabels: false,
+      return { height: 270, ariaLabel: t('thr.aria'), series, bands: boot ? [{ name: t('thr.band'), color: 'var(--s1)', lo, hi }] : [], endLabels: false,
         x: { min: 0, max: 4, ticks: [0, 1, 2, 3, 4], title: t('thr.x'), format: v => cond(v) }, y: { min: 0, max: ymax, ticks: ticksFor(0, ymax, 5), format: v => pct(v), detailFormat: v => pct(v, 1), title: t('thr.y') },
         tooltipX: i => t('thr.x') + ' ' + cond(i) + ' · n = ' + int(th.cells[i].n) };
     };
     const curvePick = enough ? h('div', { class: 'fgroup', role: 'group', 'aria-label': t('thr.curve') }, h('span', { class: 'flabel' }, t('thr.curve')),
       h('div', { class: 'chips' }, ...['none', ...CURVES].map(k => h('button', { class: 'fchip', type: 'button', 'data-curve': k, 'aria-pressed': String(curve === k), onClick: e => {
         curve = k; e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.curve === k))); doseChart?.update(doseSpec()); } }, k === 'none' ? t('thr.curve.none') : t('thr.model.' + k))))) : null;
-    const doseCard = enough ? card(t('thr.dose'), [curvePick, chartHost(el => (doseChart = lineChart(el, doseSpec()))), h('p', { class: 'note-s' }, t('thr.dose.note'))], 'thr-d', 'wide') : null;
+    const doseCard = enough ? card(t('thr.dose'), [curvePick, chartHost(el => (doseChart = lineChart(el, doseSpec()))), h('p', { class: 'note-s' }, t('thr.dose.note'))], 'thr-d', 'lead-card') : null;
 
     // Model karşılaştırması
     const mrows = modelRows(th.models);
@@ -155,8 +165,15 @@ export function mount(host, { store }) {
       if (out) download('dkk-nexus-esik-analizi.json', JSON.stringify(out, null, 2), 'application/json;charset=utf-8'); } }, icon('download', 16), t('thr.ex.json')), h('span', { class: 'note-s' }, t('thr.ex.note')));
 
     // Yetersiz veri: model/çıkarım kartları yerine hücre tablosu ve açıklama
-    const grid = h('div', { class: 'thr-grid' }, verdictCard, doseCard, mcCard, trCard, bsCard, cellCard, glmmCard);
-    const node = h('div', { class: 'thr-stack', 'aria-busy': String(running) }, ...banners, scope, grid, lim, how, exp);
+    // İlk sıra: sonuç + grafik birlikte; ayrıntılar sekmelerde ("Tümü" hepsini gösterir; hiçbir tablo kaldırılmadı)
+    const items = [{ id: 'tests', label: t('thr.tab.tests'), icon: 'table', panels: [testsCard] }, { id: 'models', label: t('thr.tab.models'), icon: 'chart', panels: [mcCard] },
+      { id: 'steps', label: t('thr.tab.steps'), icon: 'threshold', panels: [trCard, cellCard] }, { id: 'boot', label: t('thr.tab.boot'), icon: 'repro', panels: [bsCard] },
+      { id: 'glmm', label: t('thr.tab.glmm'), icon: 'experiment', panels: [glmmCard] }, { id: 'method', label: t('thr.tab.method'), icon: 'info', panels: [lim, how] }, { id: 'all', label: t('thr.tab.all'), panels: [] }]
+      .filter(it => it.id === 'all' || it.panels.some(Boolean));
+    const tb = tabs({ state: THR_UI, key: 'tab', label: t('thr.tabs'), items });
+    const lead = h('div', { class: 'thr-lead' }, verdictCard, doseCard);
+    const grid = h('div', { class: 'thr-grid' }, lead, h('div', { class: 'thr-details' }, h('h2', { class: 'thr-dh' }, t('thr.details')), tb.bar), testsCard, mcCard, trCard, bsCard, cellCard, glmmCard, lim, how);
+    const node = h('div', { class: 'thr-stack', 'aria-busy': String(running) }, ...banners, scope, grid, exp);
     return { node, destroy() { dead = true; unG(); charts.forEach(c => c.destroy?.()); } };
   }
 

@@ -1,4 +1,20 @@
-# CHECKPOINT (2026-12-01 — önizleme, GLMM + R/lme4 doğrulaması, CI, jüri belgeleri)
+# CHECKPOINT (2026-12-01 — hedefli UI/UX turu + PWA önizleme uyarısı + GitHub Pages)
+
+## Durum
+Kullanıcı (04:56) ekran değerlendirmesine göre hedefli UI/UX; (05:05) önizlemedeki service worker 403 hatası. Algoritmalar, istatistik motorları, veri yönetimi DEĞİŞMEDİ (Vitrin modeline yalnızca isteğe bağlı yerleşim parametresi eklendi; varsayılan önceki davranış, birim testli).
+- **Araştırma Merkezi:** koyu petrol/altın "Gösterge paneli" (5 KPI: kamusal karşı çıkma, görünürlük farkı 4/4−0/4 betimsel, kritik geçiş durumu + 5 koşul mini çubuk, veri kalitesi, ortanca karar süresi; karar kategorisi dağılım çubuğu). Yalnızca mevcut sonuçlardan; test etiketi korunur.
+- **Eşik:** sonuç kartı (cümle + 3 gösterge + karar kuralı) ile doz–yanıt grafiği ilk ekranda yan yana; ayrıntılar sekmelerde (Sınamalar · Model karşılaştırması · Geçişler ve hücreler · Bootstrap · GLMM · Yöntem ve sınırlılıklar · Tümü). `src/ui/tabs.js` (ARIA tabs, ←/→).
+- **Davranış:** sekmeler (Görünürlük farkı · Karar kategorileri · Karar süreleri · Senaryolar · Tümü); hiçbir analiz kaldırılmadı.
+- **Dinamikler:** üst çubukta "Jüri karşılaştırması" düğmesi; karşılaştırma modunda ağların hemen altında "Strateji karşılaştırması" şeridi (6 ön ayar çipi, A/B hedefe ulaşma oranı, fark, eşleştirilmiş sonuç; değerler çalışan motorun Monte Carlo sonucundan). Karşılaştırmada ağ yüksekliği küçültüldü (ilk ekran).
+- **Bütünlük / ReproLab:** özet kutuları tıklanabilir, durum renkli "denetim/doğrulama hattı"na dönüştü (`src/ui/track.js`; aynı değerler, adım → ilgili bölüm).
+- **SchoolLab:** renkli numaralı senaryo kartları, renkli adımlar, akıllı tahta için büyük yazı/hedefler (renkler AA kontrastlı).
+- **Vitrin:** model sahnesinde jüri "başlangıç destekçileri nerede?" (rastgele/en bağlantılı/kenarda/dağılmış) seçer; ağ + grafik aynı motorla yeniden hesaplanır (mevcut sayı kaydırıcısı korunur).
+- **Mobil:** ≤560 px başlık çubuğunda kesilen sayfa adı gizli (sayfa h1'i var); uzun giriş paragrafları 3 satır + "Devamını oku"; KPI ızgarası 2 sütun.
+- **PWA:** önizlemede SW engellenince (403/gömülü) ham hata yerine anlaşılır bilgi ("Bu önizlemede çevrimdışı kurulum yok…", ham ileti "Teknik ayrıntı"da); PWA altyapısı değişmedi; e2e'de 403 senaryosu.
+- **GitHub Pages (kullanıcı onayı 05:0x):** `.github/workflows/pages.yml` (yalnızca uygulama dosyaları + sentetik test Excel'i; `tools/build-site.mjs`), yayın sonrası `tools/e2e/pages_live.e2e.py` (HTTPS, MIME, kapsam, alt dizin, önbellek, kurulabilirlik, çevrimdışı). **Kullanıcı Settings → Pages → Source: GitHub Actions açmalı** (oturum Pages API'sine erişemiyor). Yerelde /dkk-nexus/ alt dizininde 19/20 (yalnız HTTPS yerelde yok).
+- Regresyon: birim **191/191**; e2e Ana sayfa 21 · Araştırma 57 · Dinamikler 23 · Eşik 89 · Bütünlük 60 · ReproLab 101 · Davranış 200 · Okul 104 · Vitrin 114 · PWA 60 · **Erişilebilirlik 135** — hepsi 0 başarısız. Test tarafı uyarlamaları: sekmeli sayfalarda denetimler "Tümü" ile; gizli sekme öğeleri dokunma hedefi sayımından çıkarıldı; yatay kayan sekme çubuğu taşma sayılmaz; SchoolLab taban yazı 1,06 rem.
+
+# (önceki)
 
 ## Durum
 1.0.0-rc.1 üzerine (kullanıcı talimatı 2026-12-01 03:40): **gizli önizleme** yayımlandı (claude.ai artifact, yalnızca sahibine görünür; depo PRIVATE): https://claude.ai/artifact/AnRi8ocRnhEtmAQmvtKyt4 — önizleme kopyası `/home/claude/dkk-preview` (depoya girmez): sunucu .xlsx sunmadığından test düğmesi aynı sentetik Excel'in baytlarını base64 JSON'dan okur; indirmeler, service worker ve adres çubuğu yer imi görüntüleyici sandbox'ında çalışmaz.

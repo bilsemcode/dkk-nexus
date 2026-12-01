@@ -3,6 +3,7 @@
 // doğrulama sonucunu (S.res) sunar. HİÇBİR KAYIT SİLİNMEZ; listeler yalnızca incelemek içindir.
 import { h, download } from '../../ui/dom.js';
 import { icon } from '../../ui/icons.js';
+import { stepTile } from '../../ui/track.js';
 import { int, pct, num } from '../../ui/format.js';
 import { t, getLang } from '../../app/i18n.js';
 import './strings.js';
@@ -48,10 +49,16 @@ export function mount(host, { store }) {
 
     // Banner'lar + özet şeridi
     const banners = ds.testMode ? [h('div', { class: 'banner test', role: 'note' }, icon('experiment', 17), h('div', null, t('igr.test')))] : [];
-    const tile = (label, value, hint, extra) => h('div', { class: 'stat' }, h('div', { class: ['stat-v', 'sm'] }, value), h('div', { class: 'stat-l' }, label), hint ? h('div', { class: 'stat-h' }, hint) : null, extra || null);
-    const tiles = h('section', { class: 'igr-tiles', 'aria-label': t('igr.title') },
-      tile(t('igr.t.channel'), chName(channelKey), null), tile(t('igr.t.rows'), int(ds.rows.length), null),
-      tile(t('igr.t.aside'), int(aside), t('igr.t.asideHint')), tile(t('igr.t.flags'), int(q.flags.length), t('igr.t.flagsHint', { a: sevC.hata, b: sevC['uyarı'], c: sevC.inceleme })), tile(t('igr.t.deleted'), int(q.deleted), t('igr.t.deletedHint')));
+    // Denetim hattı: okuma → şema → kanal → kalite → silinen → künye (değerler aynı; adıma tıklayınca ilgili bölüm açılır)
+    const chState = channelKey === 'real_field' ? 'ok' : channelKey === 'prepared_demo' || channelKey === 'sandbox_sim' ? 'info' : channelKey === 'mixed' ? 'fail' : 'warn';
+    const qState = sevC.hata ? 'fail' : sevC['uyarı'] ? 'warn' : sevC.inceleme ? 'info' : 'ok';
+    const tiles = h('section', { class: 'igr-tiles track', 'aria-label': t('igr.track') },
+      stepTile({ n: 1, label: t('igr.t.rows'), value: int(ds.rows.length), hint: t('igr.st.read'), state: 'ok', target: 'igr-s' }),
+      stepTile({ n: 2, label: t('igr.t.aside'), value: int(aside), hint: t('igr.t.asideHint'), state: aside ? 'warn' : 'ok', target: 'igr-s' }),
+      stepTile({ n: 3, label: t('igr.t.channel'), value: chName(channelKey), hint: gate.allowed ? t('igr.st.gateOk') : t('igr.st.gateNo'), state: chState, target: 'igr-c' }),
+      stepTile({ n: 4, label: t('igr.t.flags'), value: int(q.flags.length), hint: t('igr.t.flagsHint', { a: sevC.hata, b: sevC['uyarı'], c: sevC.inceleme }), state: qState, target: 'igr-q' }),
+      stepTile({ n: 5, label: t('igr.t.deleted'), value: int(q.deleted), hint: t('igr.t.deletedHint'), state: q.deleted ? 'fail' : 'ok', target: 'igr-q' }),
+      stepTile({ n: 6, label: t('igr.st.sha'), value: manifest?.sha256 ? manifest.sha256.slice(0, 8) + '…' : '—', hint: t('igr.st.shaHint'), state: manifest?.sha256 ? 'ok' : 'none', target: 'igr-h' }));
 
     // 1) Kaynak ve kanal
     const rowsCh = channelRows(origin);
