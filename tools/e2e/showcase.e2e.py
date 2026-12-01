@@ -130,7 +130,7 @@ with sync_playwright() as p:
 
     # Sahne 6
     scene(5); ext = [u for _, u in reqs if not (u.startswith(BASE) or u.startswith('blob:') or u.startswith('data:'))]
-    check('sizin verinizle: 3 bağlantı (Araştırma Merkezi/Dinamikler/Okul), "henüz yapılmayanlar" 3 madde (GLMM/R, saha verisi, uzman incelemesi)', [pg.get_attribute(x, 'href') for x in ['.sh-yours .btn.primary', '.sh-yours .btns .btn:nth-child(2)', '.sh-yours .btns .btn:nth-child(3)']] == ['#/research', '#/dynamics', '#/school'] and pg.locator('.sh-limits li').count() == 3 and 'GLMM' in txt('.sh-limits') and 'R ile bağımsız doğrulama' in txt('.sh-limits'))
+    check('sizin verinizle: 3 bağlantı (Araştırma Merkezi/Dinamikler/Okul), "henüz yapılmayanlar" 3 madde (GLMM/R yalnızca sentetik veride, saha verisi, uzman incelemesi)', [pg.get_attribute(x, 'href') for x in ['.sh-yours .btn.primary', '.sh-yours .btns .btn:nth-child(2)', '.sh-yours .btns .btn:nth-child(3)']] == ['#/research', '#/dynamics', '#/school'] and pg.locator('.sh-limits li').count() == 3 and 'GLMM' in txt('.sh-limits') and 'R doğrulaması yalnızca sentetik test verisinde' in txt('.sh-limits'))
     check('dış kaynak sayacı: ekrandaki sayı, Playwright istek günlüğünden bağımsız sayıyla aynı (0)', pg.get_attribute('[data-field=external]', 'data-n') == str(len(ext)) == '0' and 'yüklenen kaynak: 0' in txt('[data-field=external]'), ext[:3])
     pg.screenshot(path='/tmp/shots/sh-e2e-yours.png')
 
@@ -151,7 +151,7 @@ with sync_playwright() as p:
         out = []
         for i in range(6): scene(i); pg.wait_for_timeout(400); out.append(re.sub(r'\s+', ' ', pg.inner_text('.sh-scene')))
         return out
-    before = collect(); goto('research', '.drop'); pg.set_input_files('input[type=file]', FIX); pg.wait_for_timeout(2500)
+    before = collect(); goto('research', '.drop'); pg.set_input_files('input[type=file][accept^=".xlsx"]', FIX); pg.wait_for_timeout(2500)
     check('Araştırma Merkezi test verisini aldı (Vitrin dışında)', 'Yok' not in txt('.chip.dataset'))
     goto('showcase', '.sh'); check('Vitrin yeniden açılınca yine açılışta (idle) ve veri seti çipi yüklü veriyi gösteriyor', pg.get_attribute('.sh', 'data-phase') == 'idle' and 'Yok' not in txt('.chip.dataset'))
     pg.click('[data-act=manual]'); pg.wait_for_selector('.sh-scene'); after = collect()

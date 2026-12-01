@@ -71,7 +71,7 @@ const TR = {
   'sh.yours.cta1': 'Araştırma Merkezi', 'sh.yours.cta2': 'Dinamikler', 'sh.yours.cta3': 'Okul laboratuvarı',
   'sh.yours.net': 'Bu sekmede başka bir alan adından yüklenen kaynak: {n}', 'sh.yours.net.note': 'Tarayıcının kaynak kaydından okunur; yalnızca sayfa kaynaklarını sayar.',
   'sh.yours.limitsH': 'Henüz yapılmayanlar',
-  'sh.yours.l1': 'Saha verisi bu yazılıma yüklenmedi; hiçbir saha bulgusu gösterilmiyor.', 'sh.yours.l2': 'Karma etkili model (GLMM) ve R ile bağımsız doğrulama bekliyor.', 'sh.yours.l3': 'Okul laboratuvarının metinleri uzman incelemesi bekliyor.',
+  'sh.yours.l1': 'Saha verisi bu yazılıma yüklenmedi; hiçbir saha bulgusu gösterilmiyor.', 'sh.yours.l2': 'GLMM ve R doğrulaması yalnızca sentetik test verisinde yapıldı; gerçek veride R ile karşılaştırma ekibin işidir.', 'sh.yours.l3': 'Okul laboratuvarının metinleri uzman incelemesi bekliyor.',
   'sh.done': 'Gösterim bitti.',
 };
 const EN = {
@@ -136,7 +136,7 @@ const EN = {
   'sh.yours.cta1': 'Research hub', 'sh.yours.cta2': 'Dynamics', 'sh.yours.cta3': 'School lab',
   'sh.yours.net': 'Resources loaded in this tab from another domain: {n}', 'sh.yours.net.note': 'Read from the browser’s resource log; it only counts page resources.',
   'sh.yours.limitsH': 'Not done yet',
-  'sh.yours.l1': 'No field data has been loaded into this software; no field findings are shown.', 'sh.yours.l2': 'Mixed-effects models (GLMM) and independent verification in R are pending.', 'sh.yours.l3': 'The school lab texts are waiting for expert review.',
+  'sh.yours.l1': 'No field data has been loaded into this software; no field findings are shown.', 'sh.yours.l2': 'GLMM and R verification were run on synthetic test data only; comparing real data in R is the team’s task.', 'sh.yours.l3': 'The school lab texts are waiting for expert review.',
   'sh.done': 'The showcase has finished.',
 };
 addStrings(TR, EN);

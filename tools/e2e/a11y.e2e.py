@@ -14,7 +14,10 @@ def check(name, cond, extra=''):
     if not cond: fails.append(name)
 ROUTES = ['', 'research', 'dynamics', 'threshold', 'integrity', 'repro', 'behavior', 'school', 'showcase']
 NAME = {'': 'ana sayfa'}
-def audit(pg, lang='tr'): return pg.evaluate('(' + AUDIT + ')({lang:"' + lang + '"})')
+def audit(pg, lang='tr'):
+    # denetim SON görünümü ölçer: sonlu giriş animasyonları (opaklık geçişi) bitirilir; sonsuz animasyonlara dokunulmaz
+    pg.evaluate("document.getAnimations().forEach(a => { const t = a.effect && a.effect.getTiming(); if (t && t.iterations !== Infinity) { try { a.finish(); } catch (e) {} } })")
+    return pg.evaluate('(' + AUDIT + ')({lang:"' + lang + '"})')
 def settle(pg, r): pg.wait_for_timeout(2500 if r in ('repro', 'behavior', 'dynamics') else 1200)
 def load_test_data(pg):
     pg.goto(BASE + '/#/research'); pg.wait_for_selector('[data-fid=test]'); pg.click('[data-fid=test]'); pg.wait_for_selector('.st-done', timeout=60000)

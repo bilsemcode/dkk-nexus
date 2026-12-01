@@ -39,3 +39,10 @@
 .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 26px; margin-top: 14px; }
 .thr-export { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 @media (max-width: 640px) { .thr-empty { padding: 20px; } .thr table.data { font-size: .8rem; } }
+/* GLMM duyarlılık kartı: uyum notu nötr (uyarı değil), uyuşmazlık uyarı renginde; doğrulama satırı simgeyle hizalı */
+.thr .glmm-body .banner.agree { border-color: var(--hair-2); background: var(--paper); color: var(--text-2); margin-top: 12px; }
+.thr .glmm-body .banner.agree .ico { color: var(--brand); }
+.thr .glmm-body .banner.warn { margin-top: 12px; }
+.thr .glmm-val { display: flex; gap: 8px; align-items: flex-start; }
+.thr .glmm-val .ico { flex: none; margin-top: 3px; color: var(--brand); }
+.thr-grid > .card, .thr .glmm-body { min-width: 0; } /* dar ekranda tablo kartı genişletmesin; tablo kendi içinde kayar */

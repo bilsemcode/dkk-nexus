@@ -11,7 +11,7 @@ export const LIMITATIONS = [
   'Yalnızca beş ayrık koşul (0/4–4/4) vardır; sürekli bir eşik değeri (ör. %62,5) doğrulanamaz.',
   'Grup büyüklüğü 4’e sabit olduğundan görünür savunucu SAYISI ile ORANI ayrıştırılamaz (k ve k/N karışıktır).',
   'Ölçülen şey senaryo tabanlı davranışsal niyettir; gerçek maliyetli davranış değildir.',
-  'AIC/BIC bağımsız gözlem varsayan sözde-olabilirliğe dayanır; tekrarlı ölçümde yalnızca betimseldir. Karma etkili model (GLMM) için R/lme4 referans hattı gerekir.',
+  'AIC/BIC bağımsız gözlem varsayan sözde-olabilirliğe dayanır; tekrarlı ölçümde yalnızca betimseldir. Karma etkili model (GLMM) ayrı bir duyarlılık analizidir; karar kuralı ona dayanmaz.',
   'Bootstrap frekansı gerçek eşik olasılığı ya da posterior olasılık değildir.',
 ];
 

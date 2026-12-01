@@ -141,9 +141,9 @@ async function pkgFor(rows, set = { B: 100, seed: 5 }, filters = FILTERS) {
 }
 test('paket: dosyalar, beklenen sonuçlar, tarif; tarif karşılaştırma (aynı veri/ayar ve farklı tohum)', async () => {
   const rows = mk(), { pkg, scoped, manifest, integrity } = await pkgFor(rows);
-  assert.deepEqual(pkg.files.map(f => f.name), ['README.md', 'analysis_input.csv', 'expected_results.json', 'expected_quantities.csv', 'expected_meta.csv', 'recipe.json', 'verify_threshold.py', 'verify_threshold.R']);
+  assert.deepEqual(pkg.files.map(f => f.name), ['README.md', 'analysis_input.csv', 'expected_results.json', 'expected_quantities.csv', 'expected_meta.csv', 'recipe.json', 'verify_threshold.py', 'verify_threshold.R', 'expected_glmm.json', 'glmm_lme4.R']);
   assert.equal(pkg.expected.quantities['slope.est'], scoped.threshold.slope.est); assert.equal(pkg.recipe.dataset.sha256, manifest.sha256); assert.equal(pkg.recipe.verification.input_csv_sha256, pkg.expected.input_csv_sha256);
-  assert.match(pkg.files.find(f => f.name === 'verify_threshold.R').text, /ÇALIŞTIRILAMADI/); assert.match(pkg.files.find(f => f.name === 'README.md').text, /UNVERIFIED/);
+  assert.match(pkg.files.find(f => f.name === 'verify_threshold.R').text, /SENTETİK test verisiyle/); assert.match(pkg.files.find(f => f.name === 'README.md').text, /Neither run verifies YOUR data/);
   const cur = pkg.recipe, same = compareRecipe(parseRecipe(JSON.stringify(cur)), cur); assert.ok(same.sameData && same.sameSettings && same.sameFilters && same.sameCode && same.sameDigest && same.quantities.ok);
   const other = await buildRecipe({ dataset: { name: 't', rows, testMode: true }, manifest, integrity, scoped: runScoped(rows, FILTERS, { B: 100, seed: 6 }), settings: { B: 100, seed: 6 }, filters: FILTERS });
   const d = compareRecipe(cur, other); assert.ok(d.sameData && !d.sameSettings && !d.sameDigest && !d.quantities.ok); assert.ok(d.quantities.mismatches.every(m => m.name.startsWith('boot.')));

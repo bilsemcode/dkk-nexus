@@ -1,7 +1,7 @@
 // Otomatik üretildi: node tools/build-precache.js — elle düzenlemeyin.
 // Sürüm = dosya içeriklerinin SHA-256 özeti (ilk 12 hane); herhangi bir dosya değişince service worker güncellenir.
 self.NEXUS_PRECACHE = {
- "version": "5045bbe68331",
+ "version": "5679e11d3e94",
  "files": [
   "assets/favicon.svg",
   "assets/fonts/OFL-Bitter.txt",
@@ -95,6 +95,8 @@ self.NEXUS_PRECACHE = {
   "src/modules/showcase/showcase.css",
   "src/modules/showcase/strings.js",
   "src/modules/showcase/view.js",
+  "src/modules/threshold/glmm-client.js",
+  "src/modules/threshold/glmm-worker.js",
   "src/modules/threshold/strings.js",
   "src/modules/threshold/threshold.css",
   "src/modules/threshold/view.js",

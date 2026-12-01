@@ -9,24 +9,26 @@ Bu belge **bu geliştirme ortamında** ölçülen süreleri ve bütçeleri anlat
 
 Her ölçüm **1×** ve **4×** CPU kısıtlamasıyla (orta sınıf telefon benzetimi) tekrarlandı. Ölçüm düzeneği: `tools/e2e/perf.e2e.py` (`npm run e2e:perf`; sonuçlar `verify/perf-results.json`).
 
-## Sonuçlar (Chrome 153, 2 çekirdek, başsız)
+## Sonuçlar (son ölçüm 2026-12-01, GLMM eklendikten sonra; Chrome 153, 2 çekirdek, başsız)
 | Ölçüm | 1× CPU | 4× CPU |
 |---|---|---|
-| İlk yükleme (ana sayfa, aktarılan) | 0,36 s · 257 KB | — |
-| Çevrimdışı önbellek (99 dosya) | 1.004 KB | — |
-| Dinamikler ilk açılış | 0,37 s | 0,78 s |
-| Çekirdek tek koşu (n=200, 30 adım, ana iş parçacığı) | 1,3 ms | 5,5 ms |
-| Monte Carlo 500 tekrar (Worker) | 0,63 s | 0,76 s * |
-| Monte Carlo 1000 tekrar (Worker) | 1,09 s | 1,01 s * |
-| Monte Carlo sırasında en büyük kare aralığı | 133 ms | 267 ms |
-| Oynatma (n=200), ortalama kare aralığı | 17 ms | 19 ms |
-| 200 katılımcı: yükleme + okuma + doğrulama + analiz | 0,26 s | 0,74 s |
-| Eşik rotası açılışı | 0,05 s | 0,24 s |
-| Bütünlük rotası açılışı | 0,06 s | 0,25 s |
-| ReproLab (analiz + yeniden üretim paketi) | 2,8 s | 3,4 s |
-| Davranış (B=1000 bootstrap) | 1,3 s | 1,3 s * |
-| En büyük kare aralığı (yükleme + tüm rotalar) | 33 ms | 200 ms |
+| İlk yükleme (ana sayfa, aktarılan) | 0,25 s · 258 KB | — |
+| Çevrimdışı önbellek (103 dosya) | 1.031 KB | — |
+| Dinamikler ilk açılış | 0,42 s | 0,81 s |
+| Çekirdek tek koşu (n=200, 30 adım, ana iş parçacığı) | 1,1 ms | 4,8 ms |
+| Monte Carlo 500 tekrar (Worker) | 0,66 s | 0,73 s * |
+| Monte Carlo 1000 tekrar (Worker) | 1,03 s | 1,22 s * |
+| Monte Carlo sırasında en büyük kare aralığı | 100 ms | 183 ms |
+| Oynatma (n=200), ortalama kare aralığı | 18 ms | 20 ms |
+| 200 katılımcı: yükleme + okuma + doğrulama + analiz | 0,37 s | 0,79 s |
+| Eşik rotası açılışı (karar cümlesi; GLMM kartı ardından Worker'da dolar) | 0,07 s | 0,22 s |
+| Bütünlük rotası açılışı | 0,09 s | 0,44 s |
+| ReproLab (analiz + yeniden üretim paketi, GLMM beklenen değerleri dahil) | 3,3 s | 4,0 s |
+| Davranış (B=1000 bootstrap) | 1,3 s | 1,6 s * |
+| En büyük kare aralığı (yükleme + tüm rotalar) | 67 ms | 250 ms |
 | JS yığını (tüm rotalardan sonra) | 12 MB | 12 MB |
+
+Önceki ölçüme (Adım 13) göre ReproLab ≈0,5 s uzadı: doğrulama paketi artık GLMM beklenen değerlerini de hesaplıyor. Tüm bütçelerin çok altında. GLMM (240 katılımcı) tek başına ≈0,3 s sürer ve ayrı Worker'da çalışır. Sonuçlar CI'da da (`perf` işi, `perf-results-ci` çıktısı) her push'ta yeniden ölçülür.
 
 \* **Sınır:** CDP CPU kısıtlaması yalnızca sayfanın ana iş parçacığına uygulanır, **Worker'lara uygulanmaz**. Worker'da çalışan işlerin (Monte Carlo, Davranış, Araştırma analizi, ReproLab) 4× satırı bu yüzden kısıtlanmamış hız ile aynıdır. Kısıtlı bir cihaz için gerçekçi tahmin, aynı çekirdeğin kısıtlı ana iş parçacığındaki tek koşu süresinin tekrar sayısıyla çarpımıdır: Monte Carlo 500 ≈ 2,7 s, 1000 ≈ 5,5 s (`verify/perf-results.json`, `estimateFromThrottledMainThreadMs`). Bu bir tahmindir, ölçüm değildir.
 

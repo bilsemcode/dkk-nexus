@@ -3,7 +3,7 @@ Hesaplamalı Sosyoloji Araştırma Laboratuvarı · *Dijital sessizlikten kolekt
 
 **Dijital Kritik Kütle: Görünür Akran Savunmasının Kamusal Müdahale Davranışına Etkisi** (TÜBİTAK 2204-A) projesinin bağımsız, yerel çalışan bilimsel yazılım platformu. Belirli bir veri setine bağlı değildir: araştırmacının yüklediği veriyi tarayıcıda analiz eder; veri üretmez, hazır sonuç göstermez; **hiçbir veri bir servise gönderilmez**. Çevrimdışı çalışır (PWA); mobil ve geniş ekran (akıllı tahta/sunum) düzenleri için tasarlandı (otomatik testler 390 ve 1440 px'te yapıldı, gerçek cihaz denemesi yok); Türkçe ve İngilizce.
 
-**Durum: `1.0.0-rc.1` (aday sürüm).** Kararlı `v1.0.0` henüz yok; kapanmayan maddeler `docs/SURUM_KONTROL_LISTESI.md` içindedir (özellikle R ile bağımsız doğrulama ve GLMM yoktur; ilgili yerler arayüzde "doğrulanmadı" etiketlidir).
+**Durum: `1.0.0-rc.1` (aday sürüm).** Kararlı `v1.0.0` henüz yok; kapanmayan maddeler `docs/SURUM_KONTROL_LISTESI.md` içindedir (GLMM ve R/lme4 doğrulaması CI'da yalnızca sentetik test verisiyle yapıldı; gerçek veride R karşılaştırması ekibin işidir). CI: GitHub Actions (birim + R doğrulaması + 12 tarayıcı paketi).
 
 ## Modüller
 | Modül | Ne yapar |
@@ -26,6 +26,7 @@ Tarayıcı testleri (gerçek Chrome + Playwright, sunucu açıkken): `npm run e2
 ## Belgeler
 - Kullanım: `docs/KULLANIM_KILAVUZU.md` · Algoritmalar: `docs/ALGORITMALAR.md` · Mimari: `docs/SISTEM_MIMARISI.md`
 - Doğrulama ve ölçülmüş sınırlar: `docs/DOGRULAMA.md` · Erişilebilirlik: `docs/ERISILEBILIRLIK.md` · Performans (n=200): `docs/PERFORMANS.md` · Çevrimdışı: `docs/CEVRIMDISI.md`
+- R/lme4 doğrulaması: `docs/R_DOGRULAMA.md` · Jüri: `docs/juri/` (10 dk sunum, 90 sn demo, öğrenci algoritma rehberi, 48 soru-cevap)
 - Sürüm kapısı: `docs/SURUM_KONTROL_LISTESI.md` · Yol haritası: `docs/GELISTIRME_YOL_HARITASI.md` · Değişiklikler: `CHANGELOG.md` · Kararlar: `DECISIONS.md` · Bilimsel denetim (değiştirilmez): `docs/BILIMSEL_DENETIM.md`
 - Geliştirme: önce `CLAUDE.md` (değişmez kurallar) ve `CHECKPOINT.md`.
 

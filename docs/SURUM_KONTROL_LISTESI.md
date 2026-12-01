@@ -11,7 +11,8 @@
 - ✅ Belgeler: kullanım kılavuzu, algoritmalar, mimari, çevrimdışı, doğrulama, erişilebilirlik, performans.
 
 ## Zorunlu — AÇIK (v1.0.0 öncesi)
-- ⬜ **R ile bağımsız doğrulama** (`verify_threshold.R` çalıştırılıp raporu ReproLab'a yüklenmeli; R bu ortamda yok). GLMM (R/lme4) uygulanmadı.
+- ✅ **R ile bağımsız doğrulama — sentetik test verisi:** CI'da `verify_threshold.R` 62/62, GLMM `lme4::glmer` 9/9 (`docs/R_DOGRULAMA.md`). GLMM uygulandı (duyarlılık analizi).
+- ⬜ **R ile doğrulama — gerçek veri:** proje ekibi doğrulama paketini kendi R ortamında çalıştırıp raporu kaydetmeli.
 - ⬜ **Proje ekibi işleri** (kapsam gereği yazılım dışı): rapor ve yapay zekâ/öğrenci katkı beyanı revizyonu; araştırma verisinin kaynak doğrulaması; Behavior tanımlarının ekip onayı.
 - ⬜ **SchoolLab/Vitrin metinlerinin** okul rehberlik uzmanı incelemesi (yardım hattı 141 bilgisi yalnızca haber kaynaklarına dayanır; resmi kaynakla doğrulanmalı).
 - ⬜ **Lisans kararı** (şu an `UNLICENSED`, depo private).
@@ -22,7 +23,7 @@
 - ⬜ Gerçek cihaz (telefon, akıllı tahta, okul bilgisayarı) performans ölçümü; n=200 üstü ölçek.
 - ⬜ Canlı https yayında çevrimdışı denemesi (yayın ayrı onay ister).
 - ⬜ Küçük örneklem düzeltmeleri (t/F referansı, CR2): az kümede karar kuralının fazla sık "sapma var" demesi ölçüldü (`docs/DOGRULAMA.md`); şu an yalnızca uyarı vardır.
-- ⬜ CI (otomatik test çalıştırma) kurulumu.
+- ✅ CI: GitHub Actions (birim, R doğrulaması, 12 tarayıcı paketi) — `.github/workflows/ci.yml`.
 
 ## Onay gerektiren işlemler (yapılmadı)
 Depoyu public yapma, canlı yayın/Pages, üretim Sheets/Apps Script/Supabase'e bağlanma, gerçek veri yükleme, ücretli hizmet/anahtar, protokol değişikliği, yeni veri toplama.

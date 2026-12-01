@@ -94,7 +94,7 @@
 .dyn.presenting .dyn-top .banner { font-size: .9rem; }
 
 @media (max-width: 1180px) { .dyn-body { grid-template-columns: minmax(0, 1fr); } .dyn-rail { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--hair); } .results { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) { .compare .net-panels { grid-template-columns: 1fr; } .dyn-main { padding: 14px 12px 36px; } .dyn-top { padding: 10px 12px; }   .net-wrap, .compare .net-wrap { height: clamp(300px, 52vh, 460px); } }
+@media (max-width: 760px) { .dyn-main { order: -1; } /* telefonda önce ağ ve oynatma, ayarlar altta */ .compare .net-panels { grid-template-columns: 1fr; } .dyn-main { padding: 14px 12px 36px; } .dyn-top { padding: 10px 12px; }   .net-wrap, .compare .net-wrap { height: clamp(300px, 52vh, 460px); } }
 
 .dyn .hint { font-size: .8rem; color: var(--text-3); line-height: 1.4; }
 .dyn .seg button { font-size: .86rem; line-height: 1.2; }

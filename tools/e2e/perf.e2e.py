@@ -52,6 +52,7 @@ def run_rate(b, rate):
     R['coreMsPerRun'] = r0(core['msPerRun']); R['coreN'] = core['n']; R['coreSteps'] = core['steps']
     check(f'{tag} çekirdek: n={core["n"]}, {core["steps"]} adım, tek koşu {core["msPerRun"]:.1f} ms (bütçe ≤ {B["core_run"] * k})', core['n'] == 200 and core['msPerRun'] <= B['core_run'] * k)
     for reps in (500, 1000):
+        pg.wait_for_function("(() => { const e = document.querySelector('.mc-status'); return !!e && e.textContent === ''; })()", timeout=300000, polling=200)  # önceki (otomatik) koşu bitsin
         pg.evaluate("""() => { const el = document.querySelector('.mc-status'); window.__mc = { start: null, end: null }; new MutationObserver(() => { const tx = el.textContent; const now = performance.now();
             if (window.__mc.start === null && tx !== '') window.__mc.start = now; else if (window.__mc.start !== null && window.__mc.end === null && tx === '') window.__mc.end = now; }).observe(el, { childList: true, characterData: true, subtree: true }); }""")
         win_start(pg); pg.click(f'.seg[aria-label="Monte Carlo tekrar sayısı"] button:has-text("{reps}")')
@@ -77,7 +78,7 @@ def run_rate(b, rate):
     # ——— (b) 200 katılımcı, 6.000 karar ———
     csv_text = make_perf_csv(); ctx, pg, errs = ctx_page(); pg.goto('about:blank'); pg.goto(BASE + '/#/research'); pg.wait_for_selector('.drop'); pg.wait_for_timeout(500)
     win_start(pg)
-    ms = timed(lambda: (pg.set_input_files('input[type=file]', files=[{'name': 'performans_200.csv', 'mimeType': 'text/csv', 'buffer': csv_text.encode()}]), pg.wait_for_selector('.st-done', timeout=300000)))
+    ms = timed(lambda: (pg.set_input_files('input[type=file][accept^=".xlsx"]', files=[{'name': 'performans_200.csv', 'mimeType': 'text/csv', 'buffer': csv_text.encode()}]), pg.wait_for_selector('.st-done', timeout=300000)))
     g = win_end(pg); pg.wait_for_selector('.rgrid svg', timeout=60000); nums = [x.strip() for x in pg.locator('.stat-v').all_inner_texts()]
     R['upload'] = {'ms': r0(ms), 'maxGapMs': r0(g['maxGap']), 'longTasks': g['nLong'], 'maxLongTaskMs': r0(g['maxLong']), 'counters': nums}
     check(f'{tag} yüklenen veri doğru okundu: sayaçlar {nums}', nums[:2] == ['200', '6.000'] or (nums and nums[0] == '200' and '6' in nums[1]), nums)

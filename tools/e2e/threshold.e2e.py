@@ -1,13 +1,15 @@
 # Eşik Analizi ekranı uçtan uca testi (gerçek Chrome). Sunucu: node tools/serve.js 8080
 # Ekrandaki her sayı, motorun çıktısı ile DEĞİL, bu dosyadaki BAĞIMSIZ numpy/scipy uygulamasıyla karşılaştırılır
 # (Newton-Raphson lojistik, CR1 küme-sağlam kovaryans, Wald, Holm, küme-bootstrap).
-import sys, re, csv, io, json, random
+import sys, os, re, csv, io, json, random
 from collections import Counter, defaultdict
 import numpy as np
 from scipy.stats import chi2 as chi2d, norm
 import openpyxl
 from playwright.sync_api import sync_playwright
 BASE = 'http://127.0.0.1:8080'; fails = []
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+def tr_num(x, d): return f'{x:.{d}f}'.replace('.', ',')
 def check(name, cond, extra=''):
     print(('OK   ' if cond else 'FAIL ') + name + (' — ' + str(extra) if extra and not cond else ''))
     if not cond: fails.append(name)
@@ -153,6 +155,18 @@ with sync_playwright() as p:
     check('yöntem açıklaması 5 başlık, sınırlılıklar 5 madde', pg.locator('.how h3').count() == 5 and pg.locator('.thr .lim li').count() == 5)
     check('AIC/BIC notu "yalnızca betimsel" diyor', 'yalnızca betimseldir' in pg.inner_text('section[aria-labelledby=thr-m]'))
 
+    # 3g) GLMM duyarlılık kartı: bağımsız Python referansı (verify/glmm_reference.py, yamuk kuralı integrali) ile aynı eğim/σ
+    pg.wait_for_selector('[data-g=agree]', timeout=60000)
+    gt = pg.inner_text('section[aria-labelledby=thr-g]')
+    import subprocess as _sp
+    _groups = {}
+    for i in range(len(LV)): _groups.setdefault(CL[i], {}).setdefault(LV[i], [0, 0]); _groups[CL[i]][LV[i]][0] += 1; _groups[CL[i]][LV[i]][1] += Y[i]
+    _gin = [[[[1, k], c[0], c[1]] for k, c in sorted(g.items())] for _, g in sorted(_groups.items())]
+    _py = json.loads(_sp.run([sys.executable, '-I', os.path.join(ROOT, 'verify/glmm_reference.py')], input=json.dumps({'groups': _gin}), capture_output=True, text=True).stdout)
+    check('GLMM kartı: eğim ve σ bağımsız Python referansıyla aynı (3 basamak)', tr_num(_py['beta'][1], 3) in gt and tr_num(_py['sigma'], 2) in gt, (_py, gt[:300]))
+    check('GLMM kartı: LRT (3 sd), ICC, uyum notu ve "karar kuralı buna dayanmaz" açıklaması', '3 sd' in gt and 'ICC' in gt and 'aynı sonuca varıyor' in gt and 'küme-sağlam analize dayanır' in gt)
+    check('GLMM kartı: doğrulama satırı yalnızca sentetik test verisi için iddiada bulunur', 'sentetik test verisinde' in gt and 'Gerçek veride' in gt)
+
     # 4) dışa aktarma
     with pg.expect_download() as d: pg.click('[data-act=export]')
     ex = json.load(open(d.value.path(), encoding='utf-8'))
@@ -186,7 +200,7 @@ with sync_playwright() as p:
         return out.getvalue(), recs
     def upload(name, text):
         pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('input[type=file]', state='attached')
-        pg.set_input_files('input[type=file]', files=[{'name': name, 'mimeType': 'text/csv', 'buffer': text.encode()}]); pg.wait_for_function("document.querySelector('.st-done') !== null && !document.querySelector('.st-running')", timeout=30000); pg.wait_for_timeout(700)
+        pg.set_input_files('input[type=file][accept^=".xlsx"]', files=[{'name': name, 'mimeType': 'text/csv', 'buffer': text.encode()}]); pg.wait_for_function("document.querySelector('.st-done') !== null && !document.querySelector('.st-running')", timeout=30000); pg.wait_for_timeout(700)
         pg.click('.nav-item[href="#/threshold"]'); pg.wait_for_selector('.thr-grid .verdict', timeout=15000); pg.wait_for_timeout(900)
     # 7a) açık doğrusal olmayan sıçrama (2/4 → 3/4)
     text, recs = make({0: .10, 1: .12, 2: .15, 3: .70, 4: .75}); En = expected([r[0] for r in recs], [r[1] for r in recs], [r[2] for r in recs]); upload('sicrama.csv', text)
@@ -225,7 +239,7 @@ with sync_playwright() as p:
     text, recs = make({0: .10, 1: .12, 2: .15, 3: .70, 4: .75}, n_p=120); upload('cok-katilimci.csv', text)
     check('120 katılımcı: az-küme uyarısı yok', pg.locator('[data-field=few-clusters]').count() == 0)
     pg.click('.seg button:has-text("EN")'); pg.wait_for_selector('.thr h1:has-text("Threshold Analysis")')
-    text, recs = make({0: .10, 1: .12, 2: .15, 3: .70, 4: .75}, n_p=25); pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('input[type=file]', state='attached'); pg.set_input_files('input[type=file]', files=[{'name': 'few-en.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
+    text, recs = make({0: .10, 1: .12, 2: .15, 3: .70, 4: .75}, n_p=25); pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('input[type=file]', state='attached'); pg.set_input_files('input[type=file][accept^=".xlsx"]', files=[{'name': 'few-en.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
     pg.wait_for_function("document.querySelector('.st-done') !== null && !document.querySelector('.st-running')", timeout=30000); pg.wait_for_timeout(700); pg.click('.nav-item[href="#/threshold"]'); pg.wait_for_selector('[data-field=few-clusters]', timeout=15000); ft = pg.inner_text('[data-field=few-clusters]')
     check('EN: uyarı İngilizce, ondalık nokta, Türkçe kalıntı yok', 'There are only 25 participants' in ft and f"{fc * 100:.1f}%" in ft and re.search(r'[çğıöşüÇĞİÖŞÜ]|katılımcı', ft) is None, ft[:240])
     pg.click('.seg button:has-text("TR")'); pg.wait_for_selector('.thr h1:has-text("Eşik Analizi")'); pg.wait_for_timeout(300)

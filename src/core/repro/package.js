@@ -6,7 +6,8 @@ import { filterList } from '../io/summary.js';
 import { zipStore } from '../io/zip.js';
 import { thresholdQuantities, bootstrapQuantities, resultsDigest, compareQuantities, TOLERANCE } from './quantities.js';
 import { inputCsv, allQuantities } from './run.js';
-import { PY_SCRIPT, R_SCRIPT, readme } from './scripts.js';
+import { PY_SCRIPT, R_SCRIPT, GLMM_R_SCRIPT, readme } from './scripts.js';
+import { analyzeGlmm, GLMM_NQ } from '../threshold/glmm.js';
 
 export const RECIPE_FORMAT = 'dkk-nexus-recipe/1', EXPECTED_FORMAT = 'dkk-nexus-expected/1', REPORT_FORMAT = 'dkk-nexus-verification/1';
 export const INPUT_FILE = 'analysis_input.csv';
@@ -67,7 +68,18 @@ export async function buildPackage({ dataset, manifest, integrity, scoped, setti
     { name: INPUT_FILE, text: csvText }, { name: 'expected_results.json', text: JSON.stringify(expected, null, 1) + '\n' }, { name: 'expected_quantities.csv', text: expectedQuantitiesCsv(expected) }, { name: 'expected_meta.csv', text: expectedMetaCsv(expected) },
     { name: 'recipe.json', text: JSON.stringify(recipe, null, 1) + '\n' }, { name: 'verify_threshold.py', text: PY_SCRIPT }, { name: 'verify_threshold.R', text: R_SCRIPT },
   ];
+  const glmm = glmmExpected(scopedRows, dataset);
+  if (glmm) files.push({ name: 'expected_glmm.json', text: JSON.stringify(glmm, null, 1) + '\n' }, { name: 'glmm_lme4.R', text: GLMM_R_SCRIPT });
   return { files, zip: zipStore(files.map(f => ({ name: f.name, data: f.text })), now), expected, recipe, csvText };
+}
+
+// GLMM beklenen değerleri (R/lme4 karşılaştırması için). Model kurulamazsa (eksik koşul, az küme) dosya eklenmez.
+export function glmmExpected(rows, dataset = {}) {
+  const g = analyzeGlmm(rows, { nq: GLMM_NQ });
+  if (!g.ok) return null;
+  return { format: 'dkk-nexus-glmm-expected/1', source: dataset.testMode ? 'test_fixture (sentetik)' : (dataset.channel || 'unverified'), nAGQ: GLMM_NQ, n: g.nobs, clusters: g.clusters,
+    linear: { beta0: g.intercept.est, beta1: g.slope.est, se0: g.intercept.se, se1: g.slope.se, sigma: g.sigma, loglik: g.loglik.linear },
+    categorical: { loglik: g.loglik.categorical, sigma: g.sigmaCategorical, cellLogit: g.cellLogit }, lrt: g.nonlinLRT };
 }
 
 // ——— Dış doğrulama raporu (kullanıcı betiği kendi ortamında çalıştırıp raporu yükler) ———
@@ -102,7 +114,7 @@ export function buildReproExport({ dataset, manifest, integrity, scoped, setting
     cross_check: cc.applicable ? { applicable: true, compared: cc.compared, all_match: cc.ok, max_relative_difference: cc.maxRel, mismatches: cc.mismatches.map(m => m.name), note: 'Uygulama içi ikinci hesaplama; R/Python doğrulaması değildir.' } : { applicable: false, reason: cc.reason },
     seed_sensitivity: repro.seeds, bootstrap_count_sensitivity: repro.bgrid, scenarios: repro.scenarios, single_participant_influence: repro.jackknife, split_half: repro.split,
     external_verification: { python: reports.find(r => r.tool === 'python')?.status ?? 'no_report', r: reports.find(r => r.tool === 'R')?.status ?? 'not_verified', reports: reports.map(r => ({ tool: r.tool, status: r.status, compared: r.compared, mismatches: r.mismatches, bound: r.bound, input_bound: r.inputBound, tool_version: r.toolVersion, packages: r.packages, finished_at: r.finishedAt })) },
-    glmm: { implemented: false, note: 'Karma etkili model (GLMM) uygulanmadı; R/lme4 referans hattı gerekir.' },
+    glmm: { implemented: true, role: 'sensitivity', note: 'Karma etkili model (GLMM, rastgele kesişim) duyarlılık analizidir; karar kuralı ona dayanmaz. Sentetik test verisinde bağımsız Python uygulaması ve R/lme4 (glmer, nAGQ=11) ile eşleşir.' },
     timings_ms: repro.timings,
   };
 }

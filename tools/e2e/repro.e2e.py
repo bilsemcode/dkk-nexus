@@ -209,11 +209,13 @@ with sync_playwright() as p:
 
     # 10) doğrulama paketi: indir, içindeki Python betiğini ÇALIŞTIR, raporu geri yükle
     pk_path = download_to(pg, '[data-act=dl-package]', os.path.join(tmp, 'paket.zip')); z = zipfile.ZipFile(pk_path)
-    check('paket: zip bütünlüğü ve dosya listesi', z.testzip() is None and z.namelist() == ['README.md', 'analysis_input.csv', 'expected_results.json', 'expected_quantities.csv', 'expected_meta.csv', 'recipe.json', 'verify_threshold.py', 'verify_threshold.R'], z.namelist())
+    check('paket: zip bütünlüğü ve dosya listesi', z.testzip() is None and z.namelist() == ['README.md', 'analysis_input.csv', 'expected_results.json', 'expected_quantities.csv', 'expected_meta.csv', 'recipe.json', 'verify_threshold.py', 'verify_threshold.R', 'expected_glmm.json', 'glmm_lme4.R'], z.namelist())
     csv_text = z.read('analysis_input.csv').decode('utf-8'); lines = csv_text.strip().split('\n')
     check('paket girdisi: yalnızca 3 sütun, 7.200 satır, değerler dosyadan bağımsız aynı', lines[0] == 'participant_code,defender_count,public_defend' and len(lines) == 7201 and [l.split(',') for l in lines[1:]] == [[a, str(b), str(c)] for a, b, c in zip(PC, LV, Y)])
     exp = json.loads(z.read('expected_results.json')); check('beklenen sonuçlar: girdi SHA-256 hashlib ile aynı; eğim bağımsız hesapla aynı', exp['input_csv_sha256'] == hashlib.sha256(csv_text.encode()).hexdigest() and close(exp['quantities']['slope.est'], FULL['est'], 1e-8) and exp['dataset_sha256'] == EXP_SHA)
-    check('R betiği "doğrulanmadı" uyarısını taşır; README iki dilde', 'ÇALIŞTIRILAMADI' in z.read('verify_threshold.R').decode() and 'UNVERIFIED' in z.read('README.md').decode() and 'TR — ' in z.read('README.md').decode())
+    check('R betiği yalnızca sentetik test verisinde çalıştırıldığını söyler (sizin veriniz için değil); README iki dilde', 'SENTETİK test verisiyle' in z.read('verify_threshold.R').decode() and 'Neither run verifies YOUR data' in z.read('README.md').decode() and 'TR — ' in z.read('README.md').decode())
+    _g = json.loads(z.read('expected_glmm.json').decode())
+    check('paket: GLMM beklenen değerleri (nAGQ 11, 240 küme) ve lme4 betiği', _g['format'] == 'dkk-nexus-glmm-expected/1' and _g['nAGQ'] == 11 and _g['clusters'] == 240 and 'glmer' in z.read('glmm_lme4.R').decode())
     pdir = os.path.join(tmp, 'pkg'); os.makedirs(pdir); z.extractall(pdir)
     pr = subprocess.run(['python3', '-I', os.path.join(pdir, 'verify_threshold.py')], capture_output=True, text=True, cwd=pdir); check('paketteki Python betiği çalıştı: GEÇTİ 62/62', pr.returncode == 0 and 'GEÇTİ: 62/62' in pr.stdout, pr.stdout + pr.stderr)
     rep_path = os.path.join(pdir, 'verification_report.json'); rep = json.load(open(rep_path)); check('rapor: python, 62 geçti, 0 başarısız', rep['tool'] == 'python' and rep['n_pass'] == 62 and rep['n_fail'] == 0)
@@ -221,7 +223,7 @@ with sync_playwright() as p:
     py = pg.locator('[data-layer=python] [data-result]'); check('rapor yüklendi: "Doğrulandı — 62/62" (uygulama değerleri yeniden karşılaştırdı)', py.get_attribute('data-result') == 'python-pass' and '62/62' in py.inner_text(), py.inner_text())
     check('Python durumu özet kutucuğuna yansır; R hâlâ doğrulanmadı', 'Python: geçti' in pg.inner_text('[data-tile=ext]') and 'R: doğrulanmadı' in pg.inner_text('[data-tile=ext]'))
     check('R hattı: "R ile doğrulandı" iddiası YOK; "doğrulanmadı" durumu var; geçti/doğrulandı durumu yok', 'R ile doğrulandı' not in pg.inner_text('[data-layer=r]') and pg.locator('[data-layer=r] [data-status=unverified]').count() == 1 and pg.locator('[data-layer=r] [data-result$="-pass"]').count() == 0 and 'R ile doğrulama yapılmadıkça' in pg.inner_text('.rpl'))
-    check('GLMM satırı: Uygulanmadı', 'Uygulanmadı' in pg.inner_text('[data-layer=glmm]') and 'R/lme4' in pg.inner_text('[data-layer=glmm]'))
+    check('GLMM satırı: duyarlılık analizi, R/lme4 notu', 'Duyarlılık analizi' in pg.inner_text('[data-layer=glmm]') and 'R/lme4' in pg.inner_text('[data-layer=glmm]'))
     # kurcalanmış rapor: "pass" beyanı aynı, bir değer değişik → uygulama yakalar
     forged = json.loads(json.dumps(rep)); [r for r in forged['results'] if r['name'] == 'slope.est'][0]['actual'] *= 1.01
     upload('input[data-input=report]', 'sahte.json', json.dumps(forged)); fx = pg.locator('[data-layer=python] [data-result]')
@@ -282,7 +284,7 @@ with sync_playwright() as p:
 
     # 16) dil: EN
     pg.click('.seg button[lang=en]'); pg.wait_for_selector('.rpl-stack'); pg.wait_for_timeout(500)
-    etxt = pg.inner_text('.rpl'); check('EN: başlıklar ve durum metinleri', 'Reproduction checks' in etxt and 'Independent verification' in etxt and 'Not verified with Python' in etxt and 'Not verified with R' in etxt and 'Not implemented' in etxt and 'Split-half reproducibility' in etxt, etxt[:200])
+    etxt = pg.inner_text('.rpl'); check('EN: başlıklar ve durum metinleri', 'Reproduction checks' in etxt and 'Independent verification' in etxt and 'Not verified with Python' in etxt and 'has not been verified with R' in etxt and 'Sensitivity analysis' in etxt and 'Split-half reproducibility' in etxt, etxt[:200])
     check('EN: "doğru olduğunu kanıtlamaz" karşılığı', 'does not prove the result is correct' in etxt and 'GLMM' in etxt)
     check('EN: Türkçe sızıntı yok (anahtar kelimeler)', not any(w in etxt for w in ['Kontrol', 'Doğrulama paketi', 'tohum', 'Senaryo', 'Sınırlılıklar']))
     pg.click('.seg button[lang=tr]'); pg.wait_for_selector('.rpl-stack'); pg.wait_for_timeout(400)

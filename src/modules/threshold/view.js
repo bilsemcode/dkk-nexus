@@ -11,6 +11,8 @@ import { fittedCurve, slopeOddsRatio, modelRows, deltaBand, MODEL_ORDER } from '
 import { fewClustersCaution } from '../../core/threshold/caution.js';
 import { buildThresholdExport } from '../../core/io/pipeline.js';
 import { filterList } from '../../core/io/summary.js';
+import { glmmState, onGlmm } from './glmm-client.js';
+import { GLMM_VALIDATION } from '../../core/threshold/glmm.js';
 
 const niceCeil = (v, step) => Math.ceil(v / step - 1e-9) * step;
 const CURVES = ['quadratic', 'hinge1', 'hinge2', 'hinge3'];            // kategorik model gözlenen oranlara tam uyduğundan ayrıca çizilmez
@@ -123,6 +125,27 @@ export function mount(host, { store }) {
     const cellCard = card(t('thr.cells.title'), table([t('thr.cells.cond'), t('thr.cells.n'), t('thr.cells.k'), t('thr.cells.p'), t('thr.cells.ci')], th.cells.map((c, i) => { const b = th.bootstrap?.cellProbability?.[i];
       return h('tr', { 'data-cell': i }, h('td', { class: 'left' }, cond(c.level)), h('td', null, int(c.n)), h('td', null, int(c.k)), h('td', null, Number.isFinite(c.p) ? pct(c.p, 1) : '—'), h('td', null, b ? '[' + pct(b.ci95[0], 1) + '; ' + pct(b.ci95[1], 1) + ']' : '—')); }), t('thr.cells.title')), 'thr-c');
 
+    // Karma etkili model (GLMM) — duyarlılık analizi; karar kuralı buna dayanmaz. Ayrı Worker'da hesaplanır, kart kendi içeriğini günceller.
+    const glmmBody = h('div', { class: 'glmm-body', 'aria-live': 'polite' });
+    const glmmCard = enough ? card(t('thr.glmm.title'), [h('p', { class: 'note-s' }, t('thr.glmm.lead')), glmmBody, h('p', { class: 'note-s glmm-val' }, icon('info', 14), t('thr.glmm.val.' + GLMM_VALIDATION))], 'thr-g', 'wide') : null;
+    const drawGlmm = () => {
+      if (dead || !glmmCard) return; const G = glmmState(oid(an.scoped), ds, an.filters);
+      if (G.busy) return glmmBody.replaceChildren(h('p', { class: 'busy', 'data-state': 'running' }, h('i', { class: 'spin', 'aria-hidden': 'true' }), t('thr.glmm.busy')));
+      if (G.error || !G.result) return glmmBody.replaceChildren(h('p', { class: 'banner err' }, t('thr.glmm.err', { msg: G.error || '—' })));
+      const g = G.result; if (!g.ok) return glmmBody.replaceChildren(h('p', { class: 'note-s' }, t('thr.glmm.na.' + g.reason)));
+      const mainNonlin = th.nonlinearity?.p, agree = Number.isFinite(mainNonlin) && ((g.nonlinLRT.p < 0.05) === (mainNonlin < 0.05));
+      glmmBody.replaceChildren(
+        table([t('thr.glmm.q'), t('thr.glmm.est'), t('thr.se'), t('thr.glmm.stat'), 'p'], [
+          h('tr', { 'data-g': 'slope' }, h('td', { class: 'left' }, t('thr.glmm.slope')), h('td', null, num(g.slope.est, 3)), h('td', null, num(g.slope.se, 3)), h('td', null, 'z = ' + num(g.slope.z, 2)), h('td', null, pCell(g.slope.p))),
+          h('tr', { 'data-g': 'or' }, h('td', { class: 'left' }, t('thr.glmm.or')), h('td', null, num(g.slope.or, 2)), h('td', null, '[' + num(g.slope.orCi95[0], 2) + '; ' + num(g.slope.orCi95[1], 2) + ']'), h('td', null, '—'), h('td', null, '—')),
+          h('tr', { 'data-g': 'lrt' }, h('td', { class: 'left' }, t('thr.glmm.lrt')), h('td', null, '—'), h('td', null, '—'), h('td', null, 'χ² = ' + num(g.nonlinLRT.chi2, 2)), h('td', null, pCell(g.nonlinLRT.p))),
+          h('tr', { 'data-g': 'sigma' }, h('td', { class: 'left' }, t('thr.glmm.sigma')), h('td', null, num(g.sigma, 2)), h('td', null, '—'), h('td', null, 'ICC = ' + num(g.icc, 2)), h('td', null, '—')),
+        ], t('thr.glmm.title')),
+        h('p', { class: ['banner', agree ? 'agree' : 'warn'], 'data-g': 'agree' }, icon(agree ? 'check' : 'info', 16), h('span', null, t(agree ? 'thr.glmm.agree' : 'thr.glmm.disagree'))),
+        h('p', { class: 'note-s' }, t('thr.glmm.meta', { G: int(g.clusters), n: int(g.nobs), nq: g.nq }) + (g.converged ? '' : ' ' + t('thr.glmm.noconv'))));
+    };
+    const unG = onGlmm(drawGlmm); if (glmmCard) queueMicrotask(drawGlmm);
+
     // Yöntem + sınırlılıklar + dışa aktarma
     const how = h('details', { class: 'card how' }, h('summary', null, h('span', { class: 'sum-l' }, icon('info', 18), h('b', null, t('thr.how.title')))),
       h('div', { class: 'how-grid' }, ...[1, 2, 3, 4, 5].map(i => h('div', null, h('h3', null, t('thr.how.' + i + 'h')), h('p', { class: 'note-s' }, t('thr.how.' + i + 'p'))))));
@@ -132,9 +155,9 @@ export function mount(host, { store }) {
       if (out) download('dkk-nexus-esik-analizi.json', JSON.stringify(out, null, 2), 'application/json;charset=utf-8'); } }, icon('download', 16), t('thr.ex.json')), h('span', { class: 'note-s' }, t('thr.ex.note')));
 
     // Yetersiz veri: model/çıkarım kartları yerine hücre tablosu ve açıklama
-    const grid = h('div', { class: 'thr-grid' }, verdictCard, doseCard, mcCard, trCard, bsCard, cellCard);
+    const grid = h('div', { class: 'thr-grid' }, verdictCard, doseCard, mcCard, trCard, bsCard, cellCard, glmmCard);
     const node = h('div', { class: 'thr-stack', 'aria-busy': String(running) }, ...banners, scope, grid, lim, how, exp);
-    return { node, destroy() { dead = true; charts.forEach(c => c.destroy?.()); } };
+    return { node, destroy() { dead = true; unG(); charts.forEach(c => c.destroy?.()); } };
   }
 
   function render() {

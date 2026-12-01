@@ -46,7 +46,8 @@ jobs:
         working-directory: ${{ runner.temp }}/rverify
         run: Rscript verify_threshold.R
       - name: GLMM — lme4::glmer ile karşılaştırma
-        run: Rscript verify/r/glmm_lme4.R "$RUNNER_TEMP/rverify"
+        working-directory: ${{ runner.temp }}/rverify
+        run: Rscript glmm_lme4.R .
       - name: Raporları sakla
         if: always()
         uses: actions/upload-artifact@v4

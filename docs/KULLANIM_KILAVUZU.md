@@ -29,7 +29,7 @@ Yükleme bitince bütünlük denetimi ve kritik geçiş analizi **otomatik** ça
 ## 4. Çıktıların yorumu (özet)
 - Beş ayrık koşulla **sürekli eşik** (ör. "%62,5") söylenemez; görünür savunucu sayısı ile oranı ayrışmaz.
 - AIC/BIC yalnızca betimseldir; bootstrap frekansı eşik ya da posterior olasılığı değildir; simülasyon bandı güven aralığı değildir.
-- "Doğrulanmadı" etiketli yöntemler (GLMM, R ile bağımsız doğrulama) bu sürümde tamamlanmamıştır.
+- Karma etkili model (GLMM) Eşik ekranında ayrı bir **duyarlılık** kartıdır; karar cümlesi ona dayanmaz. R/lme4 karşılaştırması sentetik test verisinde yapıldı; kendi verinizde ReproLab paketindeki `glmm_lme4.R` ile yapabilirsiniz (`docs/R_DOGRULAMA.md`).
 - Ayrıntı: `docs/ALGORITMALAR.md`, ölçülmüş sınırlar: `docs/DOGRULAMA.md`.
 
 ## 5. Çevrimdışı kullanım ve kurulum

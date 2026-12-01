@@ -101,7 +101,7 @@ with sync_playwright() as p:
     check('Dynamics kalibrasyon kapandı, varsayımsal', 'varsayımsal' in pg.inner_text('.src-badge') and pg.locator('label:has-text("Yüklenen veriden kalibre et") input').count() == 0)
     pg.click('.nav-item:has-text("Araştırma")'); pg.wait_for_selector('.drop')
     # 10) eşlenemeyen sütunlar: elle eşleme + geçersiz/yinelenen kayıtlar silinmez
-    pg.set_input_files('input[type=file]', files=[{'name': 'benim.csv', 'mimeType': 'text/csv', 'buffer': make_csv(['alan_a', 'alan_b', 'alan_c', 'alan_d']).encode()}])
+    pg.set_input_files('input[type=file][accept^=".xlsx"]', files=[{'name': 'benim.csv', 'mimeType': 'text/csv', 'buffer': make_csv(['alan_a', 'alan_b', 'alan_c', 'alan_d']).encode()}])
     pg.wait_for_selector('.dp', timeout=15000); pg.wait_for_timeout(500)
     check('eşleme gerekli durumu + zorunlu sütun hatası', 'Sütun eşlemesi gerekli' in pg.inner_text('.status') and pg.locator('.banner.err').count() >= 1)
     check('sayaçlar hâlâ 0 (analiz çalışmadı)', [x.strip() for x in pg.locator('.stat-v').all_inner_texts()] == ['0', '0', '0'])

@@ -1,4 +1,11 @@
-# TEST_STATUS (2026-12-01, on ikinci bölüm — Adım 13 erişilebilirlik + performans)
+# TEST_STATUS (2026-12-01, on üçüncü bölüm — GLMM, R/lme4, CI)
+Birim: `npm test` → **190 test, 190 geçti** (+7 GLMM: Gauss–Hermite momentleri, sıra bağımsızlığı, bilinen parametreyi geri bulma, LRT, az veri, Laplace/AGQ, bağımsız Python referansı).
+Tarayıcı e2e (yerel Chrome): ayrıntı CHECKPOINT; Eşik 86 (+3 GLMM kartı, Python referansıyla), ReproLab 101 (+GLMM paket dosyaları). Performans 54 ölçüm geçti.
+**CI (GitHub Actions, `.github/workflows/ci.yml`):** birim + precache; **R doğrulaması: `verify_threshold.R` 62/62 (R 4.6.2), GLMM `lme4::glmer` nAGQ=11 9/9 (lme4 2.1.0)** — yalnızca sentetik test Excel'i; 12 e2e paketi matris (ilk koşuda 4 paket CI zamanlamasında düştü → test tarafı düzeltildi; sonuç bir sonraki koşuda).
+### ÇalıştırılMAMIŞ / eksik
+Gerçek veride R/lme4 karşılaştırması (proje ekibi), küçük-örneklem düzeltmeleri, Safari/Firefox/iOS, ekran okuyucu, gerçek cihaz performansı.
+
+# (önceki — on ikinci bölüm)
 Çalıştırma: `node --test tests/*.test.js` → **183 test, 183 geçti, 0 başarısız** (birim sayısı değişmedi; Davranış Worker'ı e2e ile sınanır).
 Tarayıcı e2e: Dynamics 20 · Araştırma 56 · Ana sayfa 21 · Eşik 83 · Bütünlük 60 · ReproLab 100 · Davranış 197 · SchoolLab 104 · Vitrin 113 · PWA 58 · **Erişilebilirlik 135** · **Performans 54 ölçüm**.
 ## Kapsam (yeni)

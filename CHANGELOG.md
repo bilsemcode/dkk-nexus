@@ -1,4 +1,11 @@
 # CHANGELOG
+## [1.0.0-rc.2-dev] — 2026-12-01
+- Eklendi: **GLMM** (rastgele kesişimli lojistik, uyarlamalı Gauss–Hermite) — Eşik ekranında duyarlılık kartı; `tests/glmm.test.js` (7), `verify/glmm_reference.py`; ReproLab paketine `expected_glmm.json` + `glmm_lme4.R`.
+- Eklendi: **GitHub Actions CI** (birim, R doğrulaması: `verify_threshold.R` 62/62 + lme4 9/9, 12 tarayıcı paketi); `verify/r/export.mjs`; `docs/R_DOGRULAMA.md`.
+- Eklendi: jüri belgeleri (`docs/juri/`): 10 dk sunum senaryosu, 90 sn demo rehberi, öğrenci algoritma rehberi, 48 jüri sorusu-cevabı.
+- Düzeltildi (arayüz): ReproLab donmuş ilerleme iletisi; Bütünlük sayı başlıkları; SchoolLab kural kutusu; mobil dil düğmesi; mobil Dinamikler sırası.
+- Düzeltildi (testler): e2e yüklemeleri Araştırma Merkezi girdisine sabitlendi; animasyon/zamanlama yarışları.
+- Değişti: R betiği ve README metinleri artık "CI'da sentetik veriyle çalıştırıldı; sizin veriniz için değil" der (önceki "çalıştırılamadı" artık doğru değildi).
 ## [1.0.0-rc.1] — 2026-12-01 (aday sürüm; kararlı v1.0.0 DEĞİL)
 - Eklendi (Adım 14, belgeler): `docs/KULLANIM_KILAVUZU.md`, `docs/ALGORITMALAR.md` (koddan çıkarıldı), güncel `docs/SISTEM_MIMARISI.md`, `docs/GELISTIRME_YOL_HARITASI.md`, yeniden yazılan `README.md`.
 - Eklendi (Adım 15): `docs/SURUM_KONTROL_LISTESI.md` (v1.0.0 kapısı; açık maddeler: R doğrulaması/GLMM, proje ekibi işleri, uzman incelemesi, lisans, çok-tarayıcı/ekran okuyucu/gerçek cihaz).

@@ -146,8 +146,9 @@ with sync_playwright() as p:
     check('izin tablosu: DKK-TEST "kapsam içinde"', 'kapsam içinde' in pg.inner_text('tr[data-site="DKK-TEST"]') and pg.get_attribute('[data-permit]', 'data-permit') == 'set')
 
     # 5) CSV (etiketsiz, hatalı satırlı): doğrulanmamış kanal, ayrı tutulan satırlar, nedenler
-    text = make_csv(); pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('input[type=file]', state='attached'); pg.set_input_files('input[type=file]', files=[{'name': 'benim.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
-    pg.wait_for_function("document.querySelector('.st-done') !== null && !document.querySelector('.st-running')", timeout=30000); pg.wait_for_timeout(800)
+    text = make_csv(); pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('input[type=file][accept^=".xlsx"]', state='attached'); pg.set_input_files('input[type=file][accept^=".xlsx"]', files=[{'name': 'benim.csv', 'mimeType': 'text/csv', 'buffer': text.encode()}])
+    # yeni dosyanın gerçekten işlendiğini bekle (önceki yüklemeden kalan .st-done yarışa yol açar; yavaş CI makinesinde görüldü)
+    pg.wait_for_function("document.body.innerText.includes('benim.csv') && document.querySelector('.st-done') !== null && !document.querySelector('.st-running')", timeout=60000); pg.wait_for_timeout(800)
     pg.click('.nav-item[href="#/integrity"]'); pg.wait_for_selector('.igr code.hash')
     # yarış durumunu önle: önceki yüklemenin .st-done'ı kalmış olabilir → sonucun kendisini bekle (sabit gecikme değil)
     pg.wait_for_function("(() => { const e = document.querySelector('[data-pill=read]'); return !!e && e.textContent.replace(/\\D/g, '') === '1202'; })()", timeout=30000); pg.wait_for_timeout(300)

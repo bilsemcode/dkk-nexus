@@ -1,6 +1,6 @@
 // ReproLab — doğrulama paketi için betik ve belge şablonları (düz metin; ağ çağrısı yoktur).
 // Python betiği bu ortamda çalıştırılıp denetlenmiştir (tests/repro.test.js + tools/e2e/repro.e2e.py).
-// R betiği bu ortamda ÇALIŞTIRILAMADI (R kurulu değil): sözdizimi ve sonuçları DOĞRULANMAMIŞTIR.
+// R betiği geliştirme ortamında çalıştırılamadı (R yok); CI'da (GitHub Actions, R 4.6) sentetik test Excel'iyle çalıştırılır ve 62/62 eşleşir (.github/workflows/ci.yml).
 
 export const PY_SCRIPT = String.raw`#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
@@ -204,9 +204,9 @@ if __name__ == '__main__':
 
 export const R_SCRIPT = String.raw`# DKK NEXUS - bağımsız doğrulama betiği (R) / independent verification script (R)
 #
-# DURUM / STATUS: Bu betik NEXUS geliştirme ortamında ÇALIŞTIRILAMADI (R kurulu değildi). Sözdizimi ve sonuçları
-# DOĞRULANMAMIŞTIR. İlk çalıştırmada bir hata veya uyuşmazlık görürseniz lütfen ekibe bildirin.
-# This script could NOT be run in the NEXUS development environment (R was not installed): it is UNVERIFIED.
+# DURUM / STATUS: Bu betik NEXUS'un sürekli tümleştirmesinde (GitHub Actions, R 4.6) SENTETİK test verisiyle çalıştırılır ve
+# 62/62 nicelik eşleşir. Sizin verinizdeki sonucu yalnızca sizin çalıştırmanız gösterir; uyuşmazlık görürseniz ekibe bildirin.
+# This script runs in NEXUS CI (GitHub Actions, R 4.6) on SYNTHETIC test data and matches 62/62; only your own run shows the result for your data.
 #
 # Yalnızca temel R kullanır (ek paket gerekmez). Kullanım / Usage:  Rscript verify_threshold.R
 # Girdi: analysis_input.csv, expected_quantities.csv, expected_meta.csv (aynı klasörde). Çıktı: verification_report.json
@@ -321,6 +321,44 @@ cat(sprintf("%s: %d/%d nicelik eşleşti (R %s)\n", if (bad == 0) "GEÇTİ" else
 quit(status = if (bad == 0) 0 else 1)
 `;
 
+export const GLMM_R_SCRIPT = String.raw`# DKK NEXUS — GLMM'nin R/lme4 ile bağımsız doğrulaması / independent check of the GLMM with R/lme4
+# NEXUS CI'da sentetik test verisiyle çalıştırılır ve eşleşir; sizin verinizdeki sonucu yalnızca sizin çalıştırmanız gösterir.
+# Kullanım / Usage:  Rscript glmm_lme4.R   (bu klasörde / in this folder)
+# Girdi (aynı klasör): analysis_input.csv (participant_code, defender_count, public_defend), expected_glmm.json (uygulamanın sonucu)
+# Model: glmer(public_defend ~ defender_count + (1 | participant_code), binomial, nAGQ = <expected>) ve kategorik (factor) model; LRT (sd = 3).
+# Çıktı: glmm_lme4_report.json; uyuşmazlıkta çıkış kodu 1. Gerekli paketler: lme4, jsonlite.
+suppressPackageStartupMessages({ library(lme4); library(jsonlite) })
+args <- commandArgs(TRUE); here <- if (length(args)) args[1] else "."
+d <- read.csv(file.path(here, "analysis_input.csv"), stringsAsFactors = FALSE)
+e <- fromJSON(file.path(here, "expected_glmm.json"))
+d$participant_code <- factor(d$participant_code); d$k <- as.integer(round(d$defender_count)); d$kf <- factor(d$k, levels = 0:4)
+ctl <- glmerControl(optimizer = "bobyqa", optCtrl = list(maxfun = 1e5))
+m1 <- glmer(public_defend ~ k + (1 | participant_code), data = d, family = binomial, nAGQ = e$nAGQ, control = ctl)
+m2 <- glmer(public_defend ~ 0 + kf + (1 | participant_code), data = d, family = binomial, nAGQ = e$nAGQ, control = ctl)
+got <- list(
+  linear.beta0 = unname(fixef(m1)[1]), linear.beta1 = unname(fixef(m1)[2]),
+  linear.se0 = unname(sqrt(diag(as.matrix(vcov(m1))))[1]), linear.se1 = unname(sqrt(diag(as.matrix(vcov(m1))))[2]),
+  linear.sigma = unname(sqrt(VarCorr(m1)$participant_code[1])), linear.loglik = as.numeric(logLik(m1)),
+  categorical.loglik = as.numeric(logLik(m2)), categorical.sigma = unname(sqrt(VarCorr(m2)$participant_code[1])),
+  lrt.chi2 = max(0, 2 * (as.numeric(logLik(m2)) - as.numeric(logLik(m1)))))
+exp <- list(
+  linear.beta0 = e$linear$beta0, linear.beta1 = e$linear$beta1, linear.se0 = e$linear$se0, linear.se1 = e$linear$se1,
+  linear.sigma = e$linear$sigma, linear.loglik = e$linear$loglik, categorical.loglik = e$categorical$loglik,
+  categorical.sigma = e$categorical$sigma, lrt.chi2 = e$lrt$chi2)
+# Toleranslar: kestirimler ve log-olabilirlik farklı optimizasyon yollarından gelir; SE iki tarafta da sayısal Hessian'dır.
+tol <- function(nm) if (grepl("\\.se", nm)) list(abs = 1e-4, rel = 1e-2) else if (grepl("loglik", nm)) list(abs = 1e-3, rel = 0) else if (nm == "lrt.chi2") list(abs = 2e-3, rel = 1e-3) else list(abs = 1e-4, rel = 1e-3)
+res <- lapply(names(exp), function(nm) { a <- got[[nm]]; x <- exp[[nm]]; t <- tol(nm); dd <- abs(a - x)
+  list(name = nm, expected = x, actual = a, abs_diff = dd, pass = isTRUE(dd <= t$abs + t$rel * max(abs(a), abs(x)))) })
+bad <- sum(!vapply(res, function(r) r$pass, logical(1)))
+for (r in res) cat(sprintf("%-20s %s  uygulama=%.8g  lme4=%.8g  fark=%.2e\n", r$name, if (r$pass) "OK  " else "FAIL", r$expected, r$actual, r$abs_diff))
+rep <- list(format = "dkk-nexus-glmm-verification/1", tool = "R/lme4", r_version = R.version.string, lme4_version = as.character(packageVersion("lme4")),
+  nAGQ = e$nAGQ, n = nrow(d), clusters = nlevels(d$participant_code), converged = is.null(m1@optinfo$conv$lme4$messages) && is.null(m2@optinfo$conv$lme4$messages),
+  compared = length(res), passed = length(res) - bad, status = if (bad == 0) "pass" else "fail", results = res, source = e$source)
+writeLines(toJSON(rep, auto_unbox = TRUE, digits = NA, pretty = TRUE), file.path(here, "glmm_lme4_report.json"))
+cat(sprintf("%s: %d/%d GLMM niceliği lme4 ile eşleşti (lme4 %s, nAGQ=%d)\n", if (bad == 0) "GEÇTİ" else "BAŞARISIZ", length(res) - bad, length(res), packageVersion("lme4"), e$nAGQ))
+quit(status = if (bad == 0) 0 else 1)
+`;
+
 export const readme = (info) => `# DKK NEXUS — Tekrarlanabilirlik ve Doğrulama Paketi / Reproducibility and Verification Package
 
 Oluşturma / Generated: ${info.generated_at}
@@ -338,7 +376,8 @@ Dosyalar:
 - expected_results.json — NEXUS'un bu veriden hesapladığı değerler, toleranslar ve sonuç özeti (SHA-256).
 - expected_quantities.csv, expected_meta.csv — aynı bilgi, R için düz tablo biçiminde.
 - verify_threshold.py — Python (numpy, scipy). Bu betik NEXUS geliştirme ortamında çalıştırılarak denetlenmiştir.
-- verify_threshold.R — R (yalnızca temel R). BU BETİK GELİŞTİRME ORTAMINDA ÇALIŞTIRILAMADI; doğrulanmamıştır.
+- verify_threshold.R — R (yalnızca temel R). CI'da sentetik test verisiyle çalıştırılır (62/62); sizin verinizde sonucu sizin raporunuz gösterir.
+- glmm_lme4.R + expected_glmm.json — karma etkili modelin (GLMM) R/lme4 ile karşılaştırılması (lme4 ve jsonlite paketleri gerekir). Çıktı: glmm_lme4_report.json.
 - recipe.json — analiz tarifi (veri özeti, filtre, ayar, kod sürümü, sonuç özeti).
 
 Çalıştırma: paketi bir klasöre açın, ardından \`python3 verify_threshold.py\` veya \`Rscript verify_threshold.R\`.
@@ -346,7 +385,7 @@ Betik \`verification_report.json\` üretir; bu dosyayı NEXUS ReproLab > Doğrul
 
 Neyi doğrular: yukarıdaki belirleyici sayıların bağımsız yazılımla aynı çıkmasını. Neyi DOĞRULAMAZ:
 - Bootstrap güven aralıkları (farklı rastgele sayı üreteci; yalnızca bilgi olarak yazdırılır).
-- Karma etkili model (GLMM / lme4) — henüz uygulanmamıştır.
+- Karma etkili model (GLMM): uygulamada ayrı bir duyarlılık analizidir; bu paket onu doğrulamaz (GLMM'nin lme4 karşılaştırması: NEXUS CI, verify/r/glmm_lme4.R).
 - Verinin gerçek katılımcılardan toplandığı; SHA-256 yalnızca dosya bütünlüğünü gösterir.
 - Betiği çalıştıran ortamın doğruluğu: raporu üreten ortam sizin beyanınızdır.
 
@@ -356,6 +395,6 @@ Holm correction, AIC/BIC) with software independent of NEXUS.
 
 Run: unzip into a folder, then \`python3 verify_threshold.py\` or \`Rscript verify_threshold.R\`. The script writes \`verification_report.json\`;
 you can upload it in NEXUS ReproLab > Verification.
-The Python script was executed and checked in the NEXUS development environment. The R script could NOT be run there and is UNVERIFIED.
+The Python script is executed in the NEXUS test suite; the R script is executed in NEXUS CI (GitHub Actions) on synthetic test data. Neither run verifies YOUR data: only your own report does.
 Not verified: bootstrap intervals (different RNG), mixed-effects models (not implemented), data provenance, and the environment that ran the script.
 `;

@@ -30,6 +30,6 @@ Dosya → tarayıcı belleği (`src/app/store.js`) → Worker'larda hesap → ek
 
 ## Kararlar
 - **Çerçeve yok:** bağımlılık yüzeyi küçük, çevrimdışı ve denetlenebilir kalsın diye.
-- **GLMM:** tarayıcıda güvenilir sağlanamadığından yerel R/lme4 hattı gerekir; R bu ortamda yok → uygulanmadı, "doğrulanmadı" etiketli (DECISIONS).
+- **GLMM:** tarayıcıda uyarlamalı Gauss–Hermite ile uygulandı (`src/core/stats/glmm.js`, ayrı Worker); doğrulaması Python referansı ve CI'da lme4 ile (D-28). Önceki karar: (DECISIONS).
 - **Göreli yollar:** tüm adresler göreli; GitHub Pages benzeri alt dizinlerde çalışır (birim testle sınanır). Private depoda yayın gizli varsayılmaz; hassas veri hiç yayımlanmaz.
 - **Dağıtım:** yayın (Pages/canlı) ayrı onay gerektirir; bu belge bir yayın iddiası taşımaz.

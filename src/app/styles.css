@@ -165,6 +165,13 @@ table.data th:first-child, table.data td:first-child { text-align: left; }
   .top .chip.dataset .lbl-long { display: none; }
   .top-title { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .chip { padding: 4px 9px; }
+  /* dar ekranda dil düğmesi (TR/EN) her zaman tam görünür; veri seti rozeti kısalır (tam adı title'da ve Araştırma Merkezi'nde) */
+  .top { gap: 8px; }
+  .top .seg { flex: none; }
+  .top .chip-slot { display: flex; flex: 0 1 auto; min-width: 0; }
+  .top .chip.dataset { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  .top .chip.dataset > span:not(.dot) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .top .seg button { padding-inline: 10px; }
 }
 
 /* Isı haritası göstergesi (sıralı tek ton; renk yardımcıdır, hücrelerde değer yazılıdır) */

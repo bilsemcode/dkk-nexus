@@ -21,7 +21,7 @@ def make_csv(n_p=40, seed=7):
 CSV = make_csv().encode()
 def upload(pg):
     pg.goto(pg.url.split('#')[0] + '#/research'); pg.wait_for_selector('input[type=file]', state='attached')
-    pg.set_input_files('input[type=file]', files=[{'name': 'benim.csv', 'mimeType': 'text/csv', 'buffer': CSV}]); pg.wait_for_selector('.chip.dataset.loaded', timeout=30000)
+    pg.set_input_files('input[type=file][accept^=".xlsx"]', files=[{'name': 'benim.csv', 'mimeType': 'text/csv', 'buffer': CSV}]); pg.wait_for_selector('.chip.dataset.loaded', timeout=30000)
     pg.wait_for_function("document.querySelector('.st-done') !== null && !document.querySelector('.st-running')", timeout=30000)
 def integrity_hash(pg):
     pg.click('.nav-item[href="#/integrity"]'); pg.wait_for_selector('.igr code.hash'); h = pg.inner_text('.igr code.hash').strip(); return h
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     ctx = b.new_context(viewport={'width': 1440, 'height': 950}, accept_downloads=True); pg = ctx.new_page(); logs = []; reqs = []; failed = []
     pg.on('console', lambda m: logs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None); pg.on('pageerror', lambda e: logs.append('pageerror: ' + str(e)))
-    ctx.on('request', lambda r: reqs.append((r.method, r.url))); ctx.on('requestfailed', lambda r: failed.append(r.url))
+    ctx.on('request', lambda r: reqs.append((r.method, r.url))); ctx.on('requestfailed', lambda r: failed.append(r.url) if 'ERR_ABORTED' not in (r.failure or '') else None)  # gezinmeyle iptal edilen (ERR_ABORTED) yüklemeler hata değildir
 
     # 1) kurulum ve önbellek
     pg.goto(BASE + '/'); ready(pg)

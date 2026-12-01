@@ -32,7 +32,7 @@ Bu belge hangi yöntemin **neyle** doğrulandığını, neyin doğrulanmadığı
 - Yeniden üretim: `node verify/calibration.js` (~30 sn) aynı sonucu verir; `tests/calibration.test.js` sonuç dosyası ↔ uygulama tablosu ↔ güncel motor tutarlılığını ve yukarıdaki bulguların varlığını denetler.
 
 ## Doğrulanmayanlar (açıkça)
-- **R / lme4 / GLMM:** R bu geliştirme ortamında kurulu değil; `verify_threshold.R` ve `analiz/dkk_main_analysis_template.R` **çalıştırılmadı**. Katılımcı rastgele kesişimli lojistik karma model (GLMM) **uygulanmadı**; arayüzde "doğrulanmadı / uygulanmadı" olarak etiketlidir. AIC/BIC yalnızca betimseldir (bağımsızlık varsayar).
+- **R / lme4 / GLMM (CI'da yapıldı, yalnızca sentetik veri):** R bu geliştirme ortamında yok; betikler GitHub Actions'ta çalışır (`docs/R_DOGRULAMA.md`). `verify_threshold.R` sentetik test Excel'inde **62/62** eşleşti (R 4.6.2). GLMM (rastgele kesişimli lojistik, AGQ 11 nokta) uygulandı: bağımsız Python referansıyla (`verify/glmm_reference.py`, yamuk kuralı integrali; birim testi) ve `lme4::glmer` ile (nAGQ 11; **9/9**, β farkı ≤ 1,4·10⁻⁶) eşleşti. **Gerçek veride R karşılaştırması yapılmadı** (ekibin işi). `analiz/dkk_main_analysis_template.R` (eski şablon) çalıştırılmadı. AIC/BIC yalnızca betimseldir (bağımsızlık varsayar).
 - **Bootstrap ↔ R `boot`:** Python eşdeğeri Mulberry32 ile birebirdir; R'ın farklı üreteciyle aynı sonuç beklenmez (yalnızca dağılımsal uyum denenebilir; yapılmadı).
 - **Dynamics (ABM):** model davranışı değişmezlerle ve sınır durumlarla sınanır; parametreler **varsayımdır**, hiçbir veri setiyle kalibre/validasyon yapılmamıştır ("varsayımsal" etiketi zorunludur).
 - **Gerçek veri üzerinde doğrulama:** yapılmadı (kapsam dışı; proje ekibi yürütür).

@@ -23,6 +23,7 @@ Bu belge neyin otomatik denetlendiğini, hangi kusurların bulunup giderildiğin
 - **Dinamikler'deki ağ çizimi** `canvas` üzerindedir; içeriğinin (düğüm sıralaması) metin eşdeğeri özet sayılar ve tablolardır, düğüm düğüm anlatım değildir.
 - **Kontrast denetimi** degrade/görsel/canvas arka planlı metinleri atlar ve sayar (Dinamikler ağ paneli, Vitrin koyu sahneleri); bunlar elle gözden geçirilmiştir, otomatik kanıtı yoktur. Devre dışı denetimler atlanır (1.4.3 istisnası).
 - **Kaydırıcı başparmağı** 18–20 px'tir; girdi kutusu 28 px'tir ve satırın etiketi tıklanabilir hedef olarak ek eşdeğerdir (2.5.8'in "eşdeğer" istisnası). Satır içi bağlantılar 2.5.8'den muaftır.
+- **Odak sırası (mobil Dinamikler):** 760 px altında ağ çizimi görsel olarak ayarların üstüne alınır (CSS `order`); DOM ve klavye odak sırası değişmez (önce ayarlar). Bu, telefonda ilk ekranda simülasyonu göstermek için bilinçli bir ödünleşimdir (2.4.3 açısından not).
 - **Tarayıcı:** yalnızca Chrome otomatik sınandı. Safari/Firefox/iOS elle sınanmalıdır.
 - **Okul/Vitrin metinleri** okul rehberlik uzmanı incelemesini bekler; bu belge dil sadeliğini (3.1.5) değerlendirmez.
 - **WCAG'ın otomatikleştirilemeyen ölçütleri** (anlamlı sıra, bağlam, hata önleme, bilişsel yük vb.) uzman incelemesi gerektirir.

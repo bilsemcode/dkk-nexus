@@ -1,4 +1,17 @@
-# CHECKPOINT (2026-12-01 — Adım 14–15: son belgeler + 1.0.0-rc.1 aday sürümü)
+# CHECKPOINT (2026-12-01 — önizleme, GLMM + R/lme4 doğrulaması, CI, jüri belgeleri)
+
+## Durum
+1.0.0-rc.1 üzerine (kullanıcı talimatı 2026-12-01 03:40): **gizli önizleme** yayımlandı (claude.ai artifact, yalnızca sahibine görünür; depo PRIVATE): https://claude.ai/artifact/AnRi8ocRnhEtmAQmvtKyt4 — önizleme kopyası `/home/claude/dkk-preview` (depoya girmez): sunucu .xlsx sunmadığından test düğmesi aynı sentetik Excel'in baytlarını base64 JSON'dan okur; indirmeler, service worker ve adres çubuğu yer imi görüntüleyici sandbox'ında çalışmaz.
+- **GLMM uygulandı** (`src/core/stats/glmm.js` AGQ 11 nokta + BFGS; `src/core/threshold/glmm.js`; Eşik ekranında ayrı Worker'lı "duyarlılık analizi" kartı; karar kuralı ona dayanmaz). Doğrulama: `verify/glmm_reference.py` (yamuk kuralı, birim testi) + **CI'da lme4::glmer nAGQ=11: 9/9** (β farkı ≤1,4e-6, loglik ≤2,4e-10; run 46548789269). `verify_threshold.R` **CI'da 62/62** (R 4.6.2). Yalnızca SENTETİK test Excel'i; gerçek veride R = proje ekibi (`docs/R_DOGRULAMA.md`).
+- ReproLab paketi artık `expected_glmm.json` + `glmm_lme4.R` içerir (ekip kendi verisinde çalıştırabilir).
+- **CI:** `.github/workflows/ci.yml` (birim + precache, R doğrulaması, 12 e2e matris). İlk koşuda 4 e2e CI'da zamanlama yarışı yüzünden düştü → test tarafı düzeltildi (Bütünlük: gezinme bitmeden yanlış dosya girdisi seçiliyordu → tüm e2e yüklemeleri Araştırma girdisine sabitlendi; a11y: animasyon ortasında kontrast; perf: önceki MC koşusu; PWA: ERR_ABORTED gezinme iptalleri).
+- **Arayüz düzeltmeleri (ekran incelemesi):** ReproLab'da donmuş ikinci ilerleme iletisi; Bütünlük tablosunda sayı başlıkları; SchoolLab kural kutusu stili; GLMM uyum notu; mobilde dil düğmesinin EN yarısı kesiliyordu; mobilde Dinamikler ağı ayarların altındaydı (artık önce ağ; DOM sırası değişmedi → odak sırası görsel sıradan farklı, ERISILEBILIRLIK'te not).
+- **Jüri belgeleri:** `docs/juri/SUNUM_10_DAKIKA.md`, `DEMO_90_SANIYE.md`, `OGRENCI_ALGORITMA_REHBERI.md`, `JURI_SORU_CEVAP.md` (48 soru; `[Ekip doldurur]` yerleri öğrenci katkısı/etik/gerçekleşen sayılar — uydurulmadı).
+- Ekran görüntüleri (2×, test Excel'i): `/home/claude/shots/` (depoya girmez; kullanıcıya gönderildi).
+- Birim **190/190**. e2e: son yerel tam koşu + CI sonuçları TEST_STATUS'ta.
+- Açık: gerçek veride R karşılaştırması (ekip), v1.0.0 etiketi (kapı maddeleri), rc.1 etiketi push 403.
+
+# (önceki)
 
 ## Durum
 1–13 tamam ve push'landı (13: 792b402). **Adım 14 (son belgeler) ve 15 (v1.0.0 hazırlığı) yerelde tamam → `1.0.0-rc.1` aday sürümü** (commit 1de940d push'landı). Etiket `v1.0.0-rc.1` **yalnızca yerelde** var: etiket push'u HTTP 403 verdi (oturumun GitHub izni etiket oluşturmuyor olabilir; dolanılmadı). GitHub'da Releases → rc.1 etiketini 1de940d üzerinde elle oluşturmak ya da etiket iznini açmak gerekir. **Kararlı `v1.0.0` OLUŞTURULMADI:** `docs/SURUM_KONTROL_LISTESI.md`'deki zorunlu maddeler açık (R ile bağımsız doğrulama/GLMM yok; proje ekibi işleri; okul rehberlik uzmanı incelemesi; lisans kararı). GitHub: `bilsemcode/dkk-nexus` (private), force yok, eski depoya dokunulmaz.

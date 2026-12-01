@@ -46,7 +46,7 @@ function buildShell() {
     ...Object.entries(groups).map(([g, k]) => h('div', { class: 'nav-group' }, h('div', { class: 'nav-group-label' }, t(k)), ...items(g))),
     h('div', { class: 'nav-foot' }, pwaWidget(), h('span', { class: 'nav-ver' }, 'v' + VERSION)));
   titleEl = h('div', { class: 'top-title' });
-  chipSlot = h('span');
+  chipSlot = h('span', { class: 'chip-slot' });
   const langSeg = h('div', { class: 'seg', role: 'group', 'aria-label': t('lang.label') },
     ...['tr', 'en'].map(l => h('button', { 'aria-pressed': String(getLang() === l), lang: l, onClick: () => setLang(l) }, l.toUpperCase())));
   const top = h('header', { class: ['top', routeId().dark && 'stage'] },
@@ -54,7 +54,7 @@ function buildShell() {
     titleEl, h('div', { class: 'top-spacer' }), offlineChip(), chipSlot, langSeg);
   viewHost = h('main', { id: 'main', tabindex: '-1' });
   root.append(h('a', { class: 'skip', href: '#main', onClick: e => { e.preventDefault(); viewHost.focus(); } }, t('nav.skip')), h('div', { class: 'app' }, navEl, h('div', { class: 'main' }, top, viewHost)));
-  chipSlot.replaceWith(chipSlot = h('span', null, datasetChip()));
+  chipSlot.replaceWith(chipSlot = h('span', { class: 'chip-slot' }, datasetChip()));
 }
 
 async function render() {
