@@ -105,6 +105,80 @@ button:disabled{cursor:not-allowed}
 .btn.primary,button.primary,.links a:not(.secondary){background:#23469A;color:#fff}
 
 .shell{width:min(100%,1020px)}.top{padding-bottom:16px}.logo{background:#23469A}.entry{background:#f4f6f9}.intro{background:#fff}.intro h1{color:#14243B}.fact b{color:#14243B}.info,.debrief{background:#f3f6fb;border-color:#dce3ee;color:#334155}.studygrid,.smallchat,.chathead{background:#f4f6f9}.msg{background:#f1f4f8;border-color:#dce3ee;color:#14243B}.msg .who{color:#64748B}.choice{background:#fff;border-color:#dce3ee;min-height:54px}.choice:hover,.choice:focus{background:#eef3fd;border-color:#23469A}.progress{background:#e0e6ef}.decision .kicker{color:#64748B}.studybar{background:rgba(255,255,255,.97)}.sync.ok{background:#eef3fd;border-color:#dce3ee;color:#23469A}.done-stat b{color:#23469A}
+/* ─── DKK NEXUS görsel kimliği: Soft Petrol & Sage (yalnızca sunum katmanı) ───
+   Metin, senaryo, koşul, seçenek, sıralama, süre ölçümü ve betik DEĞİŞMEDİ. Bütün karar seçenekleri aynı kurallarla
+   çizilir: aynı renk, boyut, kenarlık, gölge ve hover/odak/devre dışı durumu; hiçbir seçeneğe ayrı vurgu yoktur. */
+@font-face{font-family:'DM Sans';src:url('../assets/fonts/dmsans.woff') format('woff');font-weight:100 1000;font-display:swap}
+:root{--bg:#F5F8F7;--card:#FFFFFF;--surface:#DCEBE6;--deco:#9CBDB4;--brand:#286762;--brand2:#286762;--ink:#153F40;--muted:#526E69;--gold:#C6A56B;--line:#CADBD5;--soft:#EEF5F2;
+  --shadow:0 1px 2px rgba(21,63,64,.04),0 8px 24px rgba(21,63,64,.06);--radius:20px}
+html,body{background:var(--bg)}
+body{font-family:'DM Sans',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);font-size:16px;line-height:1.55}
+.shell{width:min(100%,1040px);padding:24px 20px calc(36px + env(safe-area-inset-bottom))}
+.top{border-bottom:1px solid var(--line);padding:4px 2px 18px;margin-bottom:22px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--brand);color:#fff;font-size:12px;letter-spacing:.06em;box-shadow:inset 0 0 0 2px rgba(198,165,107,.55)}
+.brand b{font-size:16px;color:var(--ink);letter-spacing:-.01em}.brand span{font-size:12.5px;color:var(--muted)}
+.sync,.sync.ok,.sync.bad{background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600;padding:7px 12px}
+.card,.gate{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.intro{background:var(--card);padding:52px 48px}
+.badge{background:var(--surface);color:var(--ink);font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:7px 12px}
+.intro h1{color:var(--ink);font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1.06;margin:22px 0 16px}
+.intro p{color:var(--muted);font-size:16px;line-height:1.7}
+.facts{border-top:1px solid var(--line);margin-top:34px;padding-top:20px}
+.fact+.fact{border-left:1px solid var(--line)}.fact b{color:var(--ink);font-size:19px;font-weight:700}.fact span{color:var(--muted);font-size:11.5px;letter-spacing:.05em}
+.entry{background:var(--soft);border-top:1px solid var(--line);padding:40px 34px}
+.entry .badge{align-self:flex-start}
+.entry h2{color:var(--ink);font-size:26px;font-weight:700;letter-spacing:-.02em}.entry p{color:var(--muted);font-size:14.5px;line-height:1.65}
+label.field-label{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.05em}
+select{min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:12px 14px}
+select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(40,103,98,.16)}
+.info,.debrief{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--gold);color:var(--muted);font-size:13px;line-height:1.6;border-radius:12px;padding:12px 14px}
+.check{color:var(--muted);font-size:13px;line-height:1.6;gap:11px}.check input,.awareness-options input{accent-color:var(--brand);width:18px;height:18px;flex:none}
+.btn{border-radius:12px;min-height:50px;font-weight:700;letter-spacing:.005em;transition:background-color .15s,border-color .15s}
+.btn.primary,button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover:not(:disabled){background:#1f5652}
+.btn.primary:disabled{opacity:1;background:var(--surface);border-color:var(--line);color:var(--muted)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.practice,.break,.awareness,.done{padding:34px 32px}
+.practice h2,.break h2,.awareness h2,.done h2{color:var(--ink);font-size:28px;font-weight:700;letter-spacing:-.02em}
+.practice>p,.break>p,.awareness>p,.done>p{color:var(--muted);font-size:15px;line-height:1.65}
+.studybar{background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding:14px 20px}
+.studybar-row{font-size:13px;color:var(--muted)}.studybar-row b{font-size:15px;color:var(--ink)}
+.progress{height:4px;background:var(--surface);border-radius:999px}.progress i{background:var(--brand);border-radius:999px}
+.studygrid{background:var(--bg);gap:16px;padding:16px}
+.chat,.decision{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.chathead{background:var(--card);border-bottom:1px solid var(--line);padding:14px 18px}.chathead b{color:var(--ink);font-size:16px}.chathead span{color:var(--muted);font-size:12.5px}
+.messages{padding:20px;gap:10px}
+.msg,.smallchat .msg{background:var(--bg);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:11px 14px;font-size:16px;line-height:1.55}
+.msg .who{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.05em}
+.smallchat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.decision{padding:24px}
+.decision .kicker{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.09em}
+.decision h3{color:var(--ink);font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.015em}
+.choices{gap:10px}
+/* Karar seçenekleri: hepsi birebir aynı görünüm; durum stilleri her seçeneğe aynı biçimde uygulanır */
+.choice,.choice:nth-child(n){background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:15.5px;font-weight:500;line-height:1.5;padding:13px 16px;min-height:56px;box-shadow:none;transition:border-color .12s,background-color .12s}
+.choice:hover,.choice:focus{background:var(--card);border-color:var(--line);outline:none} /* eski kuralları nötrle: dokunmatik ekranda “yapışkan” hover bir sonraki senaryoda aynı konumdaki seçeneği vurgulamasın */
+/* Seçeneklerde fareyle üzerine gelme vurgusu bilinçli olarak YOK: yeni senaryo açılırken imlecin altında kalan seçenek vurgulanmasın; yalnız klavye odağı (aşağıda) gösterilir */
+.choice:focus-visible{background:var(--soft);border-color:var(--brand);outline:2px solid var(--brand);outline-offset:2px}
+.choice:disabled{opacity:.6;cursor:default}
+.note{color:var(--muted);font-size:12.5px}
+.pausebox .count{color:var(--brand);font-weight:700}
+.awareness-options label{background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:14.5px;line-height:1.5;padding:13px 14px;gap:11px}
+.done-stat{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}.done-stat b{color:var(--ink);font-size:22px}.done-stat span{color:var(--muted);font-size:11.5px}
+.footer{color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:780px){
+ .shell{padding:calc(10px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom))}
+ .top{padding-bottom:14px;margin-bottom:14px}.logo{width:38px;height:38px}
+ .intro{padding:30px 22px 26px;border-bottom:1px solid var(--line)}.intro h1{font-size:34px}.intro p{font-size:15.5px}
+ .entry{padding:26px 22px}.entry p{font-size:14.5px}
+ .facts{grid-template-columns:repeat(3,1fr);gap:4px}.fact+.fact{padding-left:10px}.fact b{font-size:17px}.fact span{font-size:10.5px}
+ .practice,.break,.awareness,.done{padding:26px 20px}
+ .studygrid,.practicebox{padding:10px;gap:12px}.messages{padding:14px;min-height:0}.decision{padding:20px 16px}
+ .studybar{padding:12px 14px}.msg{max-width:92%;font-size:15.5px}.choice{font-size:15.5px;min-height:58px;padding:14px 16px}
+ .decision h3{font-size:19px}.done-grid{grid-template-columns:1fr 1fr;gap:10px}
+}
+@media(max-width:380px){.intro h1{font-size:30px}.facts{grid-template-columns:1fr;gap:12px}.fact+.fact{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}}
 </style>
 </head>
 <body>

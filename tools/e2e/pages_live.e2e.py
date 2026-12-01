@@ -73,7 +73,10 @@ with sync_playwright() as p:
         page.select_option('#grade', '9'); page.check('#consent'); page.click('#startBtn')
         for i in range(2):
             page.wait_for_selector('#practice.active #practiceChoices button', timeout=30000); page.locator('#practiceChoices button').first.click(); page.wait_for_timeout(900)
-        page.wait_for_selector('#study.active #choices button', timeout=45000); page.locator('#choices button').first.click()
+        page.wait_for_selector('#study.active #choices button', timeout=45000); page.wait_for_timeout(300)
+        sig = page.evaluate("[...document.querySelectorAll('#choices button')].map(b => { const c = getComputedStyle(b); return [c.backgroundColor, c.borderColor, c.borderWidth, c.color, c.fontSize, c.fontWeight, c.borderRadius, c.boxShadow, c.paddingTop, b.offsetWidth].join('|'); })")
+        check(f'deney ({label}): 5 karar seçeneği birebir aynı görünümde (eşit görsel ağırlık)', len(sig) == 5 and len(set(sig)) == 1, sig)
+        page.locator('#choices button').first.click()
         page.wait_for_function("document.querySelector('#progressText').textContent.trim().startsWith('2')", timeout=30000)
         new = reqs[before:]; bad = [u for u in new if not u.startswith(origin + '/') and not u.startswith('data:') and not u.startswith('blob:')]
         check(f'deney ({label}): alıştırma → katılımcı kodu → 1. senaryo yanıtlandı (2/30); ağa/sunucuya istek yok', not bad, bad[:3])
