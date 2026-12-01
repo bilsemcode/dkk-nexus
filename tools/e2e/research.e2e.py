@@ -58,7 +58,7 @@ with sync_playwright() as p:
     check('sayaçlar xlsx ile aynı (katılımcı/karar/oturum)', nums == [str(EXP_P), str(EXP_N), str(EXP_P)], nums)
     check('Test modu rozeti', pg.locator('.status .badge.test').count() == 1)
     pg.wait_for_selector('.kpi-band'); kp = pg.inner_text('.kpi-band')
-    check('gösterge paneli: 5 kart, test etiketi, kritik geçiş durumu ve veri kalitesi ilk ekranda', pg.locator('[data-kpi]').count() == 5 and pg.locator('.kpi-tag.test').count() == 1 and 'Kritik geçiş durumu' in kp and '0 silindi' in kp and pg.evaluate("document.querySelector('.kpi-band').getBoundingClientRect().top < 900")); check('test banner', 'gerçek saha verisi değildir' in pg.inner_text('.banner.test').lower())
+    check('gösterge paneli: 5 kart, test etiketi, kritik geçiş durumu ve veri kalitesi ilk ekranda', pg.locator('[data-kpi]').count() == 5 and pg.locator('.kpi-tag.test').count() == 1 and 'Kritik geçiş durumu' in kp and '0 silindi' in kp and re.search(r'(\d+) bayrak', kp) and sum(int(x) for x in re.findall(r'(\d+) (?:hata|uyarı|inceleme)', kp)) == int(re.search(r'(\d+) bayrak', kp).group(1)) and pg.evaluate("document.querySelector('.kpi-band').getBoundingClientRect().top < 900")); check('test banner', 'gerçek saha verisi değildir' in pg.inner_text('.banner.test').lower())
     check('üst çip Test modu', 'Test modu' in pg.inner_text('.chip.dataset'))
     check('grafik SVG sayısı ≥ 4', pg.locator('.rgrid .chart svg').count() >= 4, pg.locator('.rgrid .chart svg').count())
     # 4) doz–yanıt tablo görünümü, bağımsız oranlarla karşılaştır

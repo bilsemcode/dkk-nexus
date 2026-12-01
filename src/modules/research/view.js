@@ -124,7 +124,7 @@ export function mount(host, { store }) {
         card('k-rate', '#/behavior', t('res.k.rate'), Number.isFinite(all) ? pct(all, 1) : '—', t('res.k.rateSub', { n: int(N) })),
         card('k-gap', '#/behavior', t('res.k.gap'), Number.isFinite(gap) ? signed(gap, 1) + ' ' + t('res.k.pp') : '—', t('res.k.gapSub')),
         card('k-crit', '#/threshold', t('res.k.crit'), t('res.k.kind.' + th.kind), t('res.k.critSub', { p: Number.isFinite(th.nonlinearity?.p) ? (th.nonlinearity.p < 0.001 ? '< 0,001' : '= ' + num(th.nonlinearity.p, 3)) : '—' }), spark),
-        card('k-qual', '#/integrity', t('res.k.qual'), sev ? int(sev['hata'] + sev['uyarı'] + sev['inceleme']) + ' ' + t('res.k.flags') : '—', t('res.k.qualSub', { e: int(sev?.['hata'] || 0), w: int(sev?.['uyarı'] || 0), set: int(ds.stats?.invalid || 0) })),
+        card('k-qual', '#/integrity', t('res.k.qual'), sev ? int(sev['hata'] + sev['uyarı'] + sev['inceleme']) + ' ' + t('res.k.flags') : '—', t('res.k.qualSub', { e: int(sev?.['hata'] || 0), w: int(sev?.['uyarı'] || 0), r: int(sev?.['inceleme'] || 0), set: int(ds.stats?.invalid || 0) })),
         card('k-rt', '#/behavior', t('res.k.rt'), Number.isFinite(med) ? num(med, 1) + ' ' + t('res.k.sec') : '—', t('res.k.rtSub', { n: int(rt.length) }))),
       decN ? h('div', { class: 'kpi-mix' }, h('span', { class: 'kpi-l' }, t('res.k.mix')),
         h('div', { class: 'mix-bar', role: 'img', 'aria-label': shares.map(x => t('res.dec.' + x.d) + ' ' + pct(x.v, 1)).join(', ') }, ...shares.filter(x => x.v > 0).map(x => h('i', { style: `width:${(x.v * 100).toFixed(2)}%;background:${DEC_COLOR[x.d]}`, title: t('res.dec.' + x.d) + ' ' + pct(x.v, 1) }))),
