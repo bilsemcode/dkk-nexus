@@ -86,7 +86,7 @@ export const SECTIONS = [
     P('DKK NEXUS is a computational sociology laboratory that studies when silence in digital settings turns into collective action. In the experiment, participants make decisions in fictional group chats; the number of visible peer defenders varies from 0/4 to 4/4. The software loads and analyses these decisions and also lets you explore “what would happen?” with simulations whose assumptions are stated openly.'),
     H('How do the modules connect?'),
     L([
-      '**Experiment** produces the data (the published version runs in test mode and sends no records).',
+      '**Experiment** produces the data (the published version saves records to the research team’s private Google Sheet).',
       '**Research hub** loads, maps and validates the data and starts the analyses; filters and settings are set here.',
       '**Threshold, Behavior, Integrity, ReproLab** use **the same** dataset and **the same** filters loaded into the Research hub.',
       '**Dynamics** works without data; if data is loaded it can calibrate its thresholds from it.',
@@ -117,8 +117,8 @@ export const SECTIONS = [
 
   // ———————————————————————————— DATA AND RESEARCH
   { id: 'experiment', group: 'data', icon: 'experiment', title: 'Experiment', desc: 'The participant app: practice items, participant code, 30 scenarios, visible-defender conditions, decision options and decision time.', blocks: [
-    C('warn', 'The published experiment runs in test mode', 'The experiment screen on the live site runs in **preview / test mode**: decisions are not sent to any server or database, and the participant code is a test code generated only on the device (it starts with K9). A banner at the top of the screen says so. Collecting real data needs separate approval and configuration.'),
-    FA([['What is this screen?', 'The experiment app in which participants make decisions.'], ['Who uses it?', 'Participants (students); researchers to try the flow.'], ['Does it need data?', 'No; it produces data (in test mode on the live site, nothing is sent).'], ['Duration', 'About 10–15 minutes: 2 practice items + 30 scenarios.']]),
+    C('warn', 'The published experiment records real data', 'The experiment screen on the live site saves decisions to the research team’s **private Google Sheet** (Kararlar and Oturumlar tabs); the participant code is generated on the server. No name, student number or contact details are collected. To try the flow, add **?test=1** to the link: a researcher key is required, records go only to separate Test tabs and a TEST MODE notice is shown.'),
+    FA([['What is this screen?', 'The experiment app in which participants make decisions.'], ['Who uses it?', 'Participants (students); researchers to try the flow.'], ['Does it need data?', 'No; it produces data (on the live site records go to the research team’s private Google Sheet).'], ['Duration', 'About 10–15 minutes: 2 practice items + 30 scenarios.']]),
     F('experiment', 'Experiment start screen (published test mode; the experiment interface is in Turkish)', ['Test-mode banner: answers are not sent anywhere', 'Session info: 2 + 30, estimated time, anonymous participation', 'Grade selection (9–12)', 'Information consent', 'Start practice']),
     H('The experiment from start to finish'),
     S([

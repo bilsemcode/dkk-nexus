@@ -86,7 +86,7 @@ export const SECTIONS = [
     P('DKK NEXUS, dijital ortamlarda sessizliğin hangi koşullarda kolektif eyleme dönüştüğünü inceleyen bir hesaplamalı sosyoloji laboratuvarıdır. Deneyde katılımcılar kurgusal grup konuşmalarında karar verir; görünür akran savunucusu sayısı 0/4 ile 4/4 arasında değişir. Yazılım bu kararları yükleyip analiz eder, ayrıca açık varsayımlı simülasyonlarla “ne olurdu?” sorusunu keşfetmeyi sağlar.'),
     H('Modüller birbirine nasıl bağlanır?'),
     L([
-      '**Deney** veriyi üretir (yayındaki sürüm test modundadır, kayıt göndermez).',
+      '**Deney** veriyi üretir (yayındaki sürüm kayıtları araştırma ekibinin gizli Google E-Tablosuna gönderir).',
       '**Araştırma Merkezi** veriyi yükler, eşler, doğrular ve analizleri başlatır; filtreler ve ayarlar burada belirlenir.',
       '**Eşik, Davranış, Bütünlük, ReproLab** Araştırma Merkezi’ne yüklenen **aynı** veri setini ve **aynı** filtreleri kullanır.',
       '**Dinamikler** veri olmadan çalışır; veri yüklüyse eşiklerini o veriden kalibre edebilir.',
@@ -117,8 +117,8 @@ export const SECTIONS = [
 
   // ———————————————————————————— VERİ VE ARAŞTIRMA
   { id: 'experiment', group: 'data', icon: 'experiment', title: 'Deney', desc: 'Katılımcı uygulaması: alıştırmalar, katılımcı kodu, 30 senaryo, görünür savunucu koşulları, karar seçenekleri ve karar süresi.', blocks: [
-    C('warn', 'Yayındaki deney test modundadır', 'Canlı yayındaki deney ekranı **önizleme / test modunda** çalışır: kararlar hiçbir sunucuya veya veri tabanına gönderilmez, katılımcı kodu yalnızca cihazda üretilen bir test kodudur (K9 ile başlar). Ekranın üstünde bunu belirten bir bant vardır. Gerçek veri toplamak için ayrı bir onay ve yapılandırma gerekir.'),
-    FA([['Bu ekran nedir?', 'Katılımcıların kararlarını verdiği deney uygulaması.'], ['Kimler kullanır?', 'Katılımcılar (öğrenciler); araştırmacılar akışı denemek için.'], ['Veri gerekir mi?', 'Hayır; veri üretir (yayında test modunda, kayıt göndermez).'], ['Süre', 'Yaklaşık 10–15 dakika: 2 alıştırma + 30 senaryo.']]),
+    C('warn', 'Yayındaki deney gerçek kayıt yapar', 'Canlı yayındaki deney ekranı kararları araştırma ekibinin **gizli Google E-Tablosuna** kaydeder (Kararlar ve Oturumlar sekmeleri); katılımcı kodu sunucuda üretilir. Ad, öğrenci numarası veya iletişim bilgisi alınmaz. Akışı denemek için bağlantının sonuna **?test=1** ekleyin: araştırmacı anahtarı istenir, kayıtlar yalnızca ayrı Test sekmelerine yazılır ve ekranda TEST MODU uyarısı görünür.'),
+    FA([['Bu ekran nedir?', 'Katılımcıların kararlarını verdiği deney uygulaması.'], ['Kimler kullanır?', 'Katılımcılar (öğrenciler); araştırmacılar akışı denemek için.'], ['Veri gerekir mi?', 'Hayır; veri üretir (yayında kayıtlar araştırma ekibinin gizli Google E-Tablosuna gider).'], ['Süre', 'Yaklaşık 10–15 dakika: 2 alıştırma + 30 senaryo.']]),
     F('experiment', 'Deney başlangıç ekranı (yayındaki test modu)', ['Test modu bandı: yanıtlar hiçbir yere gönderilmez', 'Oturum bilgisi: 2 + 30, tahmini süre, anonim katılım', 'Sınıf düzeyi seçimi (9–12)', 'Bilgilendirme onayı', 'Alıştırmaya başla']),
     H('Deney süreci baştan sona'),
     S([

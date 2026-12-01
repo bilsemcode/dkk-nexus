@@ -34,7 +34,7 @@ for (const f of files) {
   if (top === 'test-data' && f !== TEST_XLSX) problems.push('izinsiz test-data dosyası: ' + f);
   if (['.js', '.html', '.css', '.svg', '.webmanifest', '.txt'].includes(ext)) {
     const text = fs.readFileSync(path.join(DIR, f), 'utf8');
-    for (const [re, what] of FORBIDDEN) { const m = text.match(re); if (m && !(f.startsWith('assets/fonts/OFL') && what === 'e-posta adresi') && !(LIVE_DENEY && f === 'deney/index.html' && what === 'Google Apps Script adresi')) problems.push(`${what}: ${f} → ${m[0].slice(0, 40)}`); }
+    for (const [re, what] of FORBIDDEN) { const m = text.match(re); if (m && !(f.startsWith('assets/fonts/OFL') && what === 'e-posta adresi') && !(LIVE_DENEY && f === 'deney/index.html' && (what === 'Google Apps Script adresi' || what === 'Apps Script dağıtım kimliği'))) problems.push(`${what}: ${f} → ${m[0].slice(0, 40)}`); }
   }
 }
 // Test Excel'i: depodaki dosyayla birebir aynı ve tüm satırlar sentetik (data_origin = test_fixture)
