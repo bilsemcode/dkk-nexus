@@ -1,0 +1,29 @@
+# Canlı yayın doğrulaması: public https://bilsemcode.github.io/dkk-nexus-web/ adresinde gerçek Chrome ile
+# HTTPS, MIME, service worker kapsamı, önbellek, kurulabilirlik, Excel okuma/yükleme, dosya indirme, tüm modüller ve çevrimdışı çalışma.
+# Yayın deposu yalnızca derlenmiş uygulama dosyalarını içerir (tools/build-site.mjs); kaynak depo private kalır.
+name: Live check
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: 'Yayın adresi', required: false, default: 'https://bilsemcode.github.io/dkk-nexus-web/' }
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live-check.yml', 'tools/e2e/pages_live.e2e.py', 'LIVE_VERSION']
+permissions:
+  contents: read
+jobs:
+  live:
+    name: Canlı adres testi
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m pip install --quiet playwright
+      - name: Yayının hazır olmasını bekle (en çok 10 dk)
+        run: |
+          U="${{ github.event.inputs.url || 'https://bilsemcode.github.io/dkk-nexus-web/' }}"
+          for i in $(seq 1 60); do c=$(curl -s -o /dev/null -w '%{http_code}' "$U"); echo "$i $c"; [ "$c" = 200 ] && break; sleep 10; done
+      - name: HTTPS, PWA, Excel, indirme, modüller, çevrimdışı
+        run: python -I tools/e2e/pages_live.e2e.py "${{ github.event.inputs.url || 'https://bilsemcode.github.io/dkk-nexus-web/' }}"

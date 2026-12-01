@@ -1,11 +1,9 @@
-# DKK NEXUS — GitHub Pages yayını (kullanıcı onayı: 2026-12-01). Depo private kalır; YAYIN ADRESİ HERKESE AÇIKTIR.
+# DKK NEXUS — GitHub Pages yayını (yedek yol). Asıl yayın: public bilsemcode/dkk-nexus-web deposu (yalnızca derlenmiş uygulama; kullanıcı kararı 2026-12-01).
 # Yayına yalnızca uygulama dosyaları ve sentetik test Excel'i girer (tools/build-site.mjs); araştırma verisi, eski sayfalar ve belgeler girmez.
 # Ön koşul: Settings → Pages → Build and deployment → Source: "GitHub Actions" (private depoda GitHub Pro gerekir).
 name: Pages
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:   # yalnızca elle: bu depo private (Pages için Pro gerekir); yayın bilsemcode/dkk-nexus-web üzerinden yapılır
 permissions:
   contents: read
   pages: write
