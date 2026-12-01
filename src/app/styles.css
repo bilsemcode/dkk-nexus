@@ -63,6 +63,12 @@ main[tabindex='-1']:focus { outline: none; } /* atlama bağlantısının program
 .nav-item .tag { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; border: 1.5px dashed #8eaeab; flex: none; }
 .nav-foot { margin-top: auto; padding: 14px 18px 18px; display: grid; gap: 12px; border-top: 1px solid rgba(255, 255, 255, .07); }
 .nav-ver { font-size: .72rem; color: #6f8f8d; }
+.nav-foot .nav-guide { margin: -4px -8px 0; color: #f3d48c; }
+.nav-foot .nav-guide:hover { color: #ffe3a3; }
+.nav-foot .nav-guide[aria-current='page'] { color: #fff; }
+.top .help-link { color: var(--text-3); margin-left: -4px; }
+.top .help-link:hover { color: var(--brand); }
+.top.stage .help-link { color: #9fc0bd; }
 .nav > .nav-close { display: none; }
 
 .main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }

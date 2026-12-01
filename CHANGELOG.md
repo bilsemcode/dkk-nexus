@@ -1,4 +1,8 @@
 # CHANGELOG
+## [1.0.0-rc.2-dev] — 2026-12-01 (Kullanım Kılavuzu)
+- Eklendi: uygulama içi **Kullanım Kılavuzu** (`#/guide`): menüde sürüm bilgisinin altında kitap ikonlu bağlantı; modül başlıklarında **?** yardım bağlantısı; 15 bölüm (hızlı başlangıç 14 adım + test verisiyle keşif, Ana sayfa, Deney [yayında test modu], Araştırma Merkezi, veri sözlüğü + boş şablonlar, Bütünlük, Eşik [23 kavram, iki düzeyli], Davranış, Dinamikler, ReproLab [bağımsız doğrulama adımları], Okul, Vitrin [sunum öncesi kontroller], 29 kavramlık sözlük, çevrimdışı/kurulum, 27 SSS); arama (Türkçe harf duyarsız, vurgulamalı, çevrimdışı), içindekiler, önceki/sonraki, başa dön, yazdırma, TR/EN, mobil/tablet; 25 numaralı ekran görüntüsü (WebP, toplam ~0,9 MB, sentetik test verisiyle).
+- Testler: `tests/guide.test.js` (8), `tools/e2e/guide.e2e.py`; a11y denetimine kılavuz sayfaları; canlı teste kılavuz.
+
 ## [1.0.0-rc.2-dev] — 2026-12-01 (yayın: deney ekranı)
 - Canlı yayında `deney/` 404 veriyordu: deney ekranı yayın paketine test modunda (kayıt gönderilmez) eklendi; çevrimdışı önbelleğe alındı; canlı teste deney kontrolleri eklendi. CI'daki üretim-izolasyon taraması çakışması giderildi.
 

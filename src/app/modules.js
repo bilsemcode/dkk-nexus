@@ -10,4 +10,5 @@ export const MODULES = [
   { id: 'repro', route: 'repro', icon: 'repro', status: 'active', group: 'lab' },
   { id: 'school', route: 'school', icon: 'school', status: 'active', group: 'edu' },
   { id: 'showcase', route: 'showcase', icon: 'showcase', status: 'active', group: 'edu', dark: true },
+  { id: 'guide', route: 'guide', icon: 'guide', status: 'active', group: 'help' }, // menüde gruplarda değil, sürüm bilgisinin altında
 ];

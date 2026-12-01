@@ -23,6 +23,9 @@ Dosya → tarayıcı belleği (`src/app/store.js`) → Worker'larda hesap → ek
 3. **Kabuk** — kenar çubuğu/üst çubuk her yönlendirmede yeniden kurulur; bileşenler `isConnected` ile kendini abonelikten çıkarır.
 4. **PWA** — `sw.js` yalnızca `sw-precache.js` listesindeki aynı-kaynak GET isteklerine karışır; sürüm = dosya içeriklerinin SHA-256 özeti; güncelleme kullanıcı onaylıdır (`docs/CEVRIMDISI.md`).
 
+## Kullanım Kılavuzu modülü
+`src/modules/guide/`: `view.js` (yönlendirme `#/guide/<bölüm>/<blok>`, arama dizini, içindekiler, yazdırma — `beforeprint`/`afterprint` ile tüm bölümler açık hâlde), `content-tr.js` / `content-en.js` (aynı yapı; `tests/guide.test.js` eşliği denetler), `blocks.js`, `shots.js` (üretilmiş işaret konumları), `guide.css`. Ekran görüntüleri `assets/guide/<dil>/*.webp`, `tools/guide-shots.py` ile uygulamanın güncel hâlinden sentetik test verisiyle üretilir. Veri sözlüğü doğrudan `src/core/io/schema.js` FIELDS'tan çizilir. Ağ isteği yoktur; dosyalar önbellek listesindedir (çevrimdışı arama). Modül başlığındaki yardım bağlantısı `main.js`'te tek yerden eklenir; modül kodlarına dokunulmaz.
+
 ## Depo düzeni
 - `src/`, `assets/`, `index.html`, `manifest.webmanifest`, `sw.js`, `sw-precache.js` — uygulama.
 - `tests/` (birim, `node --test`), `tools/e2e/` (gerçek Chrome, Playwright), `verify/` (kalibrasyon, Python referansı, performans sonuçları), `tools/` (sunucu, mock, önbellek üretici).

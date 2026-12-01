@@ -1,5 +1,7 @@
 # DKK NEXUS — Kullanım kılavuzu (araştırmacı için)
 
+> Ayrıntılı, görsel ve aranabilir kılavuz uygulamanın içindedir: sol menüde sürüm numarasının altındaki **Kullanım Kılavuzu** (`#/guide`; her modül başlığındaki **?** düğmesi ilgili bölümü açar). Bu belge kısa özettir.
+
 DKK NEXUS, **sizin yüklediğiniz** deney verisini tarayıcınızda analiz eden bağımsız bir yazılımdır. Veri üretmez, hazır sonuç göstermez. Veriniz tarayıcıdan çıkmaz: hiçbir servise gönderilmez, sayfayı yenilediğinizde bellekten silinir.
 
 ## 1. İlk açılış

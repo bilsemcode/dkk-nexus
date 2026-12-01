@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [home, research, dynamics, threshold, integrity, repro, behavior, school, showcase, pwa, a11y, perf]
+        suite: [home, research, dynamics, threshold, integrity, repro, behavior, school, showcase, guide, pwa, a11y, perf]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

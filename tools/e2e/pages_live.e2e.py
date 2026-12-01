@@ -60,6 +60,11 @@ with sync_playwright() as p:
     check('dosya indirme: Eşik analizi dışa aktarımı', d.value.suggested_filename.endswith('.json'))
     for route, sel in [('integrity', '.igr code.hash'), ('repro', '.rpl-status [data-state=done]'), ('behavior', '.beh-stack'), ('dynamics', '.net-panel canvas'), ('school', '.sl'), ('showcase', '.sh')]:
         pg.goto(URL + '#/' + route); pg.wait_for_selector(sel, timeout=120000, state='attached'); check(f'veriyle açılır: #/{route}', pg.locator(sel).count() > 0)
+    # Kullanım Kılavuzu: menüde sürümün altında, #/guide açılır, görseller image/webp
+    st, ct, _ = head('assets/guide/tr/research.webp'); check('kılavuz görseli: 200 ve image/webp', st == 200 and 'image/webp' in (ct or ''), (st, ct))
+    pg.goto(URL + '#/'); pg.wait_for_selector('.nav-foot .nav-guide'); pg.click('.nav-foot .nav-guide'); pg.wait_for_selector('.gd-paths')
+    check('Kullanım Kılavuzu menüden açılır (#/guide)', pg.url.endswith('#/guide') and pg.locator('.gd-toc-nav a').count() >= 16)
+    pg.goto(URL + '#/guide/threshold'); pg.wait_for_selector('.gsec[data-sec=threshold] .gconcept'); check('kılavuz derin bağlantısı (#/guide/threshold)', pg.locator('.gconcept').count() >= 20)
     # Deney ekranı (test modu): sunucuya/veri tabanına istek yok; akış çalışır; mobil düzen taşmaz
     st, ct, dbody = head('deney/'); dtext = dbody.decode('utf-8', 'replace')
     check('deney/: 200, test bandı var, üretim/mock uç noktası yok', st == 200 and 'data-preview="test"' in dtext and '127.0.0.1' not in dtext and 'script.google' not in dtext and 'supabase.co' not in dtext, (st, ct))
@@ -83,9 +88,13 @@ with sync_playwright() as p:
     try: pg.wait_for_selector('[data-field=offline-chip]', state='visible', timeout=8000); vis = True
     except Exception: vis = False
     check('bağlantı kesilince "Çevrimdışı" rozeti görünür', vis)
-    for route, sel in [('', '.nav-item'), ('research', '.drop, .status'), ('threshold', '.thr h1'), ('dynamics', '.net-panel canvas'), ('school', '.sl, .view h1'), ('showcase', '.sh'), ('@deney/', '#start')]:
+    for route, sel in [('', '.nav-item'), ('research', '.drop, .status'), ('threshold', '.thr h1'), ('dynamics', '.net-panel canvas'), ('school', '.sl, .view h1'), ('showcase', '.sh'), ('guide/threshold', '.gsec .gconcept'), ('@deney/', '#start')]:
         pg.goto('about:blank'); pg.goto(URL + (route[1:] if route.startswith('@') else '#/' + route)); pg.wait_for_selector(sel, timeout=20000)
         check(f'çevrimdışı: {route} açılır', pg.locator(sel).count() > 0)
+    pg.goto('about:blank'); pg.goto(URL + '#/guide'); pg.wait_for_selector('.gd-paths'); pg.fill('#gd-q', 'bootstrap'); pg.wait_for_timeout(300)
+    check('çevrimdışı: Kullanım Kılavuzu araması çalışır', pg.locator('.gd-hits a').count() >= 3)
+    pg.goto('about:blank'); pg.goto(URL + '#/guide/research'); pg.wait_for_selector('.gfig img'); pg.locator('.gfig img').first.scroll_into_view_if_needed(); pg.wait_for_timeout(800)
+    check('çevrimdışı: kılavuz ekran görüntüsü önbellekten', pg.evaluate("(() => { const i = document.querySelector('.gfig img'); return i.complete && i.naturalWidth > 0; })()"))
     ctx.set_offline(False)
     origin = '/'.join(URL.split('/')[:3]); ext = [u for u in reqs if not (u.startswith(origin + '/') or u.startswith('blob:') or u.startswith('data:'))]
     check('dış adrese istek yok', not ext, ext[:5]); check('sayfa hatası yok', not errs, errs[:3])

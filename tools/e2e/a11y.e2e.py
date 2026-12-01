@@ -12,7 +12,7 @@ fails = []; NCHK = [0]
 def check(name, cond, extra=''):
     NCHK[0] += 1; print(('OK   ' if cond else 'FAIL ') + name + (' — ' + str(extra)[:700] if extra and not cond else ''))
     if not cond: fails.append(name)
-ROUTES = ['', 'research', 'dynamics', 'threshold', 'integrity', 'repro', 'behavior', 'school', 'showcase']
+ROUTES = ['', 'research', 'dynamics', 'threshold', 'integrity', 'repro', 'behavior', 'school', 'showcase', 'guide', 'guide/threshold', 'guide/data']
 NAME = {'': 'ana sayfa'}
 def audit(pg, lang='tr'):
     # denetim SON görünümü ölçer: sonlu giriş animasyonları (opaklık geçişi) bitirilir; sonsuz animasyonlara dokunulmaz

@@ -19,6 +19,7 @@ const loaders = {
   school: () => import('../modules/school/view.js'),
   showcase: () => import('../modules/showcase/view.js'),
   dynamics: () => import('../modules/dynamics/view.js'),
+  guide: () => import('../modules/guide/view.js'),
 };
 const root = document.getElementById('root');
 let current = null, navEl, viewHost, titleEl, chipSlot, token = 0;
@@ -44,6 +45,9 @@ function datasetChip() {
     h('span', { class: 'dot' }), h('span', null, h('span', { class: 'lbl-long' }, t('ds.label') + ': '), h('b', null, ds.testMode ? t('ds.test') : ds.name), ' — ' + t('ds.records', { n: ds.rows.length.toLocaleString(getLang() === 'tr' ? 'tr-TR' : 'en-US') })));
 }
 
+// Modül başlığının yanındaki küçük yardım bağlantısı: Kullanım Kılavuzu'nun o modüle ait bölümünü açar
+const helpLink = mod => mod.id === 'guide' ? null : h('a', { class: 'btn icon ghost help-link', href: '#/guide/' + mod.id, title: t('nav.help'), 'aria-label': t('nav.help') + ': ' + t('mod.' + mod.id) }, icon('help', 18));
+
 function buildShell() {
   clear(root);
   const groups = { main: 'nav.main', lab: 'nav.lab', edu: 'nav.edu' };
@@ -56,14 +60,15 @@ function buildShell() {
     h('button', { class: 'btn icon ghost nav-close', 'aria-label': t('nav.close'), onClick: () => navEl.classList.remove('open') }, icon('close', 18)),
     h('a', { class: 'brand', href: '#/' }, logoMark({ size: 38 }), h('span', null, wordmark(), h('span', { class: 'brand-sub' }, t('app.subtitle')))),
     ...Object.entries(groups).map(([g, k]) => h('div', { class: 'nav-group' }, h('div', { class: 'nav-group-label' }, t(k)), ...items(g))),
-    h('div', { class: 'nav-foot' }, pwaWidget(), h('span', { class: 'nav-ver' }, 'v' + VERSION)));
+    h('div', { class: 'nav-foot' }, pwaWidget(), h('span', { class: 'nav-ver' }, 'v' + VERSION),
+      h('a', { class: 'nav-item nav-guide', href: '#/guide', 'aria-current': routeId().id === 'guide' ? 'page' : null, onClick: () => navEl.classList.remove('open') }, icon('guide', 19), h('span', { class: 'lbl' }, t('mod.guide')))));
   titleEl = h('div', { class: 'top-title' });
   chipSlot = h('span', { class: 'chip-slot' });
   const langSeg = h('div', { class: 'seg', role: 'group', 'aria-label': t('lang.label') },
     ...['tr', 'en'].map(l => h('button', { 'aria-pressed': String(getLang() === l), lang: l, onClick: () => setLang(l) }, l.toUpperCase())));
   const top = h('header', { class: ['top', routeId().dark && 'stage'] },
     h('button', { class: 'btn icon ghost menu-btn', 'aria-label': t('nav.open'), onClick: () => navEl.classList.add('open') }, icon('menu', 20)),
-    titleEl, h('div', { class: 'top-spacer' }), offlineChip(), chipSlot, langSeg);
+    titleEl, helpLink(routeId()), h('div', { class: 'top-spacer' }), offlineChip(), chipSlot, langSeg);
   viewHost = h('main', { id: 'main', tabindex: '-1' });
   root.append(h('a', { class: 'skip', href: '#main', onClick: e => { e.preventDefault(); viewHost.focus(); } }, t('nav.skip')), h('div', { class: 'app' }, navEl, h('div', { class: 'main' }, top, viewHost)));
   chipSlot.replaceWith(chipSlot = h('span', { class: 'chip-slot' }, datasetChip()));

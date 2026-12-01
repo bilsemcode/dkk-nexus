@@ -11,7 +11,7 @@ import { autoMap, applyMapping } from '../src/core/io/schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIR = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
 const ALLOWED_TOP = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'sw-precache.js', '.nojekyll', 'src', 'assets', 'test-data', 'deney']);
-const ALLOWED_EXT = new Set(['.html', '.js', '.css', '.svg', '.png', '.woff', '.webmanifest', '.txt', '.xlsx', '']);
+const ALLOWED_EXT = new Set(['.html', '.js', '.css', '.svg', '.png', '.webp', '.woff', '.webmanifest', '.txt', '.xlsx', '']);
 const TEST_XLSX = 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx';
 const FORBIDDEN = [
   [/script\.google(usercontent)?\.com/i, 'Google Apps Script adresi'], [/docs\.google\.com\/spreadsheets/i, 'Google E-Tablo bağlantısı'],
