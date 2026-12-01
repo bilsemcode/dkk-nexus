@@ -1,0 +1,60 @@
+# Kontrollü yayın: private dkk-nexus → public bilsemcode/dkk-nexus-web (yalnızca derlenmiş uygulama).
+# Elle tetiklenir (Actions → Publish web → Run workflow). Adımlar: birim testleri → paket → GÜVENLİK DENETİMİ → yayın deposuna normal push (force yok) → canlı test.
+# Ön koşul (bir kez): dkk-nexus-web'de yazma yetkili bir "Deploy key" ve bu depoda karşılığı olan WEB_DEPLOY_KEY gizli değişkeni (docs/YAYIN.md).
+name: Publish web
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-web
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: Paketle, denetle, yayımla
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m pip install --quiet numpy scipy
+      - name: Birim testleri + önbellek listesi
+        run: node tools/build-precache.js --check && npm test
+      - name: Yayın paketi
+        run: node tools/build-site.mjs _site
+      - name: Güvenlik denetimi (belge, veri, üretim bağlantısı, kimlik, anahtar yok)
+        run: node tools/audit-site.mjs _site
+      - name: Yayın deposuna gönder (force push yok)
+        env:
+          WEB_DEPLOY_KEY: ${{ secrets.WEB_DEPLOY_KEY }}
+        run: |
+          if [ -z "$WEB_DEPLOY_KEY" ]; then echo "::error::WEB_DEPLOY_KEY gizli değişkeni tanımlı değil (docs/YAYIN.md)"; exit 1; fi
+          mkdir -p ~/.ssh && printf '%s\n' "$WEB_DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          git clone --depth 1 git@github.com:bilsemcode/dkk-nexus-web.git web
+          rsync -a --delete --exclude .git _site/ web/
+          cd web
+          git config user.name "dkk-nexus-publish" && git config user.email "dkk-nexus-publish@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          V=$(node -e "const s=require('fs').readFileSync('sw-precache.js','utf8');console.log(JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).version)")
+          git commit -m "Yayın: DKK NEXUS (önbellek sürümü $V)"
+          git push origin HEAD:main
+  live:
+    name: Canlı adres testi
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m pip install --quiet playwright
+      - name: Yeni sürümün yayına çıkmasını bekle
+        run: |
+          V=$(node -e "const s=require('fs').readFileSync('sw-precache.js','utf8');console.log(JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1)).version)")
+          for i in $(seq 1 60); do curl -s https://bilsemcode.github.io/dkk-nexus-web/sw-precache.js | grep -q "$V" && echo "yayında: $V" && break; sleep 10; done
+      - run: python -I tools/e2e/pages_live.e2e.py https://bilsemcode.github.io/dkk-nexus-web/

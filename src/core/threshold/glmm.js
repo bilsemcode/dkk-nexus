@@ -10,7 +10,7 @@ import { chi2sf, normSf2 } from '../stats/linalg.js';
 export const GLMM_VERSION = 'nexus-glmm/1';
 export const GLMM_NQ = 11;
 // Doğrulama durumu (arayüz etiketi): 'python' = bağımsız Python referansıyla eşleşti (birim testi); 'python_lme4' = ek olarak CI'da lme4::glmer ile eşleşti.
-export const GLMM_VALIDATION = 'python_lme4'; // CI 46548789269: lme4 2.1.0, nAGQ=11, 9/9 nicelik (β farkı ≤ 1e-6, log-olabilirlik ≤ 1e-10)
+export const GLMM_VALIDATION = 'python_lme4'; // CI'da lme4 2.1.0, nAGQ=11: 9/9 nicelik (ayrıntı: docs/R_DOGRULAMA.md)
 const LINEAR = k => [1, k], CATEGORICAL = k => [0, 1, 2, 3, 4].map(j => (k === j ? 1 : 0));
 
 export function analyzeGlmm(rows, { nq = GLMM_NQ } = {}) {
