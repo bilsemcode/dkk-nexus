@@ -26,6 +26,7 @@ export function buildPrecache(root = ROOT) {
   const files = [...FILES, ...DIRS.flatMap(d => walk(d, []))].filter(f => fs.existsSync(path.join(root, f))).sort();
   const hash = crypto.createHash('sha256');
   hash.update('sw.js\0'); hash.update(fs.readFileSync(path.join(root, 'sw.js'))); hash.update('\0');
+  const ep = path.join(root, 'deploy/deney-sheets-endpoint.txt'); if (fs.existsSync(ep)) { hash.update('deney-endpoint\0'); hash.update(fs.readFileSync(ep)); hash.update('\0'); } // gerçek kayıt adresi değişince sürüm değişir
   const site = path.join(root, 'tools/build-site.mjs'); if (fs.existsSync(site)) { hash.update('build-site\0'); hash.update(fs.readFileSync(site)); hash.update('\0'); } // yayın dönüşümü (deney önizlemesi) değişince de sürüm değişir // service worker mantığı değişince de sürüm değişir (sw.js listede değildir)
   for (const f of files) { hash.update(f + '\0'); hash.update(fs.readFileSync(path.join(root, f))); hash.update('\0'); }
   const version = hash.digest('hex').slice(0, 12);

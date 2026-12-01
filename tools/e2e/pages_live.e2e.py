@@ -1,7 +1,7 @@
 # Yayın adresinde PWA doğrulaması (gerçek Chrome). Kullanım: python3 -I tools/e2e/pages_live.e2e.py https://<kullanıcı>.github.io/dkk-nexus/
 # Sınanan: HTTPS, sw.js 200 + JavaScript MIME, manifest MIME, alt dizin (base path) uyumu, kayıt kapsamı = yayın kökü, sayfanın SW tarafından
 # denetlenmesi, önbellek = liste, Chrome kurulabilirlik denetimi, çevrimdışı yeniden yükleme ve modüllerin çevrimdışı açılması, dış istek yok;
-# deney ekranı (test modu: kayıt gönderilmez; masaüstü + mobil, akış alıştırmadan ilk senaryoya kadar);
+# deney ekranı (önizleme: kayıt gönderilmez | gerçek kayıt: Apps Script istekleri testte karşılanır, tabloya yazılmaz; masaüstü + mobil, akış alıştırmadan ilk senaryoya kadar);
 # sentetik test Excel'inin sunucudan okunması ve dosya olarak yüklenmesi, şablon/sonuç dosyası indirme, tüm modüllerin veriyle açılması.
 import sys, json, time, os, tempfile
 from urllib.request import urlopen, Request
@@ -67,9 +67,26 @@ with sync_playwright() as p:
     pg.goto(URL + '#/guide/threshold'); pg.wait_for_selector('.gsec[data-sec=threshold] .gconcept'); check('kılavuz derin bağlantısı (#/guide/threshold)', pg.locator('.gconcept').count() >= 20)
     # Deney ekranı (test modu): sunucuya/veri tabanına istek yok; akış çalışır; mobil düzen taşmaz
     st, ct, dbody = head('deney/'); dtext = dbody.decode('utf-8', 'replace')
-    check('deney/: 200, test bandı var, üretim/mock uç noktası yok', st == 200 and 'data-preview="test"' in dtext and '127.0.0.1' not in dtext and 'script.google' not in dtext and 'supabase.co' not in dtext, (st, ct))
+    LIVE = '<meta name="dkk-deney-mode" content="live">' in dtext; SHEETS = 'https://script.google.com/'
+    if LIVE:  # gerçek kayıt kopyası: test bandı yok, yalnızca Apps Script adresi; sağlık denetimi yazma yapmaz
+        import re, urllib.request
+        m = re.search(r'const SHEETS_ENDPOINT="(https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec)"', dtext)
+        check('deney/: 200, gerçek kayıt modu: Apps Script adresi var, test bandı/mock/Supabase yok', st == 200 and m is not None and 'data-preview="test"' not in dtext and '127.0.0.1' not in dtext and 'supabase.co' not in dtext, (st, ct))
+        try:
+            rq = urllib.request.Request(m.group(1), data=b'{"action":"health"}', headers={'Content-Type': 'text/plain;charset=UTF-8'}); hj = json.loads(urllib.request.urlopen(rq, timeout=30).read().decode())
+        except Exception as e: hj = {'error': str(e)[:120]}
+        check('Google Sheets web uygulaması sağlık yanıtı (dkk-sheets-v2; yazma yapılmaz)', hj.get('ok') is True and hj.get('revision') == 'dkk-sheets-v2', hj)
+    else:
+        check('deney/: 200, test bandı var, üretim/mock uç noktası yok', st == 200 and 'data-preview="test"' in dtext and '127.0.0.1' not in dtext and 'script.google' not in dtext and 'supabase.co' not in dtext, (st, ct))
+    def fake_sheets(route):  # canlı testte gerçek tabloya ASLA yazılmaz: Apps Script istekleri tarayıcıda karşılanır
+        try: act = json.loads(route.request.post_data or '{}').get('action', '')
+        except Exception: act = ''
+        body = {'ok': True, 'revision': 'dkk-sheets-v2'} if act == 'health' else {'ok': True, 'code': 'K999', 'token': 'canli-test'} if act.endswith('allocate') else {'ok': True}
+        route.fulfill(status=200, content_type='application/json', body=json.dumps(body))
     def run_deney(page, label):
-        before = len(reqs); page.goto(URL + 'deney/'); page.wait_for_selector('#start.active'); page.wait_for_selector('[data-preview=test]')
+        if LIVE: page.route(SHEETS + '**', fake_sheets)
+        before = len(reqs); page.goto(URL + 'deney/'); page.wait_for_selector('#start.active')
+        if not LIVE: page.wait_for_selector('[data-preview=test]')
         page.select_option('#grade', '9'); page.check('#consent'); page.click('#startBtn')
         for i in range(2):
             page.wait_for_selector('#practice.active #practiceChoices button', timeout=30000); page.locator('#practiceChoices button').first.click(); page.wait_for_timeout(900)
@@ -78,8 +95,8 @@ with sync_playwright() as p:
         check(f'deney ({label}): 5 karar seçeneği birebir aynı görünümde (eşit görsel ağırlık)', len(sig) == 5 and len(set(sig)) == 1, sig)
         page.locator('#choices button').first.click()
         page.wait_for_function("document.querySelector('#progressText').textContent.trim().startsWith('2')", timeout=30000)
-        new = reqs[before:]; bad = [u for u in new if not u.startswith(origin + '/') and not u.startswith('data:') and not u.startswith('blob:')]
-        check(f'deney ({label}): alıştırma → katılımcı kodu → 1. senaryo yanıtlandı (2/30); ağa/sunucuya istek yok', not bad, bad[:3])
+        new = reqs[before:]; bad = [u for u in new if not u.startswith(origin + '/') and not u.startswith('data:') and not u.startswith('blob:') and not (LIVE and u.startswith(SHEETS))]
+        check(f'deney ({label}): alıştırma → katılımcı kodu → 1. senaryo yanıtlandı (2/30); ' + ('Sheets istekleri test içinde karşılandı, gerçek tabloya yazılmadı' if LIVE else 'ağa/sunucuya istek yok'), not bad, bad[:3])
         return page
     origin = '/'.join(URL.split('/')[:3])
     run_deney(pg, 'masaüstü')
@@ -99,8 +116,8 @@ with sync_playwright() as p:
     pg.goto('about:blank'); pg.goto(URL + '#/guide/research'); pg.wait_for_selector('.gfig img'); pg.locator('.gfig img').first.scroll_into_view_if_needed(); pg.wait_for_timeout(800)
     check('çevrimdışı: kılavuz ekran görüntüsü önbellekten', pg.evaluate("(() => { const i = document.querySelector('.gfig img'); return i.complete && i.naturalWidth > 0; })()"))
     ctx.set_offline(False)
-    origin = '/'.join(URL.split('/')[:3]); ext = [u for u in reqs if not (u.startswith(origin + '/') or u.startswith('blob:') or u.startswith('data:'))]
-    check('dış adrese istek yok', not ext, ext[:5]); check('sayfa hatası yok', not errs, errs[:3])
+    origin = '/'.join(URL.split('/')[:3]); ext = [u for u in reqs if not (u.startswith(origin + '/') or u.startswith('blob:') or u.startswith('data:') or (LIVE and u.startswith(SHEETS)))]
+    check('dış adrese istek yok' + (' (deneyin Apps Script istekleri testte karşılandı)' if LIVE else ''), not ext, ext[:5]); check('sayfa hatası yok', not errs, errs[:3])
     b.close()
 print(f'\n{N[0]} denetim, {len(fails)} başarısız'); print('SONUÇ: ' + ('HEPSİ GEÇTİ' if not fails else 'BAŞARISIZ: ' + '; '.join(fails)))
 sys.exit(1 if fails else 0)

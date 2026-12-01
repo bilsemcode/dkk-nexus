@@ -106,7 +106,9 @@ test('ÜRETİM İZOLASYONU: depoda üretim Apps Script / Supabase uç noktası v
   for (const f of walk(ROOT)) {
     if (f === self) continue;
     let t; try { t = fs.readFileSync(f, 'utf8'); } catch { continue; }
-    for (const re of forbidden) if (re.test(t)) hits.push(path.relative(ROOT, f) + ' ~ ' + re);
+    // Tek istisna (kullanıcı onayı 02.12.2026): deploy/deney-sheets-endpoint.txt yalnızca deneyin Apps Script /exec adresini taşıyabilir
+    const approved = path.relative(ROOT, f) === path.join('deploy', 'deney-sheets-endpoint.txt') && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec\s*$/.test(t);
+    for (const re of forbidden) if (re.test(t) && !(approved && String(re) === String(forbidden[0]))) hits.push(path.relative(ROOT, f) + ' ~ ' + re);
   }
   assert.deepEqual(hits, []);
 });

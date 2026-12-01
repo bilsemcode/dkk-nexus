@@ -2,6 +2,8 @@
 // Eski sayfalar, testler, belgeler, doğrulama dosyaları ve araştırma verisi yayına girmez. Kullanım: node tools/build-site.mjs <çıkış>
 // deney/index.html yayına ÖNİZLEME / TEST kopyası olarak girer (kaynak dosya değişmez): uç noktalar kapatılır, istekler tarayıcı içinde
 // karşılanır (hiçbir yanıt ağa, sunucuya ya da veri tabanına gitmez), görünür test bandı eklenir. Senaryolar ve akış aynıdır.
+// İSTİSNA — gerçek kayıt: deploy/deney-sheets-endpoint.txt içinde araştırma ekibinin Apps Script web uygulaması adresi (…/exec) varsa
+// deney yayına GERÇEK KAYIT kopyası olarak girer (liveExperiment): yalnızca o Google Sheets adresine yazar; ?test=1 bağlantısı Test* sekmelerine gider.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,11 +31,28 @@ export function previewExperiment(html) {
   return html.replace('<body>', '<body>\n' + banner).replace('<script>\n// Participant sessions', shim + '<script>\n// Participant sessions');
 }
 
+export const SHEETS_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+export const ENDPOINT_FILE = 'deploy/deney-sheets-endpoint.txt';
+export function readEndpoint(root) { const f = path.join(root, ENDPOINT_FILE); if (!fs.existsSync(f)) return ''; const u = fs.readFileSync(f, 'utf8').trim(); if (!SHEETS_URL_RE.test(u)) throw new Error(ENDPOINT_FILE + ': geçerli bir Apps Script /exec adresi değil'); return u; }
+// Gerçek kayıt kopyası: yalnızca uç noktalar değişir (Supabase yolu kapatılır); senaryolar, akış ve test modu (?test=1) aynıdır.
+export function liveExperiment(html, url) {
+  if (!SHEETS_URL_RE.test(url)) throw new Error('deney gerçek kayıt: geçersiz Apps Script adresi');
+  const swaps = [
+    ['const SHEETS_ENDPOINT="http://127.0.0.1:8787/mock";', `const SHEETS_ENDPOINT="${url}"; // yayın: araştırma ekibinin Google Sheets web uygulaması`],
+    ['const SUPABASE_URL="http://127.0.0.1:8787/mock-supabase";', 'const SUPABASE_URL=""; // yayın: Supabase kullanılmaz'],
+    ['const SUPABASE_KEY="MOCK-NO-KEY";', 'const SUPABASE_KEY="";'],
+  ];
+  for (const [a, b] of swaps) { if (!html.includes(a)) throw new Error('deney gerçek kayıt: beklenen kod bulunamadı → ' + a.slice(0, 60)); html = html.replace(a, b); }
+  if (!html.includes('<head>')) throw new Error('deney gerçek kayıt: <head> bulunamadı');
+  return html.replace('<head>', '<head>\n<meta name="dkk-deney-mode" content="live">');
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pre = buildPrecache(ROOT);
   const files = [...pre.files, 'sw.js', 'sw-precache.js', 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx'];
+  const LIVE = readEndpoint(ROOT);
   fs.rmSync(OUT, { recursive: true, force: true });
-  for (const f of files) { const d = path.join(OUT, f); fs.mkdirSync(path.dirname(d), { recursive: true }); if (f === 'deney/index.html') fs.writeFileSync(d, previewExperiment(fs.readFileSync(path.join(ROOT, f), 'utf8'))); else fs.copyFileSync(path.join(ROOT, f), d); }
+  for (const f of files) { const d = path.join(OUT, f); fs.mkdirSync(path.dirname(d), { recursive: true }); if (f === 'deney/index.html') { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewExperiment(src)); } else fs.copyFileSync(path.join(ROOT, f), d); }
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
-  console.log(`yayın paketi: ${OUT} (${files.length} dosya, sürüm ${pre.version})`);
+  console.log(`yayın paketi: ${OUT} (${files.length} dosya, sürüm ${pre.version}; deney: ${LIVE ? 'GERÇEK KAYIT → Google Sheets' : 'önizleme/test'})`);
 }

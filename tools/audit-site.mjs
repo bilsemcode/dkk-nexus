@@ -13,6 +13,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), D
 const ALLOWED_TOP = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'sw-precache.js', '.nojekyll', 'src', 'assets', 'test-data', 'deney']);
 const ALLOWED_EXT = new Set(['.html', '.js', '.css', '.svg', '.png', '.webp', '.woff', '.webmanifest', '.txt', '.xlsx', '']);
 const TEST_XLSX = 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx';
+// Gerçek kayıt kopyasında (dkk-deney-mode=live) deney/index.html tek bir Apps Script /exec adresi taşıyabilir; biçimi aşağıda ayrıca denetlenir.
+const LIVE_DENEY = (() => { try { return fs.readFileSync(path.join(DIR, 'deney/index.html'), 'utf8').includes('<meta name="dkk-deney-mode" content="live">'); } catch { return false; } })();
 const FORBIDDEN = [
   [/script\.google(usercontent)?\.com/i, 'Google Apps Script adresi'], [/docs\.google\.com\/spreadsheets/i, 'Google E-Tablo bağlantısı'],
   [/drive\.google\.com/i, 'Google Drive bağlantısı'], [/\b1[A-Za-z0-9_-]{32,}\b/, 'Google kimliğine benzeyen dizi'], [/AKfy[0-9A-Za-z_-]{8,}/, 'Apps Script dağıtım kimliği'],
@@ -32,7 +34,7 @@ for (const f of files) {
   if (top === 'test-data' && f !== TEST_XLSX) problems.push('izinsiz test-data dosyası: ' + f);
   if (['.js', '.html', '.css', '.svg', '.webmanifest', '.txt'].includes(ext)) {
     const text = fs.readFileSync(path.join(DIR, f), 'utf8');
-    for (const [re, what] of FORBIDDEN) { const m = text.match(re); if (m && !(f.startsWith('assets/fonts/OFL') && what === 'e-posta adresi')) problems.push(`${what}: ${f} → ${m[0].slice(0, 40)}`); }
+    for (const [re, what] of FORBIDDEN) { const m = text.match(re); if (m && !(f.startsWith('assets/fonts/OFL') && what === 'e-posta adresi') && !(LIVE_DENEY && f === 'deney/index.html' && what === 'Google Apps Script adresi')) problems.push(`${what}: ${f} → ${m[0].slice(0, 40)}`); }
   }
 }
 // Test Excel'i: depodaki dosyayla birebir aynı ve tüm satırlar sentetik (data_origin = test_fixture)
@@ -45,7 +47,10 @@ if (files.includes(TEST_XLSX)) {
   if (!res.valid.length || bad) problems.push(`test Excel'inde sentetik olmayan/geçersiz satır: ${bad}`);
 }
 // Deney önizlemesi: sunucu adresi yok, test bandı ve istek karşılayıcı var
-if (files.includes('deney/index.html')) { const d = fs.readFileSync(path.join(DIR, 'deney/index.html'), 'utf8'); if (!d.includes('data-preview="test"') || !d.includes('kayit-gonderilmez.invalid') || /const SHEETS_ENDPOINT="[^"]+"/.test(d)) problems.push('deney önizlemesi test modunda değil'); }
+if (files.includes('deney/index.html')) { const d = fs.readFileSync(path.join(DIR, 'deney/index.html'), 'utf8');
+  if (d.includes('<meta name="dkk-deney-mode" content="live">')) { // gerçek kayıt: yalnızca tek bir Apps Script /exec adresi; Supabase/mock yok, test bandı yok
+    const m = d.match(/const SHEETS_ENDPOINT="([^"]*)"/); if (!m || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(m[1]) || !/const SUPABASE_URL="";/.test(d) || d.includes('data-preview="test"') || /supabase\.co/i.test(d)) problems.push('deney gerçek kayıt kopyası beklenen biçimde değil');
+  } else if (!d.includes('data-preview="test"') || !d.includes('kayit-gonderilmez.invalid') || /const SHEETS_ENDPOINT="[^"]+"/.test(d)) problems.push('deney önizlemesi test modunda değil'); }
 for (const must of ['index.html', 'sw.js', 'sw-precache.js', 'manifest.webmanifest', 'deney/index.html']) if (!files.includes(must)) problems.push('eksik zorunlu dosya: ' + must);
 if (problems.length) { console.error('YAYIN PAKETİ DENETİMİ BAŞARISIZ:\n - ' + problems.join('\n - ')); process.exit(1); }
 console.log(`yayın paketi denetimi geçti: ${files.length} dosya; belge/araştırma verisi/üretim bağlantısı/kimlik/anahtar yok; test Excel'i yalnızca sentetik satır.`);
