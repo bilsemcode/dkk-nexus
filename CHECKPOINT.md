@@ -1,4 +1,14 @@
-# CHECKPOINT (2026-12-01 — hedefli UI/UX turu + PWA önizleme uyarısı + GitHub Pages)
+# CHECKPOINT (2026-12-01 06:1x — yayın: ayrı public depo; KULLANICI ADIMI BEKLENİYOR)
+
+## Durum
+- Kullanıcı kararı (06:02): **ana `dkk-nexus` PRIVATE kalır**, geçmiş değiştirilmez/force push yok; yayın **public `bilsemcode/dkk-nexus-web`** üzerinden, yalnızca derlenmiş uygulama.
+- ⚠️ **06:1x itibarıyla `dkk-nexus` GitHub API'de `visibility: public`.** Oturum depo ayarını değiştiremiyor (proxy: "Repository settings writes are not permitted"). Kullanıcıya acil bildirildi: Settings → General → Danger Zone → Make private. Geçmişte rapor taslağı değerlendirmesi (`docs/BILIMSEL_DENETIM.md`) ve eski paneldeki üretim E-Tablo kimliği var; anahtar/kişisel veri/katılımcı verisi taramada YOK (442 blob, tüm geçmiş).
+- `dkk-nexus-web` oturumdan erişilemiyor (Claude GitHub uygulamasına depo izni gerekli). İzin gelince: `node tools/build-site.mjs` → `node tools/audit-site.mjs` → klonla, kopyala, tek commit, normal push → kullanıcı Pages'i (Deploy from branch main/root) açar → `Actions → Live check` (canlı adres, sandbox github.io'ya erişemez).
+- Hazır: `tools/audit-site.mjs` (yayın paketi güvenlik denetimi; sahte sızıntıyla sınandı), `.github/workflows/publish-web.yml` (elle; test → paket → denetim → deploy key ile push → canlı test; WEB_DEPLOY_KEY gizli değişkeni gerekir), `.github/workflows/live-check.yml`, `tools/e2e/pages_live.e2e.py` (HTTPS/MIME/SW/önbellek/kurulabilirlik/Excel okuma+yükleme/indirme/tüm modüller/çevrimdışı; yerel alt dizinde 29/30, yalnız HTTPS yerelde yok), `docs/YAYIN.md`.
+- Araştırma Merkezi "2 bayrak" tutarlılığı düzeltildi: alt satır artık "1 hata · 0 uyarı · 1 inceleme" (toplam = bayrak); e2e toplamı denetliyor.
+- Özel depodaki `pages.yml` yalnızca elle (her push'ta düşmesin).
+
+# (önceki)
 
 ## Durum
 Kullanıcı (04:56) ekran değerlendirmesine göre hedefli UI/UX; (05:05) önizlemedeki service worker 403 hatası. Algoritmalar, istatistik motorları, veri yönetimi DEĞİŞMEDİ (Vitrin modeline yalnızca isteğe bağlı yerleşim parametresi eklendi; varsayılan önceki davranış, birim testli).
