@@ -1,7 +1,7 @@
 # TEST_STATUS (2026-12-01, on üçüncü bölüm — GLMM, R/lme4, CI)
 Birim: `npm test` → **190 test, 190 geçti** (+7 GLMM: Gauss–Hermite momentleri, sıra bağımsızlığı, bilinen parametreyi geri bulma, LRT, az veri, Laplace/AGQ, bağımsız Python referansı).
 Tarayıcı e2e (yerel Chrome): ayrıntı CHECKPOINT; Eşik 86 (+3 GLMM kartı, Python referansıyla), ReproLab 101 (+GLMM paket dosyaları). Performans 54 ölçüm geçti.
-**CI (GitHub Actions, `.github/workflows/ci.yml`):** birim + precache; **R doğrulaması: `verify_threshold.R` 62/62 (R 4.6.2), GLMM `lme4::glmer` nAGQ=11 9/9 (lme4 2.1.0)** — yalnızca sentetik test Excel'i; 12 e2e paketi matris (ilk koşuda 4 paket CI zamanlamasında düştü → test tarafı düzeltildi; sonuç bir sonraki koşuda).
+**CI (GitHub Actions, `.github/workflows/ci.yml`):** birim + precache; **R doğrulaması: `verify_threshold.R` 62/62 (R 4.6.2), GLMM `lme4::glmer` nAGQ=11 9/9 (lme4 2.1.0)** — yalnızca sentetik test Excel'i; 12 e2e paketi matris (ilk koşuda 4 paket CI zamanlamasında düştü → test tarafı düzeltildi; **run 46553391118: 14/14 iş yeşil**).
 ### ÇalıştırılMAMIŞ / eksik
 Gerçek veride R/lme4 karşılaştırması (proje ekibi), küçük-örneklem düzeltmeleri, Safari/Firefox/iOS, ekran okuyucu, gerçek cihaz performansı.
 

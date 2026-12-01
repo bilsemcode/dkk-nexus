@@ -8,7 +8,7 @@
 - **Arayüz düzeltmeleri (ekran incelemesi):** ReproLab'da donmuş ikinci ilerleme iletisi; Bütünlük tablosunda sayı başlıkları; SchoolLab kural kutusu stili; GLMM uyum notu; mobilde dil düğmesinin EN yarısı kesiliyordu; mobilde Dinamikler ağı ayarların altındaydı (artık önce ağ; DOM sırası değişmedi → odak sırası görsel sıradan farklı, ERISILEBILIRLIK'te not).
 - **Jüri belgeleri:** `docs/juri/SUNUM_10_DAKIKA.md`, `DEMO_90_SANIYE.md`, `OGRENCI_ALGORITMA_REHBERI.md`, `JURI_SORU_CEVAP.md` (48 soru; `[Ekip doldurur]` yerleri öğrenci katkısı/etik/gerçekleşen sayılar — uydurulmadı).
 - Ekran görüntüleri (2×, test Excel'i): `/home/claude/shots/` (depoya girmez; kullanıcıya gönderildi).
-- Birim **190/190**. e2e: son yerel tam koşu + CI sonuçları TEST_STATUS'ta.
+- Birim **190/190**. Yerel e2e: Ana sayfa 21 · Araştırma 56 · Dinamikler 20 · Eşik 86 · Bütünlük 60 · ReproLab 101 · Davranış 197 · Okul 104 · Vitrin 113 · PWA 58 · Erişilebilirlik 135 · Performans 54 — hepsi 0 başarısız. **CI run 46553391118: 14/14 iş yeşil** (R: 62/62 + lme4 9/9).
 - Açık: gerçek veride R karşılaştırması (ekip), v1.0.0 etiketi (kapı maddeleri), rc.1 etiketi push 403.
 
 # (önceki)
