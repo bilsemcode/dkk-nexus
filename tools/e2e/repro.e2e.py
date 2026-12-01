@@ -195,7 +195,8 @@ with sync_playwright() as p:
     check('jackknife: SE bağımsız (4 ondalık)', close(nums(tl[2])[0], jk_se, 0.00006), (tl[2], jk_se)); check('jackknife: sonuç türünü değiştiren katılımcı sayısı bağımsız', int(nums(tl[3])[0]) == len(flips), (tl[3], len(flips)))
     check('jackknife: "hiçbir tekil çıkarma sonuç türünü değiştirmedi"', ('Hiçbir tekil çıkarma' in pg.inner_text('[data-field=jk-flips]')) == (len(flips) == 0))
     top = sorted(deltas, key=lambda x: -abs(x[1]))[:5]; ui_top = [(r.get_attribute('data-code'), fnum(r.locator('td').nth(1).inner_text())) for r in pg.locator('tr[data-code]').all()]
-    check('jackknife: en çok etkileyen 5 katılımcı (kod ve eğim değişimi) bağımsız', [c for c, _ in ui_top] == [c for c, _, _ in top] and all(close(a[1], b[1], 0.00006) for a, b in zip(ui_top, top)), (ui_top, [(c, round(d, 4)) for c, d, _ in top]))
+    dmap = {c: d for c, d, _ in deltas}; tol = 1e-9  # mutlak etkisi (kayan nokta düzeyinde) eşit katılımcıların sırası iki uygulamada farklı olabilir: eşitlik kabul edilir
+    check('jackknife: en çok etkileyen 5 katılımcı (kod ve eğim değişimi) bağımsız', len(ui_top) == 5 and all(c in dmap and close(v, dmap[c], 0.00006) for c, v in ui_top) and sorted(round(abs(dmap[c]), 7) for c, _ in ui_top) == sorted(round(abs(d), 7) for _, d, _ in top) and all(abs(dmap[a[0]]) >= abs(dmap[b[0]]) - tol for a, b in zip(ui_top, ui_top[1:])), (ui_top, [(c, round(d, 4)) for c, d, _ in top]))
     check('jackknife: kodların silme önerisi olmadığı yazılı', 'silme ya da dışlama önerisi değildir' in pg.inner_text('section[aria-labelledby=rpl-jk]'))
 
     # 9) bölünmüş-yarı (bağımsız, birebir RNG)
