@@ -1,4 +1,13 @@
-# CHECKPOINT (2026-12-01 06:1x — yayın: ayrı public depo; KULLANICI ADIMI BEKLENİYOR)
+# CHECKPOINT (2026-12-01 — CANLI YAYIN: https://bilsemcode.github.io/dkk-nexus/)
+
+## Durum
+- Kullanıcı kararı (06:08): `dkk-nexus` **public kalır** (geçmişteki bilimsel denetim belgesinin görünürlüğü kabul edildi); ayrı yayın deposundan vazgeçildi; geçmiş değiştirilmez, force push yok.
+- **Canlı:** https://bilsemcode.github.io/dkk-nexus/ — Pages run 46566355251: paket → güvenlik denetimi (`tools/audit-site.mjs`) → yayın → canlı test **30/30** (HTTPS, SW/modül/manifest MIME, alt dizin, SW kapsamı = kök, SW denetimi, önbellek 105/105, Chrome kurulabilirliği, test Excel'i yayından okuma + dosya yükleme, sonuç ve Eşik indirme, tüm modüller veriyle, çevrimdışı rozet + 6 rota çevrimdışı, dış istek yok, sayfa hatası yok).
+- Her `main` push'u yeniden yayımlar ve canlı testi koşar; elle: `Actions → Live check`.
+- `publish-web.yml` kaldırıldı (ayrı depo yok). Yayın paketinde yalnızca uygulama dosyaları + sentetik test Excel'i; depo public olduğu için kaynak/belgeler GitHub'da görünür.
+- Not: 20 dk sonrasına kurulmuş eski hatırlatma (dkk-nexus-web erişimi) silinemedi (izin reddi); tetiklenirse yok sayılacak — artık geçersiz.
+
+# (önceki)
 
 ## Durum
 - Kullanıcı kararı (06:02): **ana `dkk-nexus` PRIVATE kalır**, geçmiş değiştirilmez/force push yok; yayın **public `bilsemcode/dkk-nexus-web`** üzerinden, yalnızca derlenmiş uygulama.

@@ -5,6 +5,8 @@ Hesaplamalı Sosyoloji Araştırma Laboratuvarı · *Dijital sessizlikten kolekt
 
 **Durum: `1.0.0-rc.1` (aday sürüm).** Kararlı `v1.0.0` henüz yok; kapanmayan maddeler `docs/SURUM_KONTROL_LISTESI.md` içindedir (GLMM ve R/lme4 doğrulaması CI'da yalnızca sentetik test verisiyle yapıldı; gerçek veride R karşılaştırması ekibin işidir). CI: GitHub Actions (birim + R doğrulaması + 12 tarayıcı paketi).
 
+**Canlı adres:** https://bilsemcode.github.io/dkk-nexus/ (çevrimdışı kurulabilir PWA; yayın ve doğrulama: `docs/YAYIN.md`).
+
 ## Modüller
 | Modül | Ne yapar |
 |---|---|
