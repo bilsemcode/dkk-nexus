@@ -319,3 +319,8 @@ Lojistik katsayılar + dağılım fonksiyonları: bağımsız Python (scipy) ile
 
 ## Bekleyen izinler/onaylar
 GitHub repo oluşturma/erişim; üretim bağlantısı yok (istenmedi); protokol/materyal değişikliği yok.
+
+## 02.12.2026 — Deney yayında gerçek kayıt (Google Sheets)
+- Kullanıcı onayıyla deney/ yayında araştırma ekibinin gizli Google E-Tablosuna yazar (`deploy/deney-sheets-endpoint.txt`, arka uç `apps-script/Code.gs`, setup + testSheets kullanıcı tarafından BAŞARILI çalıştırıldı).
+- `?test=1` → yalnızca Test* sekmeleri (araştırmacı anahtarı gerekir). Canlı testler Apps Script isteklerini tarayıcıda karşılar; gerçek tabloya yazmaz. Sağlık yanıtı dkk-sheets-v2 doğrulandı.
+- Adres dosyası silinirse yayın otomatik olarak önizleme/test kopyasına döner.
