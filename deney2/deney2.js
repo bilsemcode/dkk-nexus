@@ -89,6 +89,35 @@
   mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
   sync(); ['messages', 'practiceMessages'].forEach(id => $(id) && decorate($(id)));
 
+  // Sabit yerleşim: sohbet alanı ve karar kartları 30 senaryonun EN UZUNUNA göre tek bir yüksekliğe sabitlenir; böylece kartlar
+  // senaryodan senaryoya yukarı-aşağı kaymaz. Ölçüm ekran dışı bir kopyada, deneyin verisi yalnızca okunarak yapılır (senaryo
+  // açılırken ek iş yok; süre ölçümü etkilenmez). Genişlik değişince (döndürme/yeniden boyutlandırma) yeniden hesaplanır.
+  const msgHtml = list => list.map(([w, t]) => '<div class="msg"><div class="who">' + esc(w) + '</div>' + esc(t) + '</div>').join('');
+  const esc = v => String(v).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+  let lastW = 0;
+  function stabilize() {
+    let S, R, C, G; try { S = scenarios; R = reactionSets; C = choiceBase; G = commentOwnerGenitive; } catch { return; } // eslint-disable-line no-undef
+    const cs = getComputedStyle(shell), w = Math.round(shell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    if (!w || w === lastW) return; lastW = w;
+    const probe = document.createElement('div'); probe.className = 'card study'; probe.setAttribute('aria-hidden', 'true'); probe.inert = true;
+    probe.style.cssText = `display:block;position:absolute;left:-99999px;top:0;visibility:hidden;width:${w}px`;
+    probe.innerHTML = '<div class="studygrid"><div class="chat"><div class="chathead"><b>Grup</b><span>Grup konuşması</span></div><div class="messages"></div></div><div class="decision"><div class="choices"></div></div></div>';
+    body.appendChild(probe);
+    const pm = probe.querySelector('.messages'), pc = probe.querySelector('.choices'); let mh = 0, ch = 0;
+    for (const sc of S) {
+      const set = R[sc.id] || { defend: [], neutral: [] };
+      const peers = [0, 1, 2, 3].map(i => { const d = set.defend[i] || '', n = set.neutral[i] || ''; return ['Ali', d.length > n.length ? d : n]; });
+      pm.innerHTML = msgHtml([...sc.pre, sc.aggr, ...peers]); decorate(pm); mh = Math.max(mh, pm.offsetHeight);
+      const owner = G(sc.aggr[0]);
+      pc.innerHTML = C.map(c => '<div class="choice">' + esc(c.label.replace('{yorumSahibi}', owner)) + '</div>').join('');
+      pc.querySelectorAll('.choice').forEach(x => { ch = Math.max(ch, x.offsetHeight); });
+    }
+    probe.remove();
+    body.style.setProperty('--d2-mh', mh + 'px'); body.style.setProperty('--d2-ch', ch + 'px');
+  }
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(stabilize, 120); });
+  stabilize(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastW = 0; stabilize(); });
+
   // Gösterim modunda karar süresi: deneyin kendi başlangıç zamanını (state.scenarioStartedAt) yalnızca okur; geri sayım ve uyarı yok
   if (DEMO) {
     const box = foot.querySelector('.d2-time'), tv = foot.querySelector('.d2-tv'); let frozen = null;

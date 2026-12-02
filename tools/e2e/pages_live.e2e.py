@@ -116,7 +116,10 @@ with sync_playwright() as p:
         sig = p2.evaluate("[...document.querySelectorAll('#choices button')].map(b => { const c = getComputedStyle(b); return [c.backgroundColor, c.borderColor, c.borderTopColor, c.color, c.fontSize, c.fontWeight, c.borderRadius, c.boxShadow, b.offsetWidth, b.offsetHeight].join('|'); })")
         bub = p2.evaluate("new Set([...document.querySelectorAll('#messages .d2-text')].map(e => { const c = getComputedStyle(e); return c.backgroundColor + c.color + c.fontWeight; })).size")
         check(f'deney2 ({lab}): 5 kart birebir aynı, bütün mesaj balonları aynı, aşama göstergesi 30 senaryoda', len(sig) == 5 and len(set(sig)) == 1 and bub == 1 and p2.locator('.d2-step.is-active[data-k="3"]').count() == 1, (sig[:1], bub))
+        top = "Math.round(document.querySelector('#choices').getBoundingClientRect().top + scrollY)"; tops = [p2.evaluate(top)]
         p2.locator('#choices button').first.click(); p2.wait_for_function("document.querySelector('#progressText').textContent.trim().startsWith('2')", timeout=30000)
+        for k in (3, 4): p2.wait_for_selector('#choices button:not([disabled])'); tops.append(p2.evaluate(top)); p2.locator('#choices button').nth(k).click(); p2.wait_for_function(f"document.querySelector('#progressText').textContent.trim().startsWith('{k}')", timeout=30000)
+        tops.append(p2.evaluate(top)); check(f'deney2 ({lab}): kartlar senaryodan senaryoya kaymaz (sabit konum)', len(set(tops)) == 1, tops)
         ov2 = p2.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
         bad2 = [u for u in r2 if not u.startswith(origin + '/') and not u.startswith('data:') and not u.startswith('blob:')]
         check(f'deney2 ({lab}): alıştırma → kod → 1. senaryo yanıtlandı; ağa/sunucuya istek yok; yatay taşma yok', not bad2 and ov2 <= 1, (bad2[:3], ov2)); c2.close()
