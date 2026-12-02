@@ -140,7 +140,7 @@ with sync_playwright() as p:
     # 9) güncelleme akışı — geçici kopya sunucuda (8091)
     tmp = tempfile.mkdtemp(prefix='pwa-e2e-'); app = os.path.join(tmp, 'app'); os.makedirs(os.path.join(app, 'tools'))
     for f in ['index.html', 'manifest.webmanifest', 'sw.js', 'sw-precache.js', 'package.json']: shutil.copy(os.path.join(ROOT, f), app)
-    for d in ['src', 'assets', 'deney']: shutil.copytree(os.path.join(ROOT, d), os.path.join(app, d))
+    for d in ['src', 'assets', 'deney', 'deney2']: shutil.copytree(os.path.join(ROOT, d), os.path.join(app, d))
     for f in ['serve.js', 'build-precache.js']: shutil.copy(os.path.join(ROOT, 'tools', f), os.path.join(app, 'tools'))
     srv = subprocess.Popen(['node', os.path.join(app, 'tools', 'serve.js'), '8091'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1.2)
     def bump(tag):
