@@ -25,7 +25,7 @@ test('önbellek listesi: uygulama kabuğu var; eski sayfalar, test verisi, belge
     assert.ok(SET.has(f), f + ' listede yok');
   for (const m of ['home', 'research', 'threshold', 'integrity', 'repro', 'behavior', 'school', 'showcase', 'dynamics']) assert.ok(SET.has(`src/modules/${m}/view.js`), m + ' görünümü listede yok');
   for (const w of ['research/worker.js', 'repro/worker.js', 'dynamics/worker.js']) assert.ok(SET.has('src/modules/' + w), w);
-  const bad = files.filter(f => !/^(src|assets)\//.test(f) && !['index.html', 'manifest.webmanifest', 'deney/index.html'].includes(f));
+  const bad = files.filter(f => !/^(src|assets)\//.test(f) && !['index.html', 'manifest.webmanifest', 'deney/index.html', 'deney2/index.html', 'deney2/deney2.css', 'deney2/deney2.js'].includes(f));
   assert.deepEqual(bad, [], 'listede beklenmeyen dosya');
   assert.ok(!files.some(f => /test-data|fixtures|\.xlsx$/i.test(f)), 'önbellekte test verisi/veri dosyası yok');
   for (const f of files) assert.ok(exists(f), f + ' diskte yok');

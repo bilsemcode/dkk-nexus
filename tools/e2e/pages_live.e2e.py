@@ -103,12 +103,29 @@ with sync_playwright() as p:
     mctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); mp = mctx.new_page(); mctx.on('request', lambda r: reqs.append(r.url)); mp.on('pageerror', lambda e: errs.append('deney-mobil: ' + str(e)))
     run_deney(mp, 'mobil 390 px')
     ov = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); check(f'deney mobil: yatay taşma yok ({ov})', ov <= 1, ov); mctx.close()
+    # Deney 2 (alternatif arayüz): her zaman test modu; aynı akış; eşit görsel ağırlık; ağa istek yok
+    st2, _, d2b = head('deney2/'); d2t = d2b.decode('utf-8', 'replace')
+    check('deney2/: 200, test bandı var, sunucu adresi yok, ayrı yerel kuyruk', st2 == 200 and 'data-preview="test"' in d2t and 'script.google' not in d2t and '127.0.0.1' not in d2t and 'dkk_d2_preview_pending' in d2t)
+    for vw, lab in [((1440, 900), 'masaüstü'), ((390, 844), 'mobil 390 px')]:
+        c2 = b.new_context(viewport={'width': vw[0], 'height': vw[1]}); p2 = c2.new_page(); r2 = []; c2.on('request', lambda r: r2.append(r.url)); p2.on('pageerror', lambda e: errs.append('deney2: ' + str(e)))
+        p2.goto(URL + 'deney2/'); p2.wait_for_selector('#start.active'); p2.wait_for_selector('.d2-hero'); p2.wait_for_selector('[data-preview=test]')
+        p2.select_option('#grade', '9'); p2.check('#consent'); p2.click('#startBtn')
+        for i in range(2):
+            p2.wait_for_selector('#practice.active #practiceChoices button:not([disabled])', timeout=30000); p2.locator('#practiceChoices button').first.click(); p2.wait_for_timeout(900)
+        p2.wait_for_selector('#study.active #choices button', timeout=45000); p2.wait_for_timeout(300)
+        sig = p2.evaluate("[...document.querySelectorAll('#choices button')].map(b => { const c = getComputedStyle(b); return [c.backgroundColor, c.borderColor, c.borderTopColor, c.color, c.fontSize, c.fontWeight, c.borderRadius, c.boxShadow, b.offsetWidth, b.offsetHeight].join('|'); })")
+        bub = p2.evaluate("new Set([...document.querySelectorAll('#messages .d2-text')].map(e => { const c = getComputedStyle(e); return c.backgroundColor + c.color + c.fontWeight; })).size")
+        check(f'deney2 ({lab}): 5 kart birebir aynı, bütün mesaj balonları aynı, aşama göstergesi 30 senaryoda', len(sig) == 5 and len(set(sig)) == 1 and bub == 1 and p2.locator('.d2-step.is-active[data-k="3"]').count() == 1, (sig[:1], bub))
+        p2.locator('#choices button').first.click(); p2.wait_for_function("document.querySelector('#progressText').textContent.trim().startsWith('2')", timeout=30000)
+        ov2 = p2.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        bad2 = [u for u in r2 if not u.startswith(origin + '/') and not u.startswith('data:') and not u.startswith('blob:')]
+        check(f'deney2 ({lab}): alıştırma → kod → 1. senaryo yanıtlandı; ağa/sunucuya istek yok; yatay taşma yok', not bad2 and ov2 <= 1, (bad2[:3], ov2)); c2.close()
     pg.goto(URL); pg.wait_for_selector('.pwa[data-pwa=ready]', timeout=30000)
     ctx.set_offline(True)
     try: pg.wait_for_selector('[data-field=offline-chip]', state='visible', timeout=8000); vis = True
     except Exception: vis = False
     check('bağlantı kesilince "Çevrimdışı" rozeti görünür', vis)
-    for route, sel in [('', '.nav-item'), ('research', '.drop, .status'), ('threshold', '.thr h1'), ('dynamics', '.net-panel canvas'), ('school', '.sl, .view h1'), ('showcase', '.sh'), ('guide/threshold', '.gsec .gconcept'), ('@deney/', '#start')]:
+    for route, sel in [('', '.nav-item'), ('research', '.drop, .status'), ('threshold', '.thr h1'), ('dynamics', '.net-panel canvas'), ('school', '.sl, .view h1'), ('showcase', '.sh'), ('guide/threshold', '.gsec .gconcept'), ('@deney/', '#start'), ('@deney2/', '.d2-hero')]:
         pg.goto('about:blank'); pg.goto(URL + (route[1:] if route.startswith('@') else '#/' + route)); pg.wait_for_selector(sel, timeout=20000)
         check(f'çevrimdışı: {route} açılır', pg.locator(sel).count() > 0)
     pg.goto('about:blank'); pg.goto(URL + '#/guide'); pg.wait_for_selector('.gd-paths'); pg.fill('#gd-q', 'bootstrap'); pg.wait_for_timeout(300)

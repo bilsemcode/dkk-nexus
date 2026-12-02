@@ -2,6 +2,7 @@
 // Eski sayfalar, testler, belgeler, doğrulama dosyaları ve araştırma verisi yayına girmez. Kullanım: node tools/build-site.mjs <çıkış>
 // deney/index.html yayına ÖNİZLEME / TEST kopyası olarak girer (kaynak dosya değişmez): uç noktalar kapatılır, istekler tarayıcı içinde
 // karşılanır (hiçbir yanıt ağa, sunucuya ya da veri tabanına gitmez), görünür test bandı eklenir. Senaryolar ve akış aynıdır.
+// deney2/ (alternatif arayüz) her zaman önizleme/test kopyasıdır (previewDeney2).
 // İSTİSNA — gerçek kayıt: deploy/deney-sheets-endpoint.txt içinde araştırma ekibinin Apps Script web uygulaması adresi (…/exec) varsa
 // deney yayına GERÇEK KAYIT kopyası olarak girer (liveExperiment): yalnızca o Google Sheets adresine yazar; ?test=1 bağlantısı Test* sekmelerine gider.
 import fs from 'node:fs';
@@ -31,6 +32,15 @@ export function previewExperiment(html) {
   return html.replace('<body>', '<body>\n' + banner).replace('<script>\n// Participant sessions', shim + '<script>\n// Participant sessions');
 }
 
+// Deney 2 (alternatif arayüz, inceleme aşamasında): HER ZAMAN önizleme/test kopyası — gerçek tabloya yazmaz. Yerel bekleyen kayıt anahtarları
+// deney/'den ayrılır; böylece aynı cihazda iki ekran açılsa bile kuyruklar karışmaz.
+export function previewDeney2(html) {
+  let out = previewExperiment(html);
+  for (const [a, b] of [['const QUEUE_KEY="dkk_v1_main_pending";', 'const QUEUE_KEY="dkk_d2_preview_pending";'], ['const META_QUEUE_KEY="dkk_v1_main_meta_pending";', 'const META_QUEUE_KEY="dkk_d2_preview_meta_pending";']]) {
+    if (!out.includes(a)) throw new Error('deney2 önizlemesi: beklenen kod bulunamadı → ' + a); out = out.replace(a, b);
+  }
+  return out;
+}
 export const SHEETS_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 export const ENDPOINT_FILE = 'deploy/deney-sheets-endpoint.txt';
 export function readEndpoint(root) { const f = path.join(root, ENDPOINT_FILE); if (!fs.existsSync(f)) return ''; const u = fs.readFileSync(f, 'utf8').trim(); if (!SHEETS_URL_RE.test(u)) throw new Error(ENDPOINT_FILE + ': geçerli bir Apps Script /exec adresi değil'); return u; }
@@ -52,7 +62,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = [...pre.files, 'sw.js', 'sw-precache.js', 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx'];
   const LIVE = readEndpoint(ROOT);
   fs.rmSync(OUT, { recursive: true, force: true });
-  for (const f of files) { const d = path.join(OUT, f); fs.mkdirSync(path.dirname(d), { recursive: true }); if (f === 'deney/index.html') { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewExperiment(src)); } else fs.copyFileSync(path.join(ROOT, f), d); }
+  for (const f of files) { const d = path.join(OUT, f); fs.mkdirSync(path.dirname(d), { recursive: true }); if (f === 'deney/index.html') { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewExperiment(src)); }
+    else if (f === 'deney2/index.html') fs.writeFileSync(d, previewDeney2(fs.readFileSync(path.join(ROOT, f), 'utf8'))); else fs.copyFileSync(path.join(ROOT, f), d); }
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
   console.log(`yayın paketi: ${OUT} (${files.length} dosya, sürüm ${pre.version}; deney: ${LIVE ? 'GERÇEK KAYIT → Google Sheets' : 'önizleme/test'})`);
 }

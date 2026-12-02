@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..');
 const DIRS = ['src', 'assets'];
-const FILES = ['index.html', 'manifest.webmanifest', 'deney/index.html']; // deney: katılımcı ekranı (yayında önizleme/test kopyası, tools/build-site.mjs)
+const FILES = ['index.html', 'manifest.webmanifest', 'deney/index.html', 'deney2/index.html', 'deney2/deney2.css', 'deney2/deney2.js']; // deney: katılımcı ekranı (yayında önizleme/test kopyası, tools/build-site.mjs)
 export const OUT = 'sw-precache.js';
 
 function walk(dir, out) {

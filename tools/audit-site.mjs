@@ -10,7 +10,7 @@ import { readTabularFile } from '../src/core/io/tabular.js';
 import { autoMap, applyMapping } from '../src/core/io/schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIR = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
-const ALLOWED_TOP = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'sw-precache.js', '.nojekyll', 'src', 'assets', 'test-data', 'deney']);
+const ALLOWED_TOP = new Set(['index.html', 'manifest.webmanifest', 'sw.js', 'sw-precache.js', '.nojekyll', 'src', 'assets', 'test-data', 'deney', 'deney2']);
 const ALLOWED_EXT = new Set(['.html', '.js', '.css', '.svg', '.png', '.webp', '.woff', '.webmanifest', '.txt', '.xlsx', '']);
 const TEST_XLSX = 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx';
 // Gerçek kayıt kopyasında (dkk-deney-mode=live) deney/index.html tek bir Apps Script /exec adresi taşıyabilir; biçimi aşağıda ayrıca denetlenir.
@@ -51,6 +51,8 @@ if (files.includes('deney/index.html')) { const d = fs.readFileSync(path.join(DI
   if (d.includes('<meta name="dkk-deney-mode" content="live">')) { // gerçek kayıt: yalnızca tek bir Apps Script /exec adresi; Supabase/mock yok, test bandı yok
     const m = d.match(/const SHEETS_ENDPOINT="([^"]*)"/); if (!m || !/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(m[1]) || !/const SUPABASE_URL="";/.test(d) || d.includes('data-preview="test"') || /supabase\.co/i.test(d)) problems.push('deney gerçek kayıt kopyası beklenen biçimde değil');
   } else if (!d.includes('data-preview="test"') || !d.includes('kayit-gonderilmez.invalid') || /const SHEETS_ENDPOINT="[^"]+"/.test(d)) problems.push('deney önizlemesi test modunda değil'); }
+// Deney 2: her zaman önizleme/test (sunucu adresi yok, test bandı ve ayrı yerel kuyruk anahtarı var)
+if (files.includes('deney2/index.html')) { const d = fs.readFileSync(path.join(DIR, 'deney2/index.html'), 'utf8'); if (!d.includes('data-preview="test"') || !d.includes('kayit-gonderilmez.invalid') || /const SHEETS_ENDPOINT="[^"]+"/.test(d) || !d.includes('dkk_d2_preview_pending') || d.includes('dkk-deney-mode')) problems.push('deney2 önizleme/test modunda değil'); }
 for (const must of ['index.html', 'sw.js', 'sw-precache.js', 'manifest.webmanifest', 'deney/index.html']) if (!files.includes(must)) problems.push('eksik zorunlu dosya: ' + must);
 if (problems.length) { console.error('YAYIN PAKETİ DENETİMİ BAŞARISIZ:\n - ' + problems.join('\n - ')); process.exit(1); }
 console.log(`yayın paketi denetimi geçti: ${files.length} dosya; belge/araştırma verisi/üretim bağlantısı/kimlik/anahtar yok; test Excel'i yalnızca sentetik satır.`);

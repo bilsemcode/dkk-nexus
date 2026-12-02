@@ -1,7 +1,7 @@
 // Otomatik üretildi: node tools/build-precache.js — elle düzenlemeyin.
 // Sürüm = dosya içeriklerinin SHA-256 özeti (ilk 12 hane); herhangi bir dosya değişince service worker güncellenir.
 self.NEXUS_PRECACHE = {
- "version": "2af2db1bd3f1",
+ "version": "f12161727575",
  "files": [
   "assets/favicon.svg",
   "assets/fonts/OFL-Bitter.txt",
@@ -40,6 +40,9 @@ self.NEXUS_PRECACHE = {
   "assets/icons/maskable.svg",
   "assets/logo.svg",
   "deney/index.html",
+  "deney2/deney2.css",
+  "deney2/deney2.js",
+  "deney2/index.html",
   "index.html",
   "manifest.webmanifest",
   "src/app/i18n.js",
