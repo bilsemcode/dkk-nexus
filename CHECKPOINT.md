@@ -324,3 +324,8 @@ GitHub repo oluşturma/erişim; üretim bağlantısı yok (istenmedi); protokol/
 - Kullanıcı onayıyla deney/ yayında araştırma ekibinin gizli Google E-Tablosuna yazar (`deploy/deney-sheets-endpoint.txt`, arka uç `apps-script/Code.gs`, setup + testSheets kullanıcı tarafından BAŞARILI çalıştırıldı).
 - `?test=1` → yalnızca Test* sekmeleri (araştırmacı anahtarı gerekir). Canlı testler Apps Script isteklerini tarayıcıda karşılar; gerçek tabloya yazmaz. Sağlık yanıtı dkk-sheets-v2 doğrulandı.
 - Adres dosyası silinirse yayın otomatik olarak önizleme/test kopyasına döner.
+
+## 02.12.2026 — Deney 2 alternatif arayüz (/deney2/)
+- `deney2/index.html` = `deney/index.html` + `deney2.css` + `deney2.js` (`node tools/build-deney2.mjs`; tests/deney2.test.js eşitliği ve aynı betiği denetler). /deney/ değişmedi.
+- Yayında her zaman önizleme/test kopyası (gerçek tabloya yazmaz; ayrı yerel kuyruk anahtarı). Süre göstergesi yalnızca gösterim modunda.
+- Ana menüdeki Deney bağlantısı değişmedi. Hangi tasarımın kullanılacağına ekip karar verecek.
