@@ -28,3 +28,11 @@ test('seçenek kartları ve mesaj balonları için öğeye özgü (sıraya/içer
   assert.equal(/\.choice:nth-child\((?!n\))|\.choice:(first|last)-child|\.msg:nth-child|\.msg:(first|last)-child|\.choice:hover[^{]*\{[^}]*(transform|box-shadow:[^;n])/.test(css), false);
   assert.ok(/\.choice:hover,body\.d2 \.choice:focus\{background:var\(--card\);border-color:var\(--line\)/.test(css), 'hover vurgusu nötr');
 });
+test('yayın: deney/ yeni tasarımı ../deney2/ yolundan kullanır; gerçek kayıt kopyası iki adreste aynı motoru ve adresi taşır', async () => {
+  const { liveExperiment } = await import('../tools/build-site.mjs');
+  const URL_OK = 'https://script.google.com/macros/s/TESTONLY_notarealdeployment_1234567890/exec';
+  const main = liveExperiment(makeDeney2(src, '../deney2/'), URL_OK), alt = liveExperiment(d2, URL_OK);
+  assert.ok(main.includes('href="../deney2/deney2.css"') && main.includes('src="../deney2/deney2.js"'));
+  assert.deepEqual(scripts(main), scripts(alt));
+  assert.ok(!main.includes('data-preview="test"') && !alt.includes('data-preview="test"'));
+});

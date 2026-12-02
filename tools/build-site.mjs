@@ -2,13 +2,15 @@
 // Eski sayfalar, testler, belgeler, doğrulama dosyaları ve araştırma verisi yayına girmez. Kullanım: node tools/build-site.mjs <çıkış>
 // deney/index.html yayına ÖNİZLEME / TEST kopyası olarak girer (kaynak dosya değişmez): uç noktalar kapatılır, istekler tarayıcı içinde
 // karşılanır (hiçbir yanıt ağa, sunucuya ya da veri tabanına gitmez), görünür test bandı eklenir. Senaryolar ve akış aynıdır.
-// deney2/ (alternatif arayüz) her zaman önizleme/test kopyasıdır (previewDeney2).
+// Katılımcı ekranı tasarımı: deney/ ve deney2/ yayında YENİ TASARIMLA (deney2.css/js) çıkar. Gerçek kayıt adresi varsa ikisi de aynı Google Sheets
+// web uygulamasına yazar (aynı motor, aynı kayıt); adres yoksa ikisi de önizleme/test kopyasıdır.
 // İSTİSNA — gerçek kayıt: deploy/deney-sheets-endpoint.txt içinde araştırma ekibinin Apps Script web uygulaması adresi (…/exec) varsa
 // deney yayına GERÇEK KAYIT kopyası olarak girer (liveExperiment): yalnızca o Google Sheets adresine yazar; ?test=1 bağlantısı Test* sekmelerine gider.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPrecache } from './build-precache.js';
+import { makeDeney2 } from './build-deney2.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), OUT = path.resolve(process.argv[2] || path.join(ROOT, '_site'));
 
 
@@ -62,8 +64,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = [...pre.files, 'sw.js', 'sw-precache.js', 'test-data/DKK_NEXUS_Panel_Test_Verisi.xlsx'];
   const LIVE = readEndpoint(ROOT);
   fs.rmSync(OUT, { recursive: true, force: true });
-  for (const f of files) { const d = path.join(OUT, f); fs.mkdirSync(path.dirname(d), { recursive: true }); if (f === 'deney/index.html') { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewExperiment(src)); }
-    else if (f === 'deney2/index.html') fs.writeFileSync(d, previewDeney2(fs.readFileSync(path.join(ROOT, f), 'utf8'))); else fs.copyFileSync(path.join(ROOT, f), d); }
+  for (const f of files) { const d = path.join(OUT, f); fs.mkdirSync(path.dirname(d), { recursive: true }); if (f === 'deney/index.html') { const src = makeDeney2(fs.readFileSync(path.join(ROOT, f), 'utf8'), '../deney2/'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewExperiment(src)); }
+    else if (f === 'deney2/index.html') { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewDeney2(src)); } else fs.copyFileSync(path.join(ROOT, f), d); }
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
   console.log(`yayın paketi: ${OUT} (${files.length} dosya, sürüm ${pre.version}; deney: ${LIVE ? 'GERÇEK KAYIT → Google Sheets' : 'önizleme/test'})`);
 }

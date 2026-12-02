@@ -329,3 +329,7 @@ GitHub repo oluşturma/erişim; üretim bağlantısı yok (istenmedi); protokol/
 - `deney2/index.html` = `deney/index.html` + `deney2.css` + `deney2.js` (`node tools/build-deney2.mjs`; tests/deney2.test.js eşitliği ve aynı betiği denetler). /deney/ değişmedi.
 - Yayında her zaman önizleme/test kopyası (gerçek tabloya yazmaz; ayrı yerel kuyruk anahtarı). Süre göstergesi yalnızca gösterim modunda.
 - Ana menüdeki Deney bağlantısı değişmedi. Hangi tasarımın kullanılacağına ekip karar verecek.
+
+## 02.12.2026 — Yeni tasarım gerçek kayıtta (kullanıcı kararı)
+- Yayında deney/ ve deney2/ yeni tasarımla (deney2.css/js) ve aynı Google Sheets adresine gerçek kayıtla çalışır; eski tasarım yayından kalktı (kaynak motor deney/index.html değişmedi).
+- Süre göstergesi gerçek kayıtta gizli (yalnızca ?demo=1). ?test=1 → Test* sekmeleri. Adres dosyası kaldırılırsa ikisi de önizleme/test kopyasına döner.

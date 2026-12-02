@@ -103,12 +103,15 @@ with sync_playwright() as p:
     mctx = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); mp = mctx.new_page(); mctx.on('request', lambda r: reqs.append(r.url)); mp.on('pageerror', lambda e: errs.append('deney-mobil: ' + str(e)))
     run_deney(mp, 'mobil 390 px')
     ov = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); check(f'deney mobil: yatay taşma yok ({ov})', ov <= 1, ov); mctx.close()
-    # Deney 2 (alternatif arayüz): her zaman test modu; aynı akış; eşit görsel ağırlık; ağa istek yok
+    # Deney 2 (yeni tasarım): deney/ ile aynı mod; canlı testte gerçek tabloya yazılmaz; eşit görsel ağırlık; sabit yerleşim
     st2, _, d2b = head('deney2/'); d2t = d2b.decode('utf-8', 'replace')
-    check('deney2/: 200, test bandı var, sunucu adresi yok, ayrı yerel kuyruk', st2 == 200 and 'data-preview="test"' in d2t and 'script.google' not in d2t and '127.0.0.1' not in d2t and 'dkk_d2_preview_pending' in d2t)
+    if LIVE: check('deney2/: 200, gerçek kayıt: deney/ ile aynı Apps Script adresi, test bandı yok; deney/ yeni tasarımı kullanır', st2 == 200 and m is not None and m.group(1) in d2t and 'data-preview="test"' not in d2t and '127.0.0.1' not in d2t and '../deney2/deney2.css' in dtext)
+    else: check('deney2/: 200, test bandı var, sunucu adresi yok, ayrı yerel kuyruk', st2 == 200 and 'data-preview="test"' in d2t and 'script.google' not in d2t and '127.0.0.1' not in d2t and 'dkk_d2_preview_pending' in d2t)
     for vw, lab in [((1440, 900), 'masaüstü'), ((390, 844), 'mobil 390 px')]:
         c2 = b.new_context(viewport={'width': vw[0], 'height': vw[1]}); p2 = c2.new_page(); r2 = []; c2.on('request', lambda r: r2.append(r.url)); p2.on('pageerror', lambda e: errs.append('deney2: ' + str(e)))
-        p2.goto(URL + 'deney2/'); p2.wait_for_selector('#start.active'); p2.wait_for_selector('.d2-hero'); p2.wait_for_selector('[data-preview=test]')
+        if LIVE: p2.route(SHEETS + '**', fake_sheets)
+        p2.goto(URL + 'deney2/'); p2.wait_for_selector('#start.active'); p2.wait_for_selector('.d2-hero')
+        if not LIVE: p2.wait_for_selector('[data-preview=test]')
         p2.select_option('#grade', '9'); p2.check('#consent'); p2.click('#startBtn')
         for i in range(2):
             p2.wait_for_selector('#practice.active #practiceChoices button:not([disabled])', timeout=30000); p2.locator('#practiceChoices button').first.click(); p2.wait_for_timeout(900)
@@ -121,8 +124,8 @@ with sync_playwright() as p:
         for k in (3, 4): p2.wait_for_selector('#choices button:not([disabled])'); tops.append(p2.evaluate(top)); p2.locator('#choices button').nth(k).click(); p2.wait_for_function(f"document.querySelector('#progressText').textContent.trim().startsWith('{k}')", timeout=30000)
         tops.append(p2.evaluate(top)); check(f'deney2 ({lab}): kartlar senaryodan senaryoya kaymaz (sabit konum)', len(set(tops)) == 1, tops)
         ov2 = p2.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
-        bad2 = [u for u in r2 if not u.startswith(origin + '/') and not u.startswith('data:') and not u.startswith('blob:')]
-        check(f'deney2 ({lab}): alıştırma → kod → 1. senaryo yanıtlandı; ağa/sunucuya istek yok; yatay taşma yok', not bad2 and ov2 <= 1, (bad2[:3], ov2)); c2.close()
+        bad2 = [u for u in r2 if not u.startswith(origin + '/') and not u.startswith('data:') and not u.startswith('blob:') and not (LIVE and u.startswith(SHEETS))]
+        check(f'deney2 ({lab}): alıştırma → kod → 1. senaryo yanıtlandı; ' + ('Sheets istekleri testte karşılandı' if LIVE else 'ağa/sunucuya istek yok') + '; yatay taşma yok', not bad2 and ov2 <= 1, (bad2[:3], ov2)); c2.close()
     pg.goto(URL); pg.wait_for_selector('.pwa[data-pwa=ready]', timeout=30000)
     ctx.set_offline(True)
     try: pg.wait_for_selector('[data-field=offline-chip]', state='visible', timeout=8000); vis = True
