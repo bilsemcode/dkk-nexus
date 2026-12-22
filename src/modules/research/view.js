@@ -101,7 +101,7 @@ export function mount(host, { store }) {
   };
   const banners = ds => h('div', { class: 'banners' },
     ds.testMode ? h('div', { class: 'banner test', role: 'note' }, icon('experiment', 17), h('div', null, t('res.mode.testBanner'))) : null,
-    !ds.testMode && ds.channel !== 'real_field' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('res.mode.unverifiedBanner'))) : null);
+    !ds.testMode && ds.channel !== 'real_field' && ds.channel !== 'unverified' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('res.mode.unverifiedBanner'))) : null);
 
   // ——— Sonuç kartları ———
   const card = (title, body, cls = '', id) => h('section', { class: ['card rc', cls], 'aria-labelledby': id }, h('h2', { id }, title), body);

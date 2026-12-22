@@ -115,7 +115,7 @@ with sync_playwright() as p:
     check('2 kayıt ayrı tutuldu (silinmedi)', '2 kayıt analiz dışında tutuldu' in pg.inner_text('.status'), pg.inner_text('.status'))
     (pg.locator('summary:has-text("Veri ve eşleme")').click() if not pg.evaluate("document.querySelector('.dp').open") else None); pg.wait_for_timeout(300); dp = pg.inner_text('.dp')
     check('ayrı tutulan kayıt nedenleri listelenir', 'defender_count' in dp and 'yinelenen' in dp, dp[-500:])
-    ig = pg.locator('#rc-int').locator('xpath=..').inner_text(); check('kanal Doğrulanmamış', 'Doğrulanmamış' in ig, ig[:200]); check('doğrulanmamış banner', 'doğrulanmamış' in pg.inner_text('.banners').lower())
+    ig = pg.locator('#rc-int').locator('xpath=..').inner_text(); check('kanal Doğrulanmamış', 'Doğrulanmamış' in ig, ig[:200]); check('Kanal etiketi var, yinelenen bant yok', pg.inner_text('.kpi-tag') == 'Doğrulanmamış' and pg.locator('.banners .banner').count() == 0)
     # 11) saha beyanı etiketsiz veriyi saha verisi yapmaz
     pg.locator('summary:has-text("Analiz ayarları")').click(); pg.check('[data-fid=pv-verified]'); pg.wait_for_selector('.st-done', timeout=20000); pg.wait_for_timeout(600)
     check('beyan tek başına real_field yapmaz (etiket uyarısı)', 'data_origin' in pg.inner_text('.pv') and 'Doğrulanmamış' in pg.locator('#rc-int').locator('xpath=..').inner_text())

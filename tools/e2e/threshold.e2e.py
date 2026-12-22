@@ -213,7 +213,7 @@ with sync_playwright() as p:
     vt = pg.inner_text('.thr .verdict'); check('sıçramalı veri: karar "doğrusallıktan sapma desteklenmektedir"', pg.get_attribute('.thr .verdict', 'data-kind') == 'nonlinear_supported' and 'doğrusallıktan sapma desteklenmektedir' in vt and 'kanıtlamaz' in vt, vt)
     check('sıçramalı veri: en büyük artış 2/4 → 3/4 olarak bildiriliyor', 'En büyük gözlenen artış 2/4 → 3/4' in pg.inner_text('.thr #thr-v').replace('\n', ' ') or '2/4 → 3/4 geçişindedir' in pg.inner_text('section[aria-labelledby=thr-v]'), pg.inner_text('section[aria-labelledby=thr-v]')[:400])
     verify_page(pg, 'sıçramalı CSV', En)
-    check('sıçramalı CSV: doğrulanmamış kaynak uyarısı görünür (test etiketi yok)', 'doğrulanmadı' in pg.inner_text('.thr') and pg.locator('.thr .banner.test').count() == 0)
+    check('sıçramalı CSV: kaynak durumu kapsamda, uyarı bandı yok', 'Doğrulanmamış' in pg.inner_text('.thr .scope') and pg.locator('.thr .banner').count() == 0)
     check('sıçramalı CSV: 2/4→3/4 geçişi Holm düzeltmesinden sonra anlamlı', 'anlamlı' in row_cells(pg, 'tr[data-step="2"]')[5] and 'anlamlı değil' not in row_cells(pg, 'tr[data-step="2"]')[5])
     # 7b) ters yönlü etki
     text, recs = make({0: .60, 1: .50, 2: .40, 3: .30, 4: .20}, seed=11); Er = expected([r[0] for r in recs], [r[1] for r in recs], [r[2] for r in recs]); upload('ters.csv', text)

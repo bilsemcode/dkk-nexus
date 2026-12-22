@@ -6,6 +6,7 @@ import { icon } from '../../ui/icons.js';
 import { int, pct, num, signed } from '../../ui/format.js';
 import { t, getLang } from '../../app/i18n.js';
 import './strings.js';
+import '../research/strings.js';
 import { lineChart, barChart, ticksFor } from '../../ui/charts.js';
 import { fittedCurve, slopeOddsRatio, modelRows, deltaBand, MODEL_ORDER } from '../../core/threshold/present.js';
 import { fewClustersCaution } from '../../core/threshold/caution.js';
@@ -61,12 +62,13 @@ export function mount(host, { store }) {
 
     // Banner'lar
     const banners = [ds.testMode ? h('div', { class: 'banner test', role: 'note' }, icon('experiment', 17), h('div', null, t('thr.test'))) : null,
-      !ds.testMode && ds.channel !== 'real_field' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('thr.unverified'))) : null,
+      !ds.testMode && ds.channel !== 'real_field' && ds.channel !== 'unverified' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('thr.unverified'))) : null,
       fewBanner(th)].filter(Boolean);
 
     // Kapsam şeridi
     const flt = filterList(an.filters || sc.filters || {}), running = an.status === 'running';
     const scope = h('div', { class: 'scope', 'aria-live': 'polite' },
+      !ds.testMode && ds.channel === 'unverified' ? h('span', null, t('res.ch.unverified')) : null,
       h('span', null, t('thr.scope', { a: int(sc.decisions), b: int(sc.participants) })),
       h('span', null, flt.length ? t('thr.scope.filtered', { f: flt.join(' · ') }) : t('thr.scope.all')),
       an.settings ? h('span', null, t('thr.scope.set', { B: int(an.settings.B), seed: an.settings.seed })) : null,
