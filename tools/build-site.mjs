@@ -65,7 +65,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const LIVE = readEndpoint(ROOT);
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const f of files) { const d = path.join(OUT, f); fs.mkdirSync(path.dirname(d), { recursive: true }); if (f === 'deney/index.html') { const src = makeDeney2(fs.readFileSync(path.join(ROOT, f), 'utf8'), '../deney2/'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewExperiment(src)); }
-    else if (f === 'deney2/index.html') { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewDeney2(src)); } else fs.copyFileSync(path.join(ROOT, f), d); }
+    else if (f === 'deney2/index.html') { const src = fs.readFileSync(path.join(ROOT, f), 'utf8'); fs.writeFileSync(d, LIVE ? liveExperiment(src, LIVE) : previewDeney2(src)); }
+    else if (f === 'src/modules/research/backup.js' && LIVE) fs.writeFileSync(d, fs.readFileSync(path.join(ROOT, f), 'utf8').replace('__PANEL_ENDPOINT__', LIVE));
+    else fs.copyFileSync(path.join(ROOT, f), d); }
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
   console.log(`yayın paketi: ${OUT} (${files.length} dosya, sürüm ${pre.version}; deney: ${LIVE ? 'GERÇEK KAYIT → Google Sheets' : 'önizleme/test'})`);
 }

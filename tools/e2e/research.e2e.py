@@ -46,7 +46,7 @@ with sync_playwright() as p:
     check('üst çip: veri seti yok', 'Yok' in pg.inner_text('.chip.dataset'))
     check('test verisi otomatik yüklenmedi (istek yok)', not any('test-data' in u for u in reqs), [u for u in reqs if 'test-data' in u])
     check('grafik/sonuç alanı yok (profesyonel boş durum)', pg.locator('.rgrid').count() == 0 and pg.locator('.pre-card').count() == 6)
-    check('gizlilik notu görünür', 'tarayıcıdan çıkmaz' in pg.inner_text('.privacy'))
+    check('gizlilik notu görünür', all(x in pg.inner_text('.privacy') for x in ['tarayıcıda saklanır', 'Google Sheets']))
     # 2) boş şablonlar
     with pg.expect_download() as d: pg.click('button:has-text("CSV şablonu indir")')
     txt = open(d.value.path(), encoding='utf-8').read(); check('CSV şablonu başlıkları', txt.startswith('participant_code,scenario_id,defender_count'), txt[:60])
@@ -112,6 +112,9 @@ with sync_playwright() as p:
     pg.wait_for_selector('.st-done', timeout=30000); pg.wait_for_selector('.rgrid svg', timeout=10000)
     nums = [x.replace('.', '').strip() for x in pg.locator('.stat-v').all_inner_texts()]
     check('elle eşleme sonrası 40/1200/40', nums == ['40', '1200', '40'], nums)
+    pg.reload(); pg.wait_for_selector('.st-done', timeout=30000)
+    check('yenilemede dosya ve elle eşleme korunur', [x.replace('.', '').strip() for x in pg.locator('.stat-v').all_inner_texts()] == nums)
+    pg.click('[data-fid=a-remove]'); pg.click('.confirm button:last-child'); check('vazgeçince veri korunur', pg.locator('.st-done').count() > 0)
     check('2 kayıt ayrı tutuldu (silinmedi)', '2 kayıt analiz dışında tutuldu' in pg.inner_text('.status'), pg.inner_text('.status'))
     (pg.locator('summary:has-text("Veri ve eşleme")').click() if not pg.evaluate("document.querySelector('.dp').open") else None); pg.wait_for_timeout(300); dp = pg.inner_text('.dp')
     check('ayrı tutulan kayıt nedenleri listelenir', 'defender_count' in dp and 'yinelenen' in dp, dp[-500:])

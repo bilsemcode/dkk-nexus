@@ -1,5 +1,5 @@
 // Araştırma Merkezi denetleyicisi: dosya → sayfa seçimi → eşleme → doğrulama → store → otomatik analiz (Worker).
-// Hiçbir kayıt silinmez; hatalı kayıtlar ayrı tutulur. Veri tarayıcıdan çıkmaz.
+import { createBackup } from './backup.js';
 import { readTabularFile } from '../../core/io/tabular.js';
 import { autoMap, applyMapping, FIELDS } from '../../core/io/schema.js';
 import { classifyDataset } from '../../core/integrity/origin.js';
@@ -29,7 +29,19 @@ function createController(store) {
   const settingsObj = () => ({ B: S.settings.B, seed: S.settings.seed, permitSiteCodes: permitCodes() });
   const emit = () => listener?.();
 
+  let restoring = false;
+  const backup = createBackup(snapshot => {
+    if (!snapshot.file?.sheets?.[snapshot.sheet]?.rows?.length) throw Error('remote');
+    reset(true);
+    Object.assign(S, snapshot);
+    restoring = true;
+    try { applyAll(); } finally { restoring = false; }
+  }, emit);
+  const ready = backup.init();
+
   async function ingestFile(file, { test = false } = {}) {
+    await ready;
+    if (backup.state.busy) return;
     S.err = ''; S.status = 'reading'; emit();
     try {
       const tab = await readTabularFile(file);
@@ -41,6 +53,8 @@ function createController(store) {
     } catch (e) { S.err = t('res.up.readFail', { msg: e.message || e }); S.status = store.get().dataset ? 'done' : 'waiting'; emit(); }
   }
   async function loadTest() {
+    await ready;
+    if (backup.state.busy) return;
     S.err = ''; S.status = 'reading'; emit();
     try {
       const r = await fetch(TEST_URL); if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -56,7 +70,12 @@ function createController(store) {
   function commit() {
     const rows = S.res.valid, origin = classifyDataset(rows, provenanceOf());
     const ds = { name: S.file.fileName, fileName: S.file.fileName, sheet: S.file.sheets[S.sheet].name, testMode: S.testMode || origin.channel === 'prepared_demo', channel: origin.channel, origin, rows, stats: S.res.stats, summary: datasetSummary(rows, completedParticipants(rows)), mapping: { ...S.mapping }, loadedAt: new Date().toISOString() };
-    S.filters = emptyFilters(); store.setDataset(ds); run('all');
+    S.filters = emptyFilters(); store.setDataset(ds);
+    if (!restoring && !S.testMode) {
+      const { file, sheet, mapping, conf, decisionMap } = S;
+      backup.save({ file, sheet, mapping, conf, decisionMap });
+    }
+    run('all');
   }
   async function run(which) {
     const ds = store.get().dataset; if (!ds) return;
@@ -84,7 +103,14 @@ function createController(store) {
   const reset = (keepSettings) => { client.cancel(); clearTimeout(filterTimer); runSeq++; store.clear(); const keep = keepSettings ? { settings: S.settings, permit: S.permit } : { settings: { ...DEFAULT_SETTINGS }, permit: '' }; Object.assign(S, fileState(), { status: 'waiting', step: '', err: '', filters: emptyFilters(), dpOpen: null }, keep); emit(); };
 
   return {
-    ingestFile, loadTest, recommit, run,
+    ingestFile, loadTest, recommit, run, backup,
+    async clearPanel(all = false) {
+      if (backup.state.busy || S.status === 'reading') return;
+      if (S.testMode) {
+        reset(!all);
+        await backup.init();
+      } else if (await backup.clear()) reset(!all);
+    },
     setSheet(i) { S.sheet = i; useSheet(); },
     setMap(field, idx) { if (idx === null) { delete S.mapping[field]; delete S.conf[field]; } else { S.mapping[field] = idx; S.conf[field] = 'manual'; } applyAll(); },
     setDecisionValue(value, code) { if (code) S.decisionMap[value] = code; else delete S.decisionMap[value]; applyAll(); },

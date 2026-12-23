@@ -33,7 +33,8 @@ for (const f of files) {
   if (/\.(md|pdf|docx?|pptx?|csv|json|zip|R|py|gs|sqlite|db)$/i.test(f)) problems.push('belge/veri/betik dosyası: ' + f);
   if (top === 'test-data' && f !== TEST_XLSX) problems.push('izinsiz test-data dosyası: ' + f);
   if (['.js', '.html', '.css', '.svg', '.webmanifest', '.txt'].includes(ext)) {
-    const text = fs.readFileSync(path.join(DIR, f), 'utf8');
+    let text = fs.readFileSync(path.join(DIR, f), 'utf8');
+    if (LIVE_DENEY && f === 'src/modules/research/backup.js') text = text.replace(fs.readFileSync(path.join(ROOT, 'deploy/deney-sheets-endpoint.txt'), 'utf8').trim(), '');
     for (const [re, what] of FORBIDDEN) { const m = text.match(re); if (m && !(f.startsWith('assets/fonts/OFL') && what === 'e-posta adresi') && !(LIVE_DENEY && (f === 'deney/index.html' || f === 'deney2/index.html') && (what === 'Google Apps Script adresi' || what === 'Apps Script dağıtım kimliği'))) problems.push(`${what}: ${f} → ${m[0].slice(0, 40)}`); }
   }
 }

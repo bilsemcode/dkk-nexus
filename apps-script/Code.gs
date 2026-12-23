@@ -67,12 +67,14 @@ function doGet(){return json({ok:true,service:"DKK",version:APP_VERSION,revision
 function doPost(e){
  let lock;
  try{
-  if(!e||!e.postData||e.postData.contents.length>10000)throw Error("invalid_request");
+  if(!e||!e.postData||e.postData.contents.length>9000000)throw Error("invalid_request");
   const req=JSON.parse(e.postData.contents),p=PropertiesService.getScriptProperties();
+  if(e.postData.contents.length>10000 && req.action!=="panel_save")throw Error("invalid_request");
   if(!p.getProperty("DKK_SPREADSHEET_ID")||!p.getProperty("DKK_SECRET"))throw Error("not_configured");
   if(req.action==="health")return json({ok:true,service:"DKK",version:APP_VERSION,revision:API_REVISION});
   lock=LockService.getScriptLock();lock.waitLock(15000);
   const ss=SpreadsheetApp.openById(p.getProperty("DKK_SPREADSHEET_ID"));
+  if(String(req.action).startsWith("panel_"))return json(panelSnapshot(req,p,ss));
   if(req.action==="admin_read")return json(readPage(req,p,ss));
   const test=typeof req.action==="string"&&req.action.startsWith("test_");
   const action=test?req.action.slice(5):req.action;
@@ -200,4 +202,27 @@ function testSheets(){
  if(!read.ok||read.rows.some(r=>r.session_id===identity.session_id))throw Error("Admin data contamination");
  if(mainR!==ss.getSheetByName("Kararlar").getLastRow()||mainM!==ss.getSheetByName("Oturumlar").getLastRow()||mainSeq!==p.getProperty("DKK_NEXT_CODE"))throw Error("Production changed during test; review concurrent activity");
  console.log("BAŞARILI: 30 test kararı, 1 test oturumu, mükerrer kayıt kontrolü, yetkisiz erişim reddi; gerçek tablolar ve katılımcı sayacı değişmedi.");
+}
+
+// Called under doPost's script lock. Only this marked sheet belongs to the panel.
+function panelSnapshot(req,p,ss){
+ if(!authorized(req,p))return {ok:false,error:'unauthorized'};
+ const name='PanelYedekV1', marker='DKK-PANEL-1';
+ let sh=ss.getSheetByName(name);
+ if(sh && sh.getRange('A1').getValue()!==marker)throw Error('panel_header');
+ const n=sh?sh.getLastRow():0;
+ const version=n>1?String(sh.getRange('A2').getValue()):'';
+ if(req.action==='panel_read')return {ok:true,version,data:n>2?sh.getRange(3,1,n-2,1).getValues().map(r=>r[0].slice(1)).join(''):''};
+ if(req.version!==version)return {ok:false,error:'conflict'};
+ if(req.action==='panel_clear' && req.confirm===true){
+  if(n>1)sh.getRange(2,1,n-1,1).clearContent();
+  SpreadsheetApp.flush();return {ok:true,version:''};
+ }
+ if(req.action!=='panel_save'||typeof req.data!=='string'||!req.data.length||req.data.length>8000000)return {ok:false,error:'invalid'};
+ if(!sh)sh=ss.insertSheet(name);
+ const next=Utilities.getUuid(), rows=[[marker],[next]];
+ for(let i=0;i<req.data.length;i+=30000)rows.push([':'+req.data.slice(i,i+30000)]);
+ while(rows.length<n)rows.push(['']);
+ sh.getRange(1,1,rows.length,1).setValues(rows);
+ SpreadsheetApp.flush();return {ok:true,version:next};
 }

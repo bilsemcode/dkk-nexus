@@ -32,8 +32,21 @@ export function mount(host, { store }) {
   const root = h('div', { class: 'view res view-enter' });
   const fileInput = h('input', { type: 'file', class: 'sr-only', accept: '.xlsx,.csv,.tsv,.txt,.json', tabindex: '-1', 'aria-hidden': 'true', onChange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) ctl.ingestFile(f); } });
   const pick = () => fileInput.click();
+  const backup = ctl.backup, bs = backup.state;
+  const label = key => t('res.b.' + key);
+  const password = h('input', { type: 'password', autocomplete: 'off', placeholder: label('password'), 'aria-label': label('password'), style: { maxWidth: '100%', padding: '8px' } });
+  const note = h('span', { role: 'status', class: 'note-s' });
+  const connect = download => {
+    if (!password.value.trim()) { password.focus(); return; }
+    if (download && bs.saved && !window.confirm(label('replace'))) return;
+    backup.connect(password.value, download);
+    password.value = '';
+  };
+  const cloud = h('div', { class: 'toolbar' }, password,
+    h('button', { class:'btn', type:'button', onClick: () => connect(false) }, label('connect')),
+    h('button', { class:'btn', type:'button', onClick: () => connect(true) }, label('restore')), note);
   const statusSlot = slot(), alertSlot = slot(), bodyHost = h('div', { class: 'res-body' });
-  root.append(h('header', { class: 'res-head' }, h('h1', null, t('res.title')), h('p', { class: 'lead' }, t('res.lead'))), statusSlot.el, alertSlot.el, bodyHost, fileInput);
+  root.append(h('header', { class: 'res-head' }, h('h1', null, t('res.title')), h('p', { class: 'lead' }, t('res.lead'))), statusSlot.el, cloud, alertSlot.el, bodyHost, fileInput);
   host.append(root);
 
   // Sürükle-bırak (tüm sayfa)
@@ -76,17 +89,23 @@ export function mount(host, { store }) {
     h('div', { class: 'drop' }, icon('upload', 32), h('b', null, t('res.up.drop')), h('span', { class: 'or' }, t('res.up.or')), h('button', { class: 'btn primary', type: 'button', 'data-fid': 'pick', onClick: pick }, icon('file', 16), t('res.up.choose')), h('span', { class: 'fmt' }, t('res.up.formats'))),
     h('div', { class: 'up-actions' },
       h('div', { class: 'ua' }, h('b', null, t('res.up.template')), h('div', { class: 'btns' }, h('button', { class: 'btn', type: 'button', onClick: () => download('dkk-nexus-sablon.csv', templateCsv(), 'text/csv;charset=utf-8') }, icon('download', 16), t('res.up.templateCsv')), h('button', { class: 'btn', type: 'button', onClick: () => download('dkk-nexus-sablon.json', templateJson(), 'application/json') }, icon('download', 16), t('res.up.templateJson')))),
-      h('div', { class: 'ua' }, h('button', { class: 'btn', type: 'button', 'data-fid': 'test', onClick: () => ctl.loadTest() }, icon('experiment', 16), t('res.up.test')), h('p', { class: 'note-s' }, t('res.up.testNote')))),
+      h('div', { class: 'ua' }, toolbar(null, true), h('p', { class: 'note-s' }, t('res.up.testNote')))),
     h('p', { class: 'privacy' }, icon('integrity', 16), t('res.up.privacy')));
 
   // ——— Panolar ———
-  const toolbar = ds => {
+  const toolbar = (ds, empty = false) => {
     const b = (label, ic, fn, fid) => h('button', { class: 'btn', type: 'button', 'data-fid': fid, onClick: fn }, icon(ic, 16), label);
     const ask = (q, yes, go) => h('div', { class: 'confirm', role: 'alertdialog', 'aria-label': q }, h('span', null, q), h('button', { class: 'btn danger', type: 'button', 'data-fid': 'cf-yes', onClick: () => { confirm = null; go(); } }, yes), h('button', { class: 'btn', type: 'button', onClick: () => { confirm = null; render(); } }, t('res.act.no')));
+    const question = label(S.testMode ? 'testAsk' : bs.linked ? 'cloudAsk' : 'ask');
+    const clear = b(label('clear'), 'trash', () => { confirm = 'remove'; render(); }, 'a-remove');
+    clear.disabled = bs.busy || S.status === 'reading' || (!S.file && !bs.saved);
+    const prompt = confirm === 'remove' ? ask(question, label('yes'), () => ctl.clearPanel()) : null;
+    const test = b(t('res.up.test'), 'experiment', () => { confirm = null; ctl.loadTest(); }, 'test');
+    if (empty) return h('div', {class:'btns'}, test, clear, prompt);
     return h('div', { class: 'toolbar' },
       b(t('res.act.replace'), 'upload', pick, 'a-replace'), b(t('res.act.rerun'), 'reset', () => ctl.run('all'), 'a-rerun'),
-      b(t('res.act.new'), 'swap', () => { confirm = 'new'; render(); }, 'a-new'), b(t('res.act.remove'), 'trash', () => { confirm = 'remove'; render(); }, 'a-remove'),
-      confirm === 'remove' ? ask(t('res.act.confirmRemove'), t('res.act.yes'), () => ctl.remove()) : confirm === 'new' ? ask(t('res.act.confirmNew'), t('res.act.yesNew'), () => ctl.resetAll()) : null);
+      b(t('res.act.new'), 'swap', () => { confirm = 'new'; render(); }, 'a-new'), test, clear,
+      prompt || (confirm === 'new' ? ask(question + ' ' + t('res.act.confirmNew'), t('res.act.yesNew'), () => ctl.clearPanel(true)) : null));
   };
   const filtersBlock = (ds, an) => {
     const o = filterOptions(ds.rows), sc = an.scoped, f = S.filters, hasOrder = ds.rows.some(r => r.order_no !== undefined);
@@ -219,14 +238,17 @@ export function mount(host, { store }) {
     if (destroyed) return;
     withFocus(() => {
       const st = store.get(), ds = st.dataset, an = st.analysis || {};
+      note.textContent = bs.message ? label(bs.message) : '';
+      for (const button of cloud.querySelectorAll('button')) button.disabled = S.testMode || bs.busy || S.status === 'reading';
+      const actionKey = [oid(ds), confirm, bs.busy, bs.linked, bs.saved, S.status === 'reading'].join('|');
       statusSlot.put([oid(ds), S.status, S.step, getLang()].join('|'), () => statusBlock(ds));
       alertSlot.put(S.err, () => (S.err ? h('div', { class: 'banner err', role: 'alert' }, icon('warn', 17), h('div', null, S.err)) : ''));
       const m = ds ? 'dash' : S.file ? 'wizard' : 'empty'; setMode(m);
-      if (m === 'empty') sl.empty.put('e', () => h('div', { class: 'empty-grid' }, uploadCard(), h('section', { class: 'pre', 'aria-labelledby': 'pre-h' }, h('h2', { id: 'pre-h' }, t('res.pre.title')), h('div', { class: 'pre-grid' }, ...PRE.map(previewCard))), schemaDetails()));
+      if (m === 'empty') sl.empty.put(actionKey, () => h('div', { class: 'empty-grid' }, uploadCard(), h('section', { class: 'pre', 'aria-labelledby': 'pre-h' }, h('h2', { id: 'pre-h' }, t('res.pre.title')), h('div', { class: 'pre-grid' }, ...PRE.map(previewCard))), schemaDetails()));
       else if (m === 'wizard') { sl.pick.put(S.status, () => h('div', { class: 'wiz-bar' }, S.status === 'mapping' ? h('p', { class: 'note-s' }, t('res.an.mapping')) : '', h('button', { class: 'btn', type: 'button', 'data-fid': 'a-replace', onClick: pick }, icon('upload', 16), t('res.act.replace')), h('button', { class: 'btn ghost', type: 'button', 'data-fid': 'a-cancel', onClick: () => ctl.remove() }, icon('close', 15), t('res.act.no')))); sl.dp.put([oid(S.res), S.sheet].join('|'), () => dataPanel(ctl, { open: true })); }
       else {
         sl.kpi.put([oid(ds), oid(an.scoped), oid(an.integrity), getLang()].join('|'), () => kpiBand(ds, an));
-        sl.toolbar.put([oid(ds), confirm].join('|'), () => toolbar(ds)); sl.banners.put([oid(ds), ds.channel, ds.testMode].join('|'), () => banners(ds));
+        sl.toolbar.put(actionKey, () => toolbar(ds)); sl.banners.put([oid(ds), ds.channel, ds.testMode].join('|'), () => banners(ds));
         if (an.scoped) sl.filters.put([oid(ds), JSON.stringify(S.filters), oid(an.scoped)].join('|'), () => filtersBlock(ds, an));
         else sl.filters.put('x', () => '');
         if (an.scoped) sl.results.put([oid(an.scoped), oid(an.integrity), oid(an.manifest), an.status].join('|'), () => resultsBlock(ds, an)); else sl.results.put('wait' + S.status, () => h('div', { class: 'busy' }, h('i', { class: 'spin', 'aria-hidden': 'true' }), t('res.an.running')));

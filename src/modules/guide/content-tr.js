@@ -34,8 +34,8 @@ export const SECTIONS = [
   { id: 'start', group: 'start', icon: 'guide', title: 'Hızlı başlangıç', desc: 'DKK NEXUS’u ilk kez açan bir araştırmacı için 14 adımlık yol, test verisiyle keşif ve kendi verinizle başlama.', blocks: [
     P('DKK NEXUS, **sizin yüklediğiniz** deney verisini tarayıcınızda analiz eden bağımsız bir bilimsel yazılımdır. Kendi başına veri üretmez, hazır sonuç göstermez: veri yoksa ekranlar “Veri bekleniyor” der ve sayaçlar 0’dır.'),
     C('info', 'Başlamadan önce bilmeniz gereken dört şey', null, [
-      'Verileriniz bu tarayıcıdan **çıkmaz**: dosya yalnızca bellekte okunur, hiçbir sunucuya gönderilmez.',
-      'Sayfayı yenilediğinizde ya da kapattığınızda yüklenen veri **bellekten silinir**. Sonuçları kaybetmemek için önce dışa aktarın.',
+      'Yüklediğiniz dosya bu tarayıcıda saklanır. Paylaşılan bilgisayarda işiniz bitince **Verileri temizle** seçeneğini kullanın.',
+      'Google Sheets’e bağlanırsanız dosyanın veri sayfaları da yedeklenir. Araştırmacı anahtarınızı paylaşmayın.',
       '“Test verisini yükle” ile gelen veri **sentetiktir**: yazılımı denemek içindir, bilimsel bulgu değildir ve gerçek veriyle birleştirilmez.',
       'Simülasyon (Dinamikler, Okul, Vitrin) çıktıları **varsayımsaldır**; gerçek öğrencilerin davranışını tahmin etmez.',
     ]),
@@ -156,7 +156,7 @@ export const SECTIONS = [
       { title: 'Okuma ve eşleme', x: 'Dosya bellekte okunur, başlıklar otomatik eşlenir, kayıtlar doğrulanır. Durum satırı “Dosya okunuyor…” → “Çalışıyor…” → “Tamamlandı” olur.' },
       { title: 'Analiz', x: 'Zorunlu sütunlar eşlendiyse bütünlük denetimi, koşul tablosu, kritik geçiş analizi ve SHA-256 künyesi kendiliğinden hesaplanır.' },
     ]),
-    C('info', 'Gizlilik', 'Dosya yalnızca bu tarayıcının belleğinde okunur; hiçbir sunucuya gönderilmez ve sayfa yenilendiğinde silinir. Bu yüzden önemli sonuçları **dışa aktararak** saklayın.'),
+    C('info', 'Gizlilik', 'Yalnızca anonim dosyalar yükleyin. Sheets’e bağlanınca tüm veri sayfaları PanelYedekV1 sekmesine yedeklenir. Test verisini yükle düğmesi bu yedeği değiştirmez.'),
     H('Excel çalışma sayfası seçimi ve sütun eşleştirme', 'map'),
     F('research-map', 'Veri ve eşleme paneli', ['Excel çalışma sayfası seçimi', 'Doğrulama özeti: geçerli ve ayrı tutulan kayıt', 'Sütun eşleştirme: her alan için dosyadaki sütun']),
     L([
@@ -533,7 +533,7 @@ export const SECTIONS = [
       { title: 'Sürümü kontrol edin', x: '“Yeni sürüm hazır” yazıyorsa sunumdan önce uygulayın (yüklü veri silinir).' },
       { title: 'Ekran ve yazı boyutu', x: 'Projeksiyonda Vitrin’i tam ekranda açıp yazı boyutunu ayarlayın; Dinamikler için Sunum modunu deneyin.' },
       { title: 'Test verisini hazırlayın', x: 'Canlı gösterimde test verisi kullanacaksanız “Test modu” uyarısının göründüğünü ve sonuçları bulgu gibi sunmayacağınızı unutmayın.' },
-      { title: 'Yedek', x: 'Gerekirse sonuçları önceden JSON olarak indirin; tarayıcıyı yenilemenin yüklü veriyi sileceğini unutmayın.' },
+      { title: 'Yedek', x: 'Analiz sonuçlarını JSON olarak dışa aktarın. Yedekleme dosyayı ve sütun eşlemesini kapsar.' },
     ]),
   ] },
 
@@ -572,7 +572,7 @@ export const SECTIONS = [
     ]),
   ] },
 
-  { id: 'offline', group: 'ref', icon: 'download', title: 'Çevrimdışı kullanım ve kurulum', desc: 'PWA, service worker, kurulum, yeni sürüm, önbellek temizleme ve verinin neden yalnızca bellekte tutulduğu.', blocks: [
+  { id: 'offline', group: 'ref', icon: 'download', title: 'Çevrimdışı kullanım ve kurulum', desc: 'PWA, service worker, kurulum, yeni sürüm, önbellek temizleme ve dosya yedekleme.', blocks: [
     K('PWA nedir?', 'Web sitesi olarak açılan ama bir uygulama gibi kurulup internetsiz de çalışabilen yazılım.', 'Progressive Web App: web uygulama bildirimi (manifest) ve service worker ile kurulabilirlik ve çevrimdışı çalışma sağlanır. DKK NEXUS’ta önbellekte yalnızca uygulama dosyaları bulunur.'),
     K('Service worker ne işe yarar?', 'Uygulama dosyalarını cihazda saklayıp internet yokken de sayfayı açan küçük bir arka plan betiği.', 'Yalnızca listedeki aynı-kaynak dosyaları önbellekten sunar; veri setleriniz hiçbir zaman önbelleğe alınmaz. Sürüm değişince yeni dosyalar arka planda indirilir ve siz onaylayana kadar uygulanmaz.'),
     H('“Çevrimdışı hazır” ne demek?'),
@@ -586,11 +586,11 @@ export const SECTIONS = [
     C('info', 'Destek notu', 'Kurulum ve çevrimdışı çalışma tarayıcının desteğine bağlıdır. Projede Chrome ile otomatik testler yapılmıştır; diğer tarayıcı ve cihazlarda davranış farklı olabilir ve **garanti edilmez**. Bazı gömülü önizleme ortamları service worker’a izin vermez; o zaman “Bu önizlemede çevrimdışı kurulum yok” yazar ama analizler yine çalışır.'),
     H('Yeni sürüm ve önbellek'),
     CT('İşlemler', [
-      ['Yeni sürümü uygula', '“Yeni sürüm hazır” görünürse bu düğmeyle uygulanır; sayfa yenilenir. Yenileme yüklü veri setini bellekten siler; önce sonuçları dışa aktarın.'],
+      ['Yeni sürümü uygula', 'Sayfa yenilenir. Yüklediğiniz dosya tarayıcı kaydından açılır. Geçici test oturumu sona erer.'],
       ['Çevrimdışı önbelleği temizle', '“Çevrimdışı ayrıntıları” içinde. Önbellek silinir; sayfa yenilenince yeniden kurulur.'],
       ['Eski sürüm görünüyorsa', 'Önce “Yeni sürümü uygula”yı deneyin. Olmazsa adresin sonuna `?sw=off` ekleyerek bir kez açın (çevrimdışı önbellek kapatılır ve temizlenir), sonra normal adresle yeniden açın.'],
     ]),
-    C('warn', 'Veri neden kayboluyor?', 'Gizlilik için yüklenen veri **yalnızca bellekte** tutulur: tarayıcı depolamasına, önbelleğe ya da sunucuya yazılmaz. Bu yüzden sayfa yenilendiğinde, sekme kapandığında ya da yeni sürüm uygulandığında veri silinir. Dosyanızı yeniden yükleyin; sonuçları saklamak için dışa aktarın.'),
+    C('warn', 'Yedekleme', 'Tarayıcı verilerini silmek yerel kopyayı kaldırır. Yedeği geri almak için araştırmacı anahtarınızı girip Sheets’ten geri yükle seçeneğini kullanın.'),
   ] },
 
   { id: 'faq', group: 'ref', icon: 'help', title: 'Sık sorulan sorular ve sorun giderme', desc: 'Yükleme, görüntüleme, analiz, filtre, grafik, çevrimdışı kullanım ve dosya indirme sorunlarının çözümleri.', blocks: [
@@ -600,9 +600,9 @@ export const SECTIONS = [
       ['Veri neden görüntülenmiyor?', 'Zorunlu sütunlar eşlenmemiş olabilir (durum: “Sütun eşlemesi gerekli”), bütün kayıtlar ayrı tutulmuş olabilir ya da filtreler hiçbir kayıtla eşleşmiyor olabilir. Eşlemeyi, ayrı tutulan kayıt nedenlerini ve filtreleri kontrol edin.'],
       ['Hangi sütunlar zorunlu?', '`participant_code`, `scenario_id`, `defender_count` ve `decision` ya da `public_defend` sütunlarından en az biri. Ayrıntı: Veri sözlüğü.'],
       ['Kayıtlarım neden silindi?', 'Silinmedi. DKK NEXUS hiçbir kaydı silmez; hatalı ya da yinelenen kayıtlar analiz dışında tutulur ve nedenleriyle listelenir. Tam liste CSV olarak indirilebilir.'],
-      ['Verim bir sunucuya gönderiliyor mu?', 'Hayır. Dosya yalnızca bu tarayıcının belleğinde okunur. Vitrin’in son sahnesi bu sekmede başka alan adından yüklenen kaynak sayısını da gösterir.'],
+      ['Verim bir sunucuya gönderiliyor mu?', 'Araştırma Merkezi yalnızca Sheets bağlantısını açtığınızda yedekleme yapar. Anahtar sayfa yenilendiğinde yeniden girilir.'],
       ['Test verisi nedir, gerçek veriyle karışır mı?', 'Yazılımı denemek için sanal katılımcılardan üretilmiş sentetik veridir. “Test modu” ile işaretlenir, kaynak beyanı kilitlidir ve gerçek veriyle hiçbir zaman birleştirilmez.'],
-      ['Sayfa yenilenince yüklenmiş veri neden kayboluyor?', 'Gizlilik için veri yalnızca bellekte tutulur, hiçbir yere kaydedilmez. Yeniden yükleyin; sonuçları saklamak için önce dışa aktarın.'],
+      ['Verilerimi nasıl silerim?', 'Verileri temizle düğmesine basın ve onaylayın. Bağlı yedeği silmek için yeniden bağlanın. Deney kayıtları korunur.'],
     ]),
     H('Analiz ve görünüm', 'q-analysis'),
     QA([
