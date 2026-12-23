@@ -42,6 +42,7 @@ async function register() {
     let embedded = false; try { embedded = window.top !== window; } catch { embedded = true; }
     set({ phase: embedded || /\b40\d\b|SecurityError|not allowed|denied|disallowed/i.test(msg) ? 'blocked' : 'error', error: msg }); return;
   }
+  if (!reg) { set({ phase: 'blocked', error: 'Service worker unavailable' }); return; }
   const watch = w => w && w.addEventListener('statechange', refresh);
   watch(reg.installing); watch(reg.waiting);
   reg.addEventListener('updatefound', () => { watch(reg.installing); refresh(); });

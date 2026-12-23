@@ -79,7 +79,9 @@ with sync_playwright() as p:
     check('çevrimdışı Dynamics: Worker çalıştı, Monte Carlo sonucu yüzde', re.fullmatch(r'\d+%', mc) is not None, mc)
 
     # 4) çevrimdışı veri yükleme/analiz
-    pg.goto(BASE + '/#/research'); pg.wait_for_selector('button:has-text("CSV şablonu indir")')
+    pg.goto(BASE + '/#/research'); pg.wait_for_selector('.st-done')
+    check('çevrimdışı kayıt geri geldi', 'benim.csv' in pg.inner_text('.chip.dataset'))
+    pg.click('[data-fid=a-remove]'); pg.click('[data-fid=cf-yes]'); pg.wait_for_selector('.drop')
     with pg.expect_download() as d: pg.click('button:has-text("CSV şablonu indir")')
     check('çevrimdışı boş şablon indirilir', open(d.value.path(), encoding='utf-8').read().startswith('participant_code,scenario_id,defender_count'))
     pg.reload(); upload(pg)
@@ -91,9 +93,9 @@ with sync_playwright() as p:
     pg.click('.nav-item[href="#/showcase"]'); pg.wait_for_selector('.sh'); pg.click('button:has-text("Sahneleri elle gez")'); pg.wait_for_selector('.sh-scene')
     check('çevrimdışı Vitrin: sahne açılır', pg.locator('.sh-scene').count() == 1)
     # test veri seti sunucuda aranır → önbellekte yok → anlaşılır ileti, çökme yok
-    pg.reload(); pg.goto(BASE + '/#/research'); pg.wait_for_selector('button:has-text("Test verisini yükle")'); k0 = len(logs)
+    pg.reload(); pg.goto(BASE + '/#/research'); pg.wait_for_selector('.st-done'); k0 = len(logs)
     pg.click('button:has-text("Test verisini yükle")'); pg.wait_for_selector('.banner.err', timeout=15000)
-    check('çevrimdışı test veri seti: "okunamadı" iletisi, veri seti yüklenmedi', 'okunamadı' in pg.inner_text('.banner.err') and 'Yok' in pg.inner_text('.chip.dataset'), pg.inner_text('.banner.err'))
+    check('çevrimdışı test veri seti: "okunamadı" iletisi, veri seti yüklenmedi', 'okunamadı' in pg.inner_text('.banner.err') and 'benim.csv' in pg.inner_text('.chip.dataset'), pg.inner_text('.banner.err'))
     new = [l for l in logs[k0:] if 'ERR_INTERNET_DISCONNECTED' in l or 'Failed to fetch' in l]; rest = [l for l in logs[n_logs:] if l not in new and 'ERR_INTERNET_DISCONNECTED' not in l]
     check('çevrimdışı oturumda beklenen dışı konsol hatası yok', rest == [], rest[:3])
     # deney/ önbellek listesinde: çevrimdışı açılır (depodaki kaynak yerel sahte uç noktayı dener; o istekler bu denetimin dışında)
@@ -164,8 +166,10 @@ with sync_playwright() as p:
         check('vazgeç: uyarı kalkar, güncelleme beklemeye devam eder', up.locator('[data-field=pwa-warn]').count() == 0 and up.get_attribute('.pwa', 'data-pwa') == 'update' and up.evaluate('window.__marker') == 42)
         up.click('[data-act=pwa-apply]'); up.click('[data-act=pwa-apply-now]')
         up.wait_for_function("window.__marker === undefined", timeout=20000); up.wait_for_selector('.pwa[data-pwa=ready]', timeout=30000)
-        check('uygulandı: sayfa yenilendi, yeni sürüm etkin, veri seti bellekten silindi (uyarıldığı gibi)', up.get_attribute('.pwa', 'data-version') == V2 and 'Yok' in up.inner_text('.chip.dataset'), up.get_attribute('.pwa', 'data-version'))
+        up.wait_for_selector('.st-done')
+        check('uygulandı: sayfa yenilendi, yeni sürüm etkin, kayıtlı veri seti geri geldi', up.get_attribute('.pwa', 'data-version') == V2 and 'benim.csv' in up.inner_text('.chip.dataset'), up.get_attribute('.pwa', 'data-version'))
         cs3 = cache_state(up); check('eski sürümün önbelleği silindi, yalnızca yeni kaldı', list(cs3.keys()) == ['dkk-nexus-' + V2] and len(cs3['dkk-nexus-' + V2]) == len(precache(app)['files']), list(cs3.keys()))
+        up.click('[data-fid=a-remove]'); up.click('[data-fid=cf-yes]'); up.wait_for_selector('.drop')
         # veri seti yokken: uyarısız doğrudan uygula
         V3 = bump('v3'); up.evaluate('window.__marker = 7'); up.evaluate("navigator.serviceWorker.getRegistration().then(r => r.update())"); up.wait_for_selector('.pwa[data-pwa=update]', timeout=30000)
         up.click('[data-act=pwa-apply]'); up.wait_for_function("window.__marker === undefined", timeout=20000); up.wait_for_selector('.pwa[data-pwa=ready]', timeout=30000)
