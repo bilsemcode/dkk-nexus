@@ -68,7 +68,7 @@ export function mount(host, { store }) {
     const card = (title, children, id, cls = '') => h('section', { class: ['card rc', cls], 'aria-labelledby': id }, h('h2', { id }, title), ...[].concat(children));
     const table = (head, rows, cap, cls = '') => h('div', { class: 'table-wrap' }, h('table', { class: ['data', cls] }, h('caption', { class: 'sr-only' }, cap), h('thead', null, h('tr', null, ...head.map((x, i) => h('th', { scope: 'col', class: i === 0 ? 'left' : '' }, x)))), h('tbody', null, ...rows)));
     const banners = [ds.testMode ? h('div', { class: 'banner test', role: 'note' }, icon('experiment', 17), h('div', null, t('rpl.test'))) : null,
-      !ds.testMode && ds.channel !== 'real_field' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('rpl.unverified'))) : null,
+      !ds.testMode && ds.channel !== 'real_field' && ds.channel !== 'unverified' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('rpl.unverified'))) : null,
       r.insufficient ? h('div', { class: 'banner', role: 'note', 'data-banner': 'insufficient' }, icon('info', 17), h('div', null, t('rpl.insufficient'))) : null,
       r.degenerate ? h('div', { class: 'banner', role: 'note', 'data-banner': 'degenerate' }, icon('info', 17), h('div', null, t('rpl.degenerate'))) : null,
       ...Object.entries(r.errors || {}).map(([k, m]) => h('div', { class: 'banner err', role: 'alert', 'data-banner': 'stage-error' }, icon('info', 17), h('div', null, t('rpl.stageError', { stage: t('rpl.stage.' + k), msg: m }))))].filter(Boolean);

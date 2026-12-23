@@ -72,7 +72,7 @@ export function mount(host, { store }) {
       return sec0;
     };
     const repaint = name => paints[name]?.();
-    const banners = [ds.testMode ? h('div', { class: 'banner test', role: 'note' }, icon('experiment', 17), h('div', null, t('beh.test'))) : null, !ds.testMode && ds.channel !== 'real_field' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('beh.unverified'))) : null].filter(Boolean);
+    const banners = [ds.testMode ? h('div', { class: 'banner test', role: 'note' }, icon('experiment', 17), h('div', null, t('beh.test'))) : null, !ds.testMode && ds.channel !== 'real_field' && ds.channel !== 'unverified' ? h('div', { class: 'banner', role: 'note' }, icon('info', 17), h('div', null, t('beh.unverified'))) : null].filter(Boolean);
     const cat = r.categories, vis = r.visibility, rt = r.rt, sc = r.scenarios, pat = r.patterns;
 
     // ——— Kutucuklar ———

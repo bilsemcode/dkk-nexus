@@ -69,7 +69,7 @@ export function mount(host, { store }) {
       table([t('igr.ch.channel'), t('igr.ch.n'), t('igr.ch.share')], rowsCh.map(x => h('tr', { 'data-channel': x.channel, class: x.n ? '' : 'zero' }, h('td', { class: 'left' }, h('span', { class: 'chdot', style: { background: CH_COLOR[x.channel] }, 'aria-hidden': 'true' }), chName(x.channel)), h('td', null, int(x.n)), h('td', null, x.n ? pct(x.share, 1) : '—'))), t('igr.ch.title')),
       h('p', { class: 'note-s' }, t('igr.ch.note')),
       origin.mixed ? h('div', { class: 'banner', role: 'alert' }, icon('warn', 17), h('div', null, t('res.ch.mixedD'))) : null,
-      h('div', { class: ['gate', gate.allowed ? 'open' : 'closed'], 'data-gate': gateKey, role: 'status' }, icon(gate.allowed ? 'check' : 'warn', 18), h('div', null, h('b', null, t('igr.gate.title') + ': '), t('igr.gate.' + gateKey), h('div', { class: 'note-s' }, t('igr.gate.note')), gate.allowed ? null : h('div', { class: 'note-s' }, t('igr.noField')))),
+      h('div', { class: ['gate', gate.allowed ? 'open' : 'closed'], 'data-gate': gateKey, role: 'status' }, icon(gate.allowed ? 'check' : 'warn', 18), h('div', null, h('b', null, t('igr.gate.title') + ': '), t('igr.gate.' + gateKey), gateKey === 'unverified' ? null : h('div', { class: 'note-s' }, t('igr.gate.note')), gate.allowed || gateKey === 'unverified' ? null : h('div', { class: 'note-s' }, t('igr.noField')))),
       h('div', { class: 'prov' }, h('b', null, t('igr.prov.title') + ': '), provText, decl.by && !ds.testMode ? h('span', null, ' ' + t('igr.prov.by', { by: decl.by })) : null, ' ', h('a', { href: '#/research' }, t('igr.prov.edit')))], 'igr-c', 'wide');
 
     // 2) Şema ve doğrulama
