@@ -1,7 +1,7 @@
 import { addStrings } from '../../app/i18n.js';
 export const TR = {
   'home.lead': 'DKK NEXUS, dijital ortamlarda sessizliğin ne zaman kolektif eyleme dönüştüğünü inceleyen hesaplamalı bir sosyoloji laboratuvarıdır. Yüklediğiniz veriyi yalnızca bu tarayıcıda analiz eder ve simüle eder.',
-  'home.cta.upload': 'Verinizi yükleyin', 'home.cta.explore': 'Simülasyonu keşfedin',
+  'home.results': 'Araştırma sonuçları', 'home.cta.upload': 'Verinizi yükleyin', 'home.cta.explore': 'Simülasyonu keşfedin',
   'home.hero.aria': 'Canlı ağ animasyonu: aynı ağda iki farklı başlangıç durumu',
   'home.sc.conc': 'Başlangıç savunucuları tek kümede', 'home.sc.spread': 'Başlangıç savunucuları kümelere dağılmış',
   'home.read': 'Adım {t} · {a} / {n} savunucu', 'home.pause': 'Animasyonu duraklat', 'home.play': 'Animasyonu oynat',
@@ -21,7 +21,7 @@ export const TR = {
 };
 export const EN = {
   'home.lead': 'DKK NEXUS is a computational sociology laboratory that studies when digital silence turns into collective action. It analyses and simulates your uploaded data only inside this browser.',
-  'home.cta.upload': 'Upload your data', 'home.cta.explore': 'Explore the simulation',
+  'home.results': 'Research results', 'home.cta.upload': 'Upload your data', 'home.cta.explore': 'Explore the simulation',
   'home.hero.aria': 'Live network animation: two different starting conditions on the same network',
   'home.sc.conc': 'Initial defenders in a single cluster', 'home.sc.spread': 'Initial defenders spread across clusters',
   'home.read': 'Step {t} · {a} / {n} defenders', 'home.pause': 'Pause animation', 'home.play': 'Play animation',

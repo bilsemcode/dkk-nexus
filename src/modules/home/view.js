@@ -35,7 +35,7 @@ export function mount(host) {
     h('div', { class: 'hero-copy' },
       h('div', { class: 'logo-anim hero-brand' }, logoMark({ size: 46, animated: true }), wordmark()),
       h('h1', null, t('app.slogan')), h('p', { class: 'lead' }, t('home.lead')),
-      h('div', { class: 'cta' }, h('a', { class: 'btn primary', href: '#/research' }, icon('upload', 17), t('home.cta.upload')), h('a', { class: 'btn', href: '#/dynamics' }, icon('dynamics', 17), t('home.cta.explore')))),
+      h('div', { class: 'cta' }, h('a', { class: 'btn primary', href: '#/research/results' }, icon('chart',17), t('home.results')), h('a', { class: 'btn', href: '#/research' }, icon('upload', 17), t('home.cta.upload')), h('a', { class: 'btn', href: '#/dynamics' }, icon('dynamics', 17), t('home.cta.explore')))),
     fig);
 
   const view = new NetView(canvas, { margins: { top: 26, bottom: 26, side: 40 } });

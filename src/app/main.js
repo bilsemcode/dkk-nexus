@@ -39,6 +39,7 @@ function enhanceLeads(root) {
   }
 }
 function datasetChip() {
+  if (location.hash.split('?')[0] === '#/research/results') return h('a',{class:'chip dataset loaded',href:'#/research/results'},h('span',{class:'dot'}),getLang()==='tr'?'Araştırma sonuçları':'Research results');
   const ds = store.get().dataset;
   if (!ds) return h('a', { class: 'chip dataset', href: '#/research', title: t('ds.label') }, h('span', { class: 'dot' }), h('span', null, h('span', { class: 'lbl-long' }, t('ds.label') + ': '), h('b', null, t('ds.none'))));
   return h('a', { class: ['chip dataset', 'loaded', ds.testMode && 'test'], href: '#/research', title: ds.name },
@@ -52,13 +53,14 @@ function buildShell() {
   clear(root);
   const groups = { main: 'nav.main', lab: 'nav.lab', edu: 'nav.edu' };
   const items = g => MODULES.filter(m => m.group === g).map(m => {
-    const href = m.href ? m.href : '#/' + m.route, active = !m.href && routeId().id === m.id;
+    const href = m.href ? m.href : '#/' + m.route, active = !m.href && routeId().id === m.id && location.hash !== '#/research/results';
     return h('a', { class: 'nav-item', href, 'aria-current': active ? 'page' : null, onClick: () => navEl.classList.remove('open') },
       icon(m.icon, 19), h('span', { class: 'lbl' }, t('mod.' + m.id)), m.status === 'planned' ? h('span', { class: 'tag', title: t('status.planned'), role: 'img', 'aria-label': t('status.planned') }) : null);
   });
   navEl = h('nav', { class: 'nav', 'aria-label': t('app.name') },
     h('button', { class: 'btn icon ghost nav-close', 'aria-label': t('nav.close'), onClick: () => navEl.classList.remove('open') }, icon('close', 18)),
     h('a', { class: 'brand', href: '#/' }, logoMark({ size: 38 }), h('span', null, wordmark(), h('span', { class: 'brand-sub' }, t('app.subtitle')))),
+    h('a', {class:['nav-item', location.hash === '#/research/results' && 'active'],href:'#/research/results','aria-current':location.hash === '#/research/results'?'page':null,onClick:()=>navEl.classList.remove('open')},icon('chart',19),h('span',{class:'lbl'},getLang()==='tr'?'Araştırma sonuçları':'Research results')),
     ...Object.entries(groups).map(([g, k]) => h('div', { class: 'nav-group' }, h('div', { class: 'nav-group-label' }, t(k)), ...items(g))),
     h('div', { class: 'nav-foot' }, pwaWidget(), h('span', { class: 'nav-ver' }, 'v' + VERSION),
       h('a', { class: 'nav-item nav-guide', href: '#/guide', 'aria-current': routeId().id === 'guide' ? 'page' : null, onClick: () => navEl.classList.remove('open') }, icon('guide', 19), h('span', { class: 'lbl' }, t('mod.guide')))));

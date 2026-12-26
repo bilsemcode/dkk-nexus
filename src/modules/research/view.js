@@ -5,6 +5,7 @@ import { icon } from '../../ui/icons.js';
 import { int, pct, num, signed } from '../../ui/format.js';
 import { t, getLang } from '../../app/i18n.js';
 import './strings.js';
+import report from './published.js';
 import { lineChart, barChart, ticksFor } from '../../ui/charts.js';
 import { MODULES } from '../../app/modules.js';
 import { FIELDS, templateCsv, templateJson } from '../../core/io/schema.js';
@@ -28,11 +29,14 @@ function slot(el = h('div')) {
 
 export function mount(host, { store }) {
   if (!document.getElementById('res-css')) document.head.append(h('link', { id: 'res-css', rel: 'stylesheet', href: new URL('./research.css', import.meta.url).href }));
-  const ctl = getController(store); let destroyed = false, confirm = null, mode = null, sl = {}, dragDepth = 0;
+  const shared = location.hash.split('?')[0] === '#/research/results';
+  const tr = getLang() === 'tr';
+  const reportTitle = tr ? 'Araştırma sonuçları' : 'Research results';
+  const ctl = shared ? null : getController(store); let destroyed = false, confirm = null, mode = null, sl = {}, dragDepth = 0;
   const root = h('div', { class: 'view res view-enter' });
   const fileInput = h('input', { type: 'file', class: 'sr-only', accept: '.xlsx,.csv,.tsv,.txt,.json', tabindex: '-1', 'aria-hidden': 'true', onChange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) ctl.ingestFile(f); } });
   const pick = () => fileInput.click();
-  const backup = ctl.backup, bs = backup.state;
+  const backup = ctl?.backup, bs = backup?.state;
   const label = key => t('res.b.' + key);
   const password = h('input', { type: 'password', autocomplete: 'off', placeholder: label('password'), 'aria-label': label('password'), style: { maxWidth: '100%', padding: '8px' } });
   const note = h('span', { role: 'status', class: 'note-s' });
@@ -46,16 +50,19 @@ export function mount(host, { store }) {
     h('button', { class:'btn', type:'button', onClick: () => connect(false) }, label('connect')),
     h('button', { class:'btn', type:'button', onClick: () => connect(true) }, label('restore')), note);
   const statusSlot = slot(), alertSlot = slot(), bodyHost = h('div', { class: 'res-body' });
-  root.append(h('header', { class: 'res-head' }, h('h1', null, t('res.title')), h('p', { class: 'lead' }, t('res.lead'))), statusSlot.el, cloud, alertSlot.el, bodyHost, fileInput);
+  if (!shared) root.append(h('header', { class: 'res-head' }, h('h1', null, t('res.title')), h('p', { class: 'lead' }, t('res.lead'))), h('a', {class:'btn primary', href:'#/research/results'}, reportTitle),
+    statusSlot.el, h('details', {class:'card'}, h('summary',{style:{cursor:'pointer'}}, tr ? 'Araştırmacı yedekleme ayarları' : 'Researcher backup settings'), cloud), alertSlot.el, bodyHost, fileInput);
   host.append(root);
 
   // Sürükle-bırak (tüm sayfa)
   const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  if (!shared) {
   root.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; root.classList.add('dragging'); });
   root.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
   root.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) root.classList.remove('dragging'); });
   root.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; root.classList.remove('dragging'); const f = e.dataTransfer.files[0]; if (f) ctl.ingestFile(f); });
 
+  }
   // ——— Durum şeridi ———
   const analysisLabel = () => {
     const base = { waiting: 'res.an.waiting', reading: 'res.an.reading', mapping: 'res.an.mapping', running: 'res.an.running', done: 'res.an.done', error: 'res.an.error' }[S.status] || 'res.an.waiting';
@@ -67,7 +74,7 @@ export function mount(host, { store }) {
       h('div', { class: 'stats' }, tile(t('res.s.participants'), int(sum?.participants ?? 0)), tile(t('res.s.decisions'), int(sum?.decisions ?? 0), ds?.stats?.invalid ? t('res.s.setAside', { n: int(ds.stats.invalid) }) : null), tile(t('res.s.completed'), int(sum?.completedSessions ?? 0), ds ? t('res.s.completedHint') : null)),
       h('div', { class: 'kvs', role: 'status' },
         h('span', { class: 'kv' }, t('res.s.dataset') + ': ', h('b', null, ds ? ds.name : t('res.s.none'))), ds?.testMode ? h('span', { class: 'badge test' }, t('res.mode.test')) : null,
-        h('span', { class: 'kv' }, t('res.s.analysis') + ': ', h('b', { class: ['st', 'st-' + S.status] }, S.status === 'running' ? h('i', { class: 'spin', 'aria-hidden': 'true' }) : null, analysisLabel()))));
+        h('span', { class: 'kv' }, t('res.s.analysis') + ': ', h('b', { class: ['st', 'st-' + (shared ? 'done' : S.status)] }, shared ? t('res.an.done') : S.status === 'running' ? h('i', { class: 'spin', 'aria-hidden': 'true' }) : null, shared ? null : analysisLabel()))));
   }
 
   // ——— Boş açılış ———
@@ -132,23 +139,23 @@ export function mount(host, { store }) {
     const cells = th.cells, N = cells.reduce((a, c) => a + c.n, 0), K = cells.reduce((a, c) => a + c.k, 0), all = N ? K / N : NaN;
     const gap = Number.isFinite(cells[4]?.p) && Number.isFinite(cells[0]?.p) ? (cells[4].p - cells[0].p) * 100 : NaN;
     const decN = sc.table.reduce((a, c) => a + c.decisionN, 0), shares = DECISION_ORDER.map(d => ({ d, v: decN ? sc.table.reduce((a, c) => a + (c.shares[d] ?? 0) * c.decisionN, 0) / decN : 0 }));
-    const rt = applyFilters(ds.rows, an.filters || {}).map(r => r.rt_ms).filter(Number.isFinite).sort((a, b) => a - b), med = rt.length ? rt[Math.floor((rt.length - 1) / 2)] / 1000 : NaN;
+    const rt = shared ? [] : applyFilters(ds.rows, an.filters || {}).map(r => r.rt_ms).filter(Number.isFinite).sort((a, b) => a - b), med = shared ? sc.medianSeconds : rt.length ? rt[Math.floor((rt.length - 1) / 2)] / 1000 : NaN;
     const sev = ig ? severityCounts(sortedFlags(ig.quality?.flags || [])) : null, ch = ig?.origin?.mixed ? 'mixed' : (ig?.origin?.channel || ds.channel || 'unverified');
     const maxP = Math.max(0.05, ...cells.map(c => c.p || 0));
-    const card = (cls, href, label, value, sub, extra) => h('a', { class: ['kpi', cls], href, 'data-kpi': cls }, h('span', { class: 'kpi-l' }, label), h('b', { class: 'kpi-v' }, value), sub ? h('span', { class: 'kpi-s' }, sub) : null, extra || null);
+    const card = (cls, href, label, value, sub, extra) => h(shared ? 'div' : 'a', { class: ['kpi', cls], href: shared ? null : href, 'data-kpi': cls }, h('span', { class: 'kpi-l' }, label), h('b', { class: 'kpi-v' }, value), sub ? h('span', { class: 'kpi-s' }, sub) : null, extra || null);
     const spark = h('span', { class: 'kpi-spark', 'aria-hidden': 'true' }, ...cells.map(c => h('i', { style: `height:${Math.max(4, Math.round(((c.p || 0) / maxP) * 100))}%` })));
     return h('section', { class: 'kpi-band', 'aria-labelledby': 'kpi-h' },
       h('div', { class: 'kpi-head' }, h('h2', { id: 'kpi-h' }, t('res.k.title')), h('span', { class: ['kpi-tag', ds.testMode ? 'test' : ''] }, ds.testMode ? t('res.k.testTag') : t('res.ch.' + ch))),
       h('div', { class: 'kpi-grid' },
         card('k-rate', '#/behavior', t('res.k.rate'), Number.isFinite(all) ? pct(all, 1) : '—', t('res.k.rateSub', { n: int(N) })),
-        card('k-gap', '#/behavior', t('res.k.gap'), Number.isFinite(gap) ? signed(gap, 1) + ' ' + t('res.k.pp') : '—', t('res.k.gapSub')),
+        card('k-gap', '#/behavior', t('res.k.gap'), Number.isFinite(gap) ? signed(gap, 1) + ' ' + t('res.k.pp') : '—', shared ? null : t('res.k.gapSub')),
         card('k-crit', '#/threshold', t('res.k.crit'), t('res.k.kind.' + th.kind), t('res.k.critSub', { p: Number.isFinite(th.nonlinearity?.p) ? (th.nonlinearity.p < 0.001 ? '< 0,001' : '= ' + num(th.nonlinearity.p, 3)) : '—' }), spark),
         card('k-qual', '#/integrity', t('res.k.qual'), sev ? int(sev['hata'] + sev['uyarı'] + sev['inceleme']) + ' ' + t('res.k.flags') : '—', t('res.k.qualSub', { e: int(sev?.['hata'] || 0), w: int(sev?.['uyarı'] || 0), r: int(sev?.['inceleme'] || 0), set: int(ds.stats?.invalid || 0) })),
-        card('k-rt', '#/behavior', t('res.k.rt'), Number.isFinite(med) ? num(med, 1) + ' ' + t('res.k.sec') : '—', t('res.k.rtSub', { n: int(rt.length) }))),
+        card('k-rt', '#/behavior', t('res.k.rt'), Number.isFinite(med) ? num(med, 1) + ' ' + t('res.k.sec') : '—', t('res.k.rtSub', { n: int(shared ? sc.rtCount : rt.length) }))),
       decN ? h('div', { class: 'kpi-mix' }, h('span', { class: 'kpi-l' }, t('res.k.mix')),
         h('div', { class: 'mix-bar', role: 'img', 'aria-label': shares.map(x => t('res.dec.' + x.d) + ' ' + pct(x.v, 1)).join(', ') }, ...shares.filter(x => x.v > 0).map(x => h('i', { style: `width:${(x.v * 100).toFixed(2)}%;background:${DEC_COLOR[x.d]}`, title: t('res.dec.' + x.d) + ' ' + pct(x.v, 1) }))),
         h('ul', { class: 'mix-legend' }, ...shares.map(x => h('li', null, h('i', { style: `background:${DEC_COLOR[x.d]}` }), t('res.dec.' + x.d) + ' ', h('b', null, pct(x.v, 1)))))) : null,
-      h('p', { class: 'kpi-note' }, t('res.k.note')));
+      shared ? null : h('p', { class: 'kpi-note' }, t('res.k.note')));
   }
 
   function resultsBlock(ds, an) {
@@ -166,7 +173,7 @@ export function mount(host, { store }) {
     const incRows = th.observedIncrements?.length ? th.observedIncrements.map((x, i) => { const b = th.bootstrap?.consecutive?.[i]; return h('tr', null, h('td', null, cond(x.from) + ' → ' + cond(x.to)), h('td', null, signed(x.diff * 100, 1)), h('td', null, b ? '[' + signed(b.ci95Diff[0] * 100, 1) + '; ' + signed(b.ci95Diff[1] * 100, 1) + ']' : '—'), h('td', null, signed(x.cohensH, 2))); }) : [];
     const thBody = [h('p', { class: ['verdict', 'v-' + th.kind] }, icon('info', 18), h('span', null, verdictOf(th))),
       incRows.length ? h('div', { class: 'table-wrap' }, h('table', { class: 'data' }, h('caption', { class: 'sr-only' }, t('res.t.increments')), h('thead', null, h('tr', null, h('th', { scope: 'col' }, t('res.t.increments')), h('th', { scope: 'col' }, t('res.t.pp')), h('th', { scope: 'col' }, t('res.c.doseBand')), h('th', { scope: 'col' }, t('res.t.h')))), h('tbody', null, ...incRows))) : null,
-      h('details', { class: 'prev' }, h('summary', null, t('res.t.limits')), h('ul', { class: 'lim' }, ...(th.limitations || []).map(x => h('li', null, x)))), h('p', { class: 'note-s' }, t('res.t.detail'))];
+      h('details', { class: 'prev' }, h('summary', null, t('res.t.limits')), h('ul', { class: 'lim' }, ...(th.limitations || []).map(x => h('li', null, x)))), shared ? null : h('p', { class: 'note-s' }, t('res.t.detail'))];
     // Karar dağılımı
     const hasDec = sc.table.some(c => c.decisionN > 0);
     const decBody = hasDec ? chartHost(hostEl => barChart(hostEl, { height: 250, ariaLabel: t('res.c.decAria'), categories: sc.table.map(c => cond(c.level)), x: { title: t('res.c.doseX') }, y: { format: v => pct(v), detailFormat: v => pct(v, 1) },
@@ -182,9 +189,9 @@ export function mount(host, { store }) {
     const flagText = f => (getLang() === 'tr' ? f.message : (t('res.flag.' + f.code, { n: f.n ?? '' }) === 'res.flag.' + f.code ? f.message : t('res.flag.' + f.code, { n: f.n ?? '' }) + (f.code === 'IZIN_KAPSAMI' && f.outside ? ': ' + f.outside.join(', ') : '')));
     const sev = x => h('span', { class: ['sev', 'sev-' + (x === 'uyarı' ? 'uyari' : x)] }, sevGlyph(x), t('res.i.sev.' + x));
     const intBody = ig ? [h('div', { class: ['channel', 'ch-' + chKey] }, h('b', null, t('res.i.channel') + ': ' + t('res.ch.' + chKey)), chKey === 'unverified' ? null : h('span', null, t('res.ch.' + chKey + 'D'))), chKey !== 'real_field' && chKey !== 'unverified' ? h('p', { class: 'note-s warn' }, t('res.i.fieldWarn')) : null,
-      h('h3', null, t('res.i.flags')), flags.length ? h('ul', { class: 'flags' }, ...flags.map(f => h('li', null, sev(f.severity), h('span', null, flagText(f))))) : h('p', { class: 'note-s' }, t('res.i.none')),
+      flags.length ? h('h3', null, t('res.i.flags')) : null, flags.length ? h('ul', { class: 'flags' }, ...flags.map(f => h('li', null, sev(f.severity), h('span', null, flagText(f))))) : h('p', { class: 'note-s' }, t('res.i.none')),
       ds.testMode && flags.some(f => f.code === 'IZIN_KAPSAMI') ? h('p', { class: 'note-s' }, t('res.i.testExpect')) : null,
-      h('p', { class: 'note-s' }, [Object.keys(ig.quality.participantFlags).length ? t('res.i.flaggedP', { n: int(Object.keys(ig.quality.participantFlags).length) }) + ' · ' : '', t('res.i.deleted', { n: ig.quality.deleted })].join('')), h('p', { class: 'note-s' }, t('res.i.indicator'))] : h('p', { class: 'note-s' }, t('res.an.running'));
+      h('p', { class: 'note-s' }, [Object.keys(ig.quality.participantFlags).length ? t('res.i.flaggedP', { n: int(Object.keys(ig.quality.participantFlags).length) }) + ' · ' : '', t('res.i.deleted', { n: ig.quality.deleted })].join(''))] : h('p', { class: 'note-s' }, t('res.an.running'));
     // Künye
     const m = an.manifest, reproBody = m ? [h('div', { class: 'sha' }, h('span', { class: 'sha-l' }, t('res.r.sha')), h('code', { title: m.sha256 }, m.sha256), h('button', { class: 'btn ghost', type: 'button', 'data-fid': 'copy-sha', onClick: e => { navigator.clipboard?.writeText(m.sha256).then(() => { e.currentTarget.textContent = t('res.r.copied'); }).catch(() => {}); } }, icon('copy', 15), t('res.r.copy'))),
       h('dl', { class: 'meta' }, ...[[t('res.r.obs'), int(m.observations)], [t('res.s.participants'), int(m.participants)], [t('res.r.seed'), String(m.random_seed)], [t('res.r.B'), int(m.algorithm_parameters?.bootstrap_replicates)], [t('res.r.ver'), m.analysis_code_version]].flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)])), h('p', { class: 'note-s' }, t('res.r.disclaimer'))] : h('p', { class: 'note-s' }, t('res.r.pending'));
@@ -193,7 +200,7 @@ export function mount(host, { store }) {
       h('ul', { class: 'roadmap' }, ...MODULES.filter(x => x.status === 'planned' && x.id !== 'research').map(x => h('li', null, icon(x.icon, 16), h('span', null, t('mod.' + x.id)), h('span', { class: 'tag-s' }, t('res.next.planned')))))];
     const grid = h('div', { class: 'rgrid' },
       card(t('res.c.dose'), doseBody, 'span2', 'rc-dose'), card(t('res.t.title'), thBody, '', 'rc-th'), card(t('res.c.dec'), decBody, '', 'rc-dec'), card(t('res.c.rt'), rtBody, '', 'rc-rt'),
-      card(t('res.c.cov'), covBody, '', 'rc-cov'), card(t('res.i.title'), intBody, '', 'rc-int'), card(t('res.r.title'), reproBody, '', 'rc-rep'), card(t('res.next.title'), nextBody, '', 'rc-next'));
+      card(t('res.c.cov'), covBody, '', 'rc-cov'), card(t('res.i.title'), intBody, '', 'rc-int'), shared ? null : [card(t('res.r.title'), reproBody, '', 'rc-rep'), card(t('res.next.title'), nextBody, '', 'rc-next')]);
     return { node: grid, destroy: () => { dead = true; charts.forEach(c => c.destroy?.()); } };
   }
   function sevGlyph(x) {
@@ -258,6 +265,40 @@ export function mount(host, { store }) {
         sl.results.el.setAttribute('aria-busy', String(an.status === 'running'));
       }
     });
+  }
+  if (shared) {
+    // Read-only aggregates. Never initialize the private research store or its backup.
+    let grade = 0, half = 'all', current;
+    const ds = {summary:report.summary, channel:report.origin.channel, name:tr ? 'Dijital Kritik Kütle' : 'Digital Critical Mass'};
+    const integrity = {origin:report.origin, quality:{flags:[],participantFlags:{},deleted:report.deleted}};
+    const kpi = h('div'), chart = h('div'), scope = h('p',{class:'note-s','aria-live':'polite'}), tableHost = h('div',{class:'table-wrap'});
+    function draw() {
+      current?.destroy();
+      const scoped = report.sets[grade + half], an = {scoped, integrity};
+      kpi.replaceChildren(kpiBand(ds,an));
+      scope.textContent = t('res.flt.scope',{a:int(scoped.decisions),b:int(scoped.participants)});
+      const heads = [t('res.c.doseX'),t('res.s.decisions'),t('res.k.rate'),tr?'Oran':'Rate'];
+      tableHost.replaceChildren(h('table',{class:'data'},
+        h('thead',null,h('tr',null,...heads.map(v=>h('th',{scope:'col'},v)))),
+        h('tbody',null,...scoped.table.map(c=>h('tr',null,...[c.level+'/4',int(c.n),int(c.k),pct(c.p,1)].map(v=>h('td',null,v)))))));
+      current = resultsBlock(ds,an);
+      chart.replaceChildren(current.node);
+    }
+    function picker(label,options,set) {
+      const group = h('div',{class:'chips',role:'group','aria-label':label});
+      options.forEach(([value,text],i)=>group.append(h('button',{type:'button',class:'fchip','aria-pressed':String(i===0),onClick:e=>{
+        for (const btn of group.children) btn.setAttribute('aria-pressed',String(btn===e.currentTarget));
+        set(value); draw();
+      }},text)));
+      return h('div',{class:'fgroup'},h('span',{class:'flabel'},label),group);
+    }
+    root.append(h('header',{class:'res-head'},h('h1',null,reportTitle)),statusBlock(ds),
+      h('section',{class:'card filters'},h('div',{class:'frow'},
+        picker(t('res.flt.grade'),[[0,t('res.flt.all')],...report.summary.byGrade.map(g=>[g.value,t('res.flt.gradeN',{g:g.value})])],v=>grade=v),
+        picker(t('res.flt.half'),['all','first','second'].map(v=>[v,t('res.flt.'+v)]),v=>half=v)),scope),
+      kpi,h('section',{class:'card rc'},h('h2',null,tr?'Koşullara göre kamusal savunma':'Public defense by condition'),tableHost),chart);
+    draw();
+    return {destroy(){destroyed=true;current?.destroy();}};
   }
   ctl.setListener(render); render();
   return { destroy() { destroyed = true; ctl.setListener(null); Object.values(sl).forEach(x => x.drop?.()); statusSlot.drop(); } };
