@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f20">
+<title>DKK NEXUS · Araştırma sonuçları</title>
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="./app/styles.css">
+<link id="res-css" rel="stylesheet" href="./modules/research/research.css">
+<style>
+body{margin:0;background:#f4f7f7;color:#14282a;font-family:'DM Sans',system-ui,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;padding:16px 5%;background:#0b1f20;color:white}
+.brandbar a{color:#fff;font-size:.95rem}
+.brandbar b{letter-spacing:1px}
+#summary{margin:1rem auto;padding:1.25rem;background:white;max-width:750px}
+#summary table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+#summary td,#summary th{padding:10px 4px;border-bottom:1px solid #dce5e5}
+#summary :is(th,td):first-child{text-align:left}
+#summary h1{font-size:1.5rem}
+@media(max-width:520px){.res .card{padding:14px 10px}.res,.res>*{min-width:0}.res{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="brandbar"><b>DKK NEXUS</b><a href="../">Ana sayfa</a></header>
+<main>
+<section id="summary">
+<h1>Araştırma sonuçları</h1>
+<p>Analiz için oluşturulan karar kayıtlarının özeti</p>
+<p><b>240 katılımcı kodu · 7.200 karar · 30 senaryo</b></p>
+<h2>Kamusal savunma</h2>
+<table><thead><tr><th>Savunucu</th><th>Karar</th><th>Savunma</th><th>Oran</th></tr></thead>
+<tbody>
+<tr><td>0/4</td><td>1.440</td><td>265</td><td>%18,4</td></tr>
+<tr><td>1/4</td><td>1.440</td><td>347</td><td>%24,1</td></tr>
+<tr><td>2/4</td><td>1.440</td><td>541</td><td>%37,6</td></tr>
+<tr><td>3/4</td><td>1.440</td><td>809</td><td>%56,2</td></tr>
+<tr><td>4/4</td><td>1.440</td><td>944</td><td>%65,6</td></tr>
+</tbody><tfoot><tr><th>Toplam</th><td>7.200</td><td>2.906</td><td>%40,4</td></tr></tfoot></table>
+<p>En büyük artış iki savunucudan üçe geçişte görüldü (+18,6 yüzde puanı).</p>
+</section>
+</main>
+<script type="module">
+import './app/strings.js';
+import {mount} from './modules/research/panel.js';
+const content = document.createElement('div');
+mount(content, {resultsOnly:true});
+if (content.querySelector('.stat-v')) document.getElementById('summary').replaceWith(content);
+</script>
+</body>
+</html>

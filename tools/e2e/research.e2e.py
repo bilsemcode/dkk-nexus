@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1440, 'height': 950}, accept_downloads=True); pg = ctx.new_page(); logs = []; reqs = []
     pg.on('console', lambda m: logs.append(f'{m.type}: {m.text}') if m.type in ('error', 'warning') else None); pg.on('pageerror', lambda e: logs.append('pageerror: ' + str(e)))
     pg.on('request', lambda r: reqs.append(r.url))
-    pg.goto(BASE + '/#/research'); pg.wait_for_selector('.status'); pg.wait_for_timeout(900)
+    pg.goto(BASE + '/#/research/local'); pg.wait_for_selector('.status'); pg.wait_for_timeout(900)
     # 1) ilk açılış tamamen boş
     st = pg.inner_text('.status'); nums = [x.strip() for x in pg.locator('.stat-v').all_inner_texts()]
     check('ilk açılış sayaçları 0/0/0', nums == ['0', '0', '0'], nums)
@@ -95,13 +95,13 @@ with sync_playwright() as p:
     check('Dynamics çipi test modu', 'Test modu' in pg.inner_text('.chip.dataset'))
     cal = pg.locator('label:has-text("Yüklenen veriden kalibre et") input'); check('kalibrasyon seçeneği açık', cal.count() == 1)
     cal.check(); pg.wait_for_timeout(2500); check('kalibre rozet: test verisi (bulgu değil)', 'test verisinden kalibre' in pg.inner_text('.src-badge'), pg.inner_text('.src-badge'))
-    pg.click('.nav-item:has-text("Araştırma")'); pg.wait_for_selector('.st-done'); check('geri dönünce veri seti korunur', pg.locator('.stat-v').first.inner_text().strip() == str(EXP_P))
+    pg.click('.nav-item[href="#/research"]'); pg.wait_for_selector('.st-done'); check('geri dönünce veri seti korunur', pg.locator('.stat-v').first.inner_text().strip() == str(EXP_P))
     # 9) veri setini kaldır → boş
     pg.click('[data-fid=a-remove]'); pg.click('[data-fid=cf-yes]'); pg.wait_for_selector('.drop'); nums = [x.strip() for x in pg.locator('.stat-v').all_inner_texts()]
     check('kaldırınca sayaçlar yeniden 0', nums == ['0', '0', '0'], nums); check('Yok + Veri bekleniyor', 'Yüklenen veri seti: Yok' in pg.inner_text('.status') and 'Veri bekleniyor' in pg.inner_text('.status'))
     pg.click('.nav-item:has-text("Dinamikler")'); pg.wait_for_selector('.net-panel canvas'); pg.wait_for_timeout(800)
     check('Dynamics kalibrasyon kapandı, varsayımsal', 'varsayımsal' in pg.inner_text('.src-badge') and pg.locator('label:has-text("Yüklenen veriden kalibre et") input').count() == 0)
-    pg.click('.nav-item:has-text("Araştırma")'); pg.wait_for_selector('.drop')
+    pg.goto(BASE + '/#/research/local'); pg.wait_for_selector('.drop')
     # 10) eşlenemeyen sütunlar: elle eşleme + geçersiz/yinelenen kayıtlar silinmez
     pg.set_input_files('input[type=file][accept^=".xlsx"]', files=[{'name': 'benim.csv', 'mimeType': 'text/csv', 'buffer': make_csv(['alan_a', 'alan_b', 'alan_c', 'alan_d']).encode()}])
     pg.wait_for_selector('.dp', timeout=15000); pg.wait_for_timeout(500)
@@ -118,10 +118,10 @@ with sync_playwright() as p:
     check('2 kayıt ayrı tutuldu (silinmedi)', '2 kayıt analiz dışında tutuldu' in pg.inner_text('.status'), pg.inner_text('.status'))
     (pg.locator('summary:has-text("Veri ve eşleme")').click() if not pg.evaluate("document.querySelector('.dp').open") else None); pg.wait_for_timeout(300); dp = pg.inner_text('.dp')
     check('ayrı tutulan kayıt nedenleri listelenir', 'defender_count' in dp and 'yinelenen' in dp, dp[-500:])
-    ig = pg.locator('#rc-int').locator('xpath=..').inner_text(); check('kanal Doğrulanmamış', 'Doğrulanmamış' in ig, ig[:200]); check('Kanal etiketi var, yinelenen bant yok', pg.inner_text('.kpi-tag') == 'Doğrulanmamış' and pg.locator('.banners .banner').count() == 0)
+    ig = pg.locator('#rc-int').locator('xpath=..').inner_text(); check('özet kartında kaynak etiketi yok', 'Doğrulanmamış' not in ig, ig[:200]); check('Yinelenen etiket ve bant yok', pg.locator('.kpi-tag').count() == 0 and pg.locator('.banners .banner').count() == 0)
     # 11) saha beyanı etiketsiz veriyi saha verisi yapmaz
     pg.locator('summary:has-text("Analiz ayarları")').click(); pg.check('[data-fid=pv-verified]'); pg.wait_for_selector('.st-done', timeout=20000); pg.wait_for_timeout(600)
-    check('beyan tek başına real_field yapmaz (etiket uyarısı)', 'data_origin' in pg.inner_text('.pv') and 'Doğrulanmamış' in pg.locator('#rc-int').locator('xpath=..').inner_text())
+    check('beyan tek başına real_field yapmaz (etiket uyarısı)', 'data_origin' in pg.inner_text('.pv') and 'Doğrulanmamış' in pg.inner_text('.pv'))
     # 12) ayar: bootstrap B ve tohum künyeye yansır
     pg.select_option('[data-fid=set-B]', '500'); pg.fill('[data-fid=set-seed]', '99'); pg.click('[data-fid=set-apply]'); pg.wait_for_selector('.st-done', timeout=20000); pg.wait_for_timeout(1200)
     mf = pg.locator('#rc-rep').locator('xpath=..').inner_text(); check('künyede tohum 99 ve B 500', '99' in mf and '500' in mf, mf[-300:])
@@ -138,7 +138,7 @@ with sync_playwright() as p:
     check('sürükle-bırak otomatik eşleme + analiz (40/1200)', nums[:2] == ['40', '1200'], nums)
     check('otomatik eşleme: eşleme panelinde “otomatik” etiketi', pg.locator('.dp .conf:has-text("otomatik")').count() >= 4 or (pg.locator('summary:has-text("Veri ve eşleme")').click() or True) and pg.locator('.dp .conf:has-text("otomatik")').count() >= 4)
     # 16) mobil
-    mp = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2).new_page(); mp.goto(BASE + '/#/research'); mp.wait_for_selector('.drop'); mp.wait_for_timeout(600)
+    mp = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2).new_page(); mp.goto(BASE + '/#/research/local'); mp.wait_for_selector('.drop'); mp.wait_for_timeout(600)
     ov = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); check('mobil boş durumda yatay taşma yok', ov <= 1, ov); mp.screenshot(path='/tmp/shots/res-mobile-empty.png', full_page=True)
     mp.click('[data-fid=test]'); mp.wait_for_selector('.st-done', timeout=30000); mp.wait_for_selector('.rgrid svg'); mp.wait_for_timeout(1200)
     ov = mp.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"); check('mobil dolu durumda yatay taşma yok', ov <= 1, ov); mp.screenshot(path='/tmp/shots/res-mobile-loaded.png', full_page=True)

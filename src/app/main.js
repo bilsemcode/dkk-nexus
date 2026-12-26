@@ -39,7 +39,7 @@ function enhanceLeads(root) {
   }
 }
 function datasetChip() {
-  if (location.hash.split('?')[0] === '#/research/results') return h('a',{class:'chip dataset loaded',href:'#/research/results'},h('span',{class:'dot'}),getLang()==='tr'?'Araştırma sonuçları':'Research results');
+  if (location.hash.split('?')[0] === '#/research/results' || (location.hash === '#/research' && !store.get().dataset)) return h('a',{class:'chip dataset loaded',href:'#/research/results'},h('span',{class:'dot'}),getLang()==='tr'?'Araştırma sonuçları':'Research results');
   const ds = store.get().dataset;
   if (!ds) return h('a', { class: 'chip dataset', href: '#/research', title: t('ds.label') }, h('span', { class: 'dot' }), h('span', null, h('span', { class: 'lbl-long' }, t('ds.label') + ': '), h('b', null, t('ds.none'))));
   return h('a', { class: ['chip dataset', 'loaded', ds.testMode && 'test'], href: '#/research', title: ds.name },
